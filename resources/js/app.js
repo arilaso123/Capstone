@@ -617,6 +617,116 @@ const initPoCountdown = () => {
     window.setInterval(updateAll, 30000);
 };
 
+const initPaymentDeadlineCountdown = () => {
+    const nodes = document.querySelectorAll('[data-payment-countdown][data-deadline]');
+    if (!nodes.length) return;
+
+    const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
+
+    const updateAll = () => {
+        const now = Date.now();
+        nodes.forEach((node) => {
+            if (!(node instanceof HTMLElement)) return;
+            const deadlineTs = Date.parse(node.dataset.deadline || '');
+            if (Number.isNaN(deadlineTs)) return;
+
+            const diff = deadlineTs - now;
+            if (diff <= 0) {
+                node.textContent = 'Batas pembayaran berakhir';
+                node.classList.add('is-urgent');
+                return;
+            }
+
+            const totalSeconds = Math.floor(diff / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const mins = Math.floor((totalSeconds % 3600) / 60);
+            const secs = totalSeconds % 60;
+
+            node.classList.toggle('is-urgent', diff < 7200000);
+            node.textContent = `Sisa ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+        });
+    };
+
+    updateAll();
+    window.setInterval(updateAll, 1000);
+};
+
+const initShippingLabelPrint = () => {
+    const buttons = document.querySelectorAll('[data-print-shipping-label]');
+    if (!buttons.length) return;
+
+    const cleanup = () => {
+        document.body.classList.remove('printing-shipping-label');
+    };
+
+    window.addEventListener('afterprint', cleanup);
+
+    buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            document.body.classList.add('printing-shipping-label');
+            window.print();
+            window.setTimeout(cleanup, 1000);
+        });
+    });
+};
+
+const initScentFinder = () => {
+    const containers = document.querySelectorAll('[data-scent-finder]');
+    if (!containers.length) return;
+
+    containers.forEach((container) => {
+        if (!(container instanceof HTMLElement)) return;
+        const baseUrl = container.dataset.catalogUrl || '/katalog';
+        const categoryBtns = container.querySelectorAll('[data-scent-category]');
+        const sizeBtns = container.querySelectorAll('[data-scent-size]');
+        const noteEl = container.querySelector('[data-scent-finder-note]');
+        const ctaEl = container.querySelector('[data-scent-finder-cta]');
+
+        let selectedCategory = 'Fresh';
+        let selectedNote = 'Segar, bersih, cocok untuk aktivitas harian, kuliah, atau kantor.';
+        let selectedSize = '';
+
+        const sync = () => {
+            const params = new URLSearchParams();
+            if (selectedCategory) params.set('category', selectedCategory);
+            if (selectedSize) params.set('size_ml', selectedSize);
+
+            if (ctaEl instanceof HTMLAnchorElement) {
+                const qs = params.toString();
+                ctaEl.href = qs ? `${baseUrl}?${qs}` : baseUrl;
+            }
+
+            if (noteEl) {
+                const sizeText = selectedSize ? ` (${selectedSize} ml)` : '';
+                noteEl.textContent = `Rekomendasi: kategori ${selectedCategory}${sizeText} — ${selectedNote}`;
+            }
+        };
+
+        categoryBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (!(btn instanceof HTMLElement)) return;
+                categoryBtns.forEach((b) => b.classList.remove('is-selected'));
+                btn.classList.add('is-selected');
+                selectedCategory = btn.dataset.scentCategory || '';
+                selectedNote = btn.dataset.scentNote || '';
+                sync();
+            });
+        });
+
+        sizeBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (!(btn instanceof HTMLElement)) return;
+                sizeBtns.forEach((b) => b.classList.remove('is-selected'));
+                btn.classList.add('is-selected');
+                selectedSize = btn.dataset.scentSize || '';
+                sync();
+            });
+        });
+
+        sync();
+    });
+};
+
 const initPageBehaviors = () => {
     document.querySelectorAll(filledFieldSelector).forEach(syncFilledFieldState);
     initProductDetailPricing();
@@ -626,6 +736,9 @@ const initPageBehaviors = () => {
     initRealTimeCartStepper();
     initCopyTextButtons();
     initPoCountdown();
+    initPaymentDeadlineCountdown();
+    initShippingLabelPrint();
+    initScentFinder();
     initWordReveal();
 };
 

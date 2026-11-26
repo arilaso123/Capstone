@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class AuditLog extends Model
 {
@@ -16,6 +18,36 @@ class AuditLog extends Model
     protected function casts(): array
     {
         return ['before_state' => 'array', 'after_state' => 'array', 'created_at' => 'datetime'];
+    }
+
+    public function actor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'actor_id');
+    }
+
+    public function eventLabel(): string
+    {
+        return match ($this->event) {
+            'product.created' => 'Produk dibuat',
+            'product.updated' => 'Produk diperbarui',
+            'product.toggled' => 'Status produk diubah',
+            'po_period.created' => 'Periode PO dibuat',
+            'po_period.updated' => 'Periode PO diperbarui',
+            'po_period.toggled' => 'Status PO diubah',
+            'payment.uploaded' => 'Bukti bayar diunggah',
+            'payment.verified' => 'Pembayaran diverifikasi',
+            'payment.rejected' => 'Pembayaran ditolak',
+            'order.status_updated' => 'Status pesanan diubah',
+            'cancellation.requested' => 'Pembatalan diajukan',
+            'cancellation.approved' => 'Pembatalan disetujui',
+            'cancellation.rejected' => 'Pembatalan ditolak',
+            default => Str::headline(str_replace('.', ' ', (string) $this->event)),
+        };
+    }
+
+    public function subjectShortName(): string
+    {
+        return class_basename((string) $this->subject_type);
     }
 
     public static function record(string $event, Model $subject, ?array $before, ?array $after): self

@@ -416,6 +416,10 @@ body.role-owner .role-topbar {
     letter-spacing: -.01em;
     text-decoration: none;
 }
+.role-topbar .navbar-brand .font-heading,
+.role-topbar .navbar-brand .brand-font {
+    color: var(--color-surface) !important;
+}
 .role-topbar .navbar-brand img { width: 34px; height: 34px !important; object-fit: contain; }
 .role-topbar .role-topbar-badge {
     padding: .26rem .62rem;
@@ -439,15 +443,15 @@ body.role-owner .role-topbar .role-topbar-badge {
     gap: .4rem;
     padding: .45rem .85rem !important;
     border-radius: var(--radius-button);
-    color: rgba(250, 249, 246, .88) !important;
+    color: #faf9f6 !important;
     font-size: var(--text-label);
     font-weight: var(--font-weight-medium);
     text-decoration: none;
     transition: background-color var(--duration-state) ease, color var(--duration-state) ease;
 }
 .role-topbar .nav-link:hover, .role-topbar .nav-link:focus-visible {
-    color: var(--color-surface) !important;
-    background: rgba(250, 249, 246, .1);
+    color: #ffffff !important;
+    background: rgba(250, 249, 246, .14);
     text-decoration: none;
 }
 .role-topbar .role-topbar-user {
@@ -456,9 +460,9 @@ body.role-owner .role-topbar .role-topbar-badge {
     gap: .45rem;
     padding: .42rem .85rem;
     border-radius: var(--radius-button);
-    border: 1px solid rgba(250, 249, 246, .22);
-    background: rgba(250, 249, 246, .08);
-    color: var(--color-surface) !important;
+    border: 1px solid rgba(250, 249, 246, .34);
+    background: rgba(250, 249, 246, .1);
+    color: #ffffff !important;
     font-size: var(--text-label) !important;
     font-weight: var(--font-weight-medium);
 }
@@ -3046,6 +3050,7 @@ html {
     text-size-adjust: 100%;
     overflow-x: clip;
     max-width: 100%;
+    scrollbar-gutter: stable;
 }
 
 body {
@@ -3221,4 +3226,1347 @@ a, button, input, select, textarea, label {
         max-width: 1840px;
         margin-inline: auto;
     }
+}
+
+/* ==========================================================================
+   OWNER ANALYTICS, AUDIT LOG, ADMIN SHIPPING LABEL, PAYMENT COUNTDOWN & SCENT FINDER
+   ========================================================================== */
+
+/* Owner Analytics Charts */
+.owner-analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.owner-analytics-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.owner-analytics-caption {
+    font-size: .78rem;
+    color: var(--stone-500, #706d64);
+    white-space: nowrap;
+}
+
+.owner-trend-chart,
+.owner-top-products-list {
+    display: flex;
+    flex-direction: column;
+    gap: .95rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.owner-trend-row,
+.owner-top-product-item {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+}
+
+.owner-trend-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: .75rem;
+}
+
+.owner-trend-meta strong {
+    display: block;
+    font-size: .92rem;
+    color: #1e1e1a;
+    font-weight: 600;
+}
+
+.owner-trend-meta small {
+    display: block;
+    font-size: .78rem;
+    color: #6b685f;
+}
+
+.owner-trend-value {
+    font-size: .88rem;
+    font-weight: 600;
+    color: #1e1e1a;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.owner-top-product-title {
+    display: flex;
+    align-items: flex-start;
+    gap: .65rem;
+}
+
+.owner-top-rank {
+    font-size: .75rem;
+    font-weight: 700;
+    color: #6b685f;
+    background: #efede6;
+    border: 1px solid #dedad0;
+    border-radius: 4px;
+    padding: .15rem .4rem;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.owner-bar-track {
+    width: 100%;
+    line-height: 0;
+}
+
+.owner-bar-svg {
+    display: block;
+    width: 100%;
+    height: 8px;
+}
+
+.owner-bar-bg {
+    fill: #eae7df;
+}
+
+.owner-bar-fill {
+    fill: #1e1e1a;
+    transition: opacity .2s ease;
+}
+
+.owner-bar-fill.is-secondary {
+    fill: #57534a;
+}
+
+.owner-analytics-empty {
+    margin: .5rem 0 0;
+    font-size: .88rem;
+    color: #6b685f;
+}
+
+/* Owner Audit Log */
+.audit-total-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .45rem .85rem;
+    border: 1px solid #d9d5cb;
+    background: #faf9f6;
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 600;
+    color: #1e1e1a;
+}
+
+.owner-audit-filter-panel {
+    margin-bottom: 1.25rem;
+}
+
+.owner-audit-filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .85rem;
+}
+
+.owner-audit-filter-form > div {
+    flex: 1 1 180px;
+}
+
+.owner-audit-filter-form > .owner-audit-filter-search {
+    flex: 2 1 260px;
+}
+
+.owner-audit-filter-form label {
+    display: block;
+    font-size: .78rem;
+    font-weight: 600;
+    color: #57534a;
+    margin-bottom: .35rem;
+}
+
+.owner-audit-filter-actions {
+    display: flex;
+    gap: .5rem;
+    flex: 0 0 auto !important;
+}
+
+.owner-audit-table thead th {
+    font-size: .74rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: #6b685f;
+    background: #f5f3ec;
+    border-bottom: 1px solid #e2dfd6;
+    padding: .85rem 1rem;
+}
+
+.owner-audit-table tbody td {
+    padding: .9rem 1rem;
+    border-bottom: 1px solid #efede6;
+    font-size: .88rem;
+    vertical-align: top;
+}
+
+.audit-role-chip {
+    display: inline-block;
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    padding: .12rem .45rem;
+    border-radius: 4px;
+    background: #efede6;
+    color: #46433b;
+    margin-top: .2rem;
+}
+
+.audit-event-badge {
+    display: inline-block;
+    font-size: .78rem;
+    font-weight: 600;
+    padding: .2rem .55rem;
+    border-radius: 4px;
+    border: 1px solid #d9d5cb;
+    background: #faf9f6;
+    color: #1e1e1a;
+}
+
+.audit-diff-details summary {
+    cursor: pointer;
+    font-size: .8rem;
+    font-weight: 600;
+    color: #2f2f2a;
+}
+
+.audit-diff-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: .5rem;
+    margin-top: .5rem;
+}
+
+.audit-diff-label {
+    display: block;
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: #6b685f;
+    margin-bottom: .2rem;
+}
+
+.audit-diff-pre {
+    margin: 0;
+    padding: .5rem .65rem;
+    background: #f5f3ec;
+    border: 1px solid #e2dfd6;
+    border-radius: 4px;
+    font-size: .74rem;
+    max-height: 180px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* Admin WA Templates & Shipping Label */
+.admin-wa-templates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+.admin-wa-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .3rem .65rem;
+    font-size: .76rem;
+    font-weight: 600;
+    border-radius: 999px;
+    border: 1px solid #d5d1c6;
+    background: #faf9f6;
+    color: #1e1e1a;
+    text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.admin-wa-chip:hover {
+    background: #1e1e1a;
+    border-color: #1e1e1a;
+    color: #faf9f6;
+}
+
+.admin-shipping-label-sheet {
+    display: none;
+}
+
+@media print {
+    body.printing-shipping-label .role-topbar,
+    body.printing-shipping-label .role-sidebar,
+    body.printing-shipping-label .editorial-back-wrapper,
+    body.printing-shipping-label .admin-order-screen-content,
+    body.printing-shipping-label .no-print {
+        display: none !important;
+    }
+
+    body.printing-shipping-label .role-main {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+        padding: 0 !important;
+    }
+
+    body.printing-shipping-label .admin-shipping-label-sheet {
+        display: block !important;
+        margin: 0 auto;
+        max-width: 680px;
+    }
+
+    .shipping-label-card {
+        border: 2px solid #1e1e1a;
+        padding: 1.5rem;
+        background: #ffffff;
+        color: #111111;
+    }
+
+    .shipping-label-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1.5px solid #1e1e1a;
+        margin-bottom: 1rem;
+    }
+
+    .shipping-label-eyebrow,
+    .shipping-label-caption {
+        display: block;
+        font-size: .7rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: #444;
+        margin-bottom: .25rem;
+    }
+
+    .shipping-label-order {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin: 0 0 .2rem;
+    }
+
+    .shipping-label-meta {
+        font-size: .85rem;
+        color: #333;
+    }
+
+    .shipping-label-fragile {
+        border: 2px solid #1e1e1a;
+        padding: .45rem .75rem;
+        text-align: center;
+    }
+
+    .shipping-label-fragile strong {
+        display: block;
+        font-size: 1rem;
+        letter-spacing: .12em;
+    }
+
+    .shipping-label-fragile span {
+        display: block;
+        font-size: .65rem;
+        letter-spacing: .04em;
+    }
+
+    .shipping-label-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.35fr;
+        gap: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px dashed #666;
+        margin-bottom: 1rem;
+    }
+
+    .shipping-label-block p {
+        margin: 0;
+        font-size: .88rem;
+        line-height: 1.45;
+    }
+
+    .shipping-label-items ul {
+        list-style: none;
+        padding: 0;
+        margin: .35rem 0 0;
+    }
+
+    .shipping-label-items li {
+        display: flex;
+        justify-content: space-between;
+        padding: .3rem 0;
+        border-bottom: 1px solid #e5e5e5;
+        font-size: .9rem;
+    }
+
+    .shipping-label-notes {
+        margin: .75rem 0 0;
+        font-size: .82rem;
+    }
+}
+
+/* Customer Payment Deadline Countdown */
+.customer-payment-deadline-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    margin-bottom: .2rem;
+}
+
+.payment-countdown-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .2rem .6rem;
+    border-radius: 999px;
+    font-size: .76rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: #1e1e1a;
+    color: #faf9f6;
+}
+
+.payment-countdown-pill.is-urgent {
+    background: #8c2d19;
+    color: #ffffff;
+}
+
+/* Catalog Mini Scent Finder */
+.scent-finder-card {
+    margin-top: 1rem;
+    border: 1px solid #ddd9cf;
+    border-radius: 8px;
+    background: #faf9f6;
+    overflow: hidden;
+}
+
+.scent-finder-summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    padding: .9rem 1.1rem;
+    cursor: pointer;
+    list-style: none;
+}
+
+.scent-finder-summary::-webkit-details-marker {
+    display: none;
+}
+
+.scent-finder-eyebrow {
+    display: block;
+    font-size: .68rem;
+    letter-spacing: .09em;
+    font-weight: 700;
+    color: #6b685f;
+    margin-bottom: .15rem;
+}
+
+.scent-finder-summary strong {
+    font-size: .95rem;
+    color: #1e1e1a;
+}
+
+.scent-finder-toggle-label {
+    font-size: .82rem;
+    font-weight: 600;
+    color: #2f2f2a;
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+}
+
+.scent-finder-card[open] .scent-finder-toggle-label i {
+    transform: rotate(180deg);
+}
+
+.scent-finder-body {
+    padding: 0 1.1rem 1.1rem;
+    border-top: 1px solid #ebe8df;
+    display: flex;
+    flex-direction: column;
+    gap: .95rem;
+    padding-top: 1rem;
+}
+
+.scent-finder-step-label {
+    display: block;
+    font-size: .8rem;
+    font-weight: 600;
+    color: #46433b;
+    margin-bottom: .5rem;
+}
+
+.scent-finder-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+}
+
+.scent-finder-chip {
+    border: 1px solid #d5d1c6;
+    background: #ffffff;
+    color: #2f2f2a;
+    font-size: .82rem;
+    font-weight: 500;
+    padding: .45rem .8rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.scent-finder-chip:hover {
+    border-color: #1e1e1a;
+}
+
+.scent-finder-chip.is-selected {
+    background: #1e1e1a;
+    border-color: #1e1e1a;
+    color: #faf9f6;
+}
+
+.scent-finder-result {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    padding-top: .85rem;
+    border-top: 1px solid #ebe8df;
+    font-size: .86rem;
+    color: #46433b;
+}
+
+/* Product Detail Bottle Size Guide */
+.product-size-guide {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e2dfd6;
+}
+
+.product-size-guide-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #1e1e1a;
+    margin-bottom: .85rem;
+}
+
+.product-size-guide-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .75rem;
+}
+
+.product-size-guide-card {
+    padding: .85rem;
+    border: 1px solid #e2dfd6;
+    border-radius: 8px;
+    background: #faf9f6;
+}
+
+.product-size-guide-card.is-popular {
+    border-color: #1e1e1a;
+    background: #ffffff;
+}
+
+.product-size-guide-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .4rem;
+    margin-bottom: .4rem;
+}
+
+.product-size-guide-head strong {
+    font-size: .95rem;
+    color: #1e1e1a;
+}
+
+.product-size-guide-head span {
+    font-size: .7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    padding: .15rem .45rem;
+    border-radius: 999px;
+    background: #efede6;
+    color: #46433b;
+}
+
+.product-size-guide-card.is-popular .product-size-guide-head span {
+    background: #1e1e1a;
+    color: #faf9f6;
+}
+
+.product-size-guide-card p {
+    margin: 0;
+    font-size: .79rem;
+    line-height: 1.45;
+    color: #57534a;
+}
+
+@media (max-width: 991.98px) {
+    .owner-analytics-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .product-size-guide-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .owner-audit-filter-actions {
+        width: 100%;
+    }
+
+    .owner-audit-filter-actions .btn {
+        flex: 1 1 auto;
+    }
+}
+
+@media (pointer: coarse) {
+    .scent-finder-chip,
+    .admin-wa-chip {
+        min-height: 44px;
+    }
+}
+
+/* ==========================================================================
+   OWNER PANEL: UNIFIED WORKSPACE WIDTH LOCK & HIGH-CONTRAST EDITORIAL STONE
+   Eliminates width jumps between tabs & boosts WCAG AA+/AAA readability
+   ========================================================================== */
+
+body.role-owner {
+    --owner-canvas: #dcd8ce;
+    --owner-surface: #ffffff;
+    --owner-surface-alt: #f7f5ef;
+    --owner-surface-head: #eae6dc;
+    --owner-ink: #141411;
+    --owner-ink-muted: #3d3c36;
+    --owner-border: rgba(20, 20, 16, .22);
+    --owner-border-strong: rgba(20, 20, 16, .38);
+    --owner-shadow: 0 2px 6px rgba(20, 20, 16, .06), 0 8px 22px rgba(20, 20, 16, .05);
+    --owner-workspace-width: 1240px;
+
+    background: var(--owner-canvas) !important;
+    color: var(--owner-ink);
+}
+
+/* Lock shell & sidebar geometry so no tab ever shifts or resizes horizontally */
+body.role-owner .role-shell.container-fluid {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-inline: 0 !important;
+    margin-inline: 0 !important;
+}
+
+body.role-owner .role-shell.container-fluid > .row {
+    width: 100%;
+    margin-inline: 0 !important;
+}
+
+body.role-owner .role-shell.container-fluid > .row > .role-sidebar {
+    background: #f5f3ec !important;
+    border-right: 1px solid var(--owner-border-strong);
+}
+
+body.role-owner .dashboard-sidebar {
+    background: #f5f3ec !important;
+}
+
+body.role-owner .sidebar-profile-card {
+    background: var(--owner-surface);
+    border: 1px solid var(--owner-border);
+    box-shadow: 0 1px 4px rgba(20, 20, 16, .06);
+}
+
+body.role-owner .sidebar-profile-name {
+    color: var(--owner-ink);
+}
+
+body.role-owner .sidebar-profile-note,
+body.role-owner .sidebar-heading {
+    color: var(--owner-ink-muted);
+}
+
+body.role-owner .dashboard-sidebar .sidebar-role-badge {
+    color: var(--owner-ink) !important;
+    background: var(--owner-surface-head) !important;
+    border-color: var(--owner-border);
+    font-weight: 600 !important;
+}
+
+body.role-owner .sidebar-menu-link {
+    color: var(--owner-ink);
+    font-weight: 500;
+}
+
+body.role-owner .sidebar-menu-link i {
+    opacity: .92;
+}
+
+body.role-owner .sidebar-menu-link:hover {
+    background: var(--owner-surface-head);
+    border-color: var(--owner-border);
+    color: var(--owner-ink);
+}
+
+body.role-owner .sidebar-menu-link.active {
+    background: var(--owner-ink) !important;
+    border-color: var(--owner-ink) !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(20, 20, 16, .22);
+}
+
+body.role-owner .sidebar-logout-btn {
+    color: var(--owner-ink) !important;
+    background: var(--owner-surface) !important;
+    border: 1.5px solid var(--owner-border-strong) !important;
+    font-weight: 600;
+}
+
+body.role-owner .sidebar-logout-btn:hover {
+    color: #ffffff !important;
+    background: var(--owner-ink) !important;
+    border-color: var(--owner-ink) !important;
+}
+
+/* Unified fixed-max-width centered canvas for EVERY Owner tab & subpage */
+body.role-owner .role-shell.container-fluid > .row > .role-main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(1.35rem, 2.2vw, 2rem) clamp(1.25rem, 2.5vw, 2.25rem) !important;
+}
+
+body.role-owner .role-main > .owner-dashboard-page,
+body.role-owner .role-main > .owner-products-page,
+body.role-owner .role-main > .owner-recap-page,
+body.role-owner .role-main > .owner-customer-page,
+body.role-owner .role-main > .owner-audit-page,
+body.role-owner .role-main > .owner-form-page,
+body.role-owner .role-main > .owner-product-create,
+body.role-owner .role-main > .owner-product-edit,
+body.role-owner .role-main > .editorial-back-inline,
+body.role-owner .role-main > .ui-flash-stack {
+    width: 100% !important;
+    max-width: var(--owner-workspace-width) !important;
+    margin-inline: auto !important;
+}
+
+/* Consistent page header rhythm & crisp contrast across all Owner tabs */
+body.role-owner .owner-dashboard-header,
+body.role-owner .owner-recap-header,
+body.role-owner .owner-customer-header,
+body.role-owner .workspace-page-header,
+body.role-owner .owner-form-header {
+    width: 100%;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.15rem;
+    border-bottom: 1.5px solid var(--owner-border-strong);
+}
+
+body.role-owner .owner-recap-eyebrow,
+body.role-owner .workspace-breadcrumb,
+body.role-owner .workspace-breadcrumb a,
+body.role-owner .owner-form-breadcrumb,
+body.role-owner .owner-form-breadcrumb a {
+    color: var(--owner-ink-muted) !important;
+    font-weight: 600;
+}
+
+body.role-owner .owner-dashboard-header h1,
+body.role-owner .owner-recap-title,
+body.role-owner .owner-customer-title,
+body.role-owner .workspace-page-header h1,
+body.role-owner .owner-form-header h1 {
+    color: var(--owner-ink);
+}
+
+body.role-owner .owner-dashboard-header p:last-child,
+body.role-owner .owner-recap-description,
+body.role-owner .owner-customer-description,
+body.role-owner .workspace-page-header > div > p:last-child,
+body.role-owner .owner-form-header p:last-child,
+body.role-owner .text-muted {
+    color: var(--owner-ink-muted) !important;
+}
+
+/* High-contrast elevated white cards & panels against warm stone canvas */
+body.role-owner .owner-dashboard-period,
+body.role-owner .owner-dashboard-metric,
+body.role-owner .owner-dashboard-panel,
+body.role-owner .owner-recap-filter,
+body.role-owner .owner-recap-metric,
+body.role-owner .owner-recap-table-section,
+body.role-owner .owner-recap-empty-state,
+body.role-owner .owner-customer-search,
+body.role-owner .owner-customer-table-section,
+body.role-owner .owner-products-panel,
+body.role-owner .owner-form-card,
+body.role-owner .card-uyuy {
+    background: var(--owner-surface) !important;
+    border: 1px solid var(--owner-border) !important;
+    box-shadow: var(--owner-shadow) !important;
+}
+
+body.role-owner .owner-dashboard-metric,
+body.role-owner .owner-recap-metric {
+    border-top: 3px solid var(--owner-ink) !important;
+}
+
+body.role-owner .owner-dashboard-period {
+    border-left: 4px solid var(--color-accent-sage) !important;
+}
+
+body.role-owner .owner-dashboard-metric dt,
+body.role-owner .owner-recap-metric dt,
+body.role-owner .owner-dashboard-metric p,
+body.role-owner .owner-recap-metric p,
+body.role-owner .owner-dashboard-period-note,
+body.role-owner .owner-dashboard-panel-header > span,
+body.role-owner .owner-analytics-caption,
+body.role-owner .owner-trend-meta small,
+body.role-owner .owner-recap-table-header p:last-child,
+body.role-owner .owner-recap-variant-count,
+body.role-owner .owner-customer-table-header span,
+body.role-owner .owner-recap-period-summary,
+body.role-owner .owner-recap-period-heading > p,
+body.role-owner .owner-customer-total {
+    color: var(--owner-ink-muted) !important;
+}
+
+body.role-owner .owner-dashboard-metric dd,
+body.role-owner .owner-recap-metric dd,
+body.role-owner .owner-dashboard-panel-header h2,
+body.role-owner .owner-trend-meta strong,
+body.role-owner .owner-trend-value,
+body.role-owner .owner-dashboard-status-list li > span:last-child {
+    color: var(--owner-ink) !important;
+}
+
+body.role-owner .owner-metric-icon {
+    background: var(--owner-surface-head);
+    border: 1px solid var(--owner-border);
+    color: var(--owner-ink);
+}
+
+/* Sharp contrast on Analytics SVG bar charts */
+body.role-owner .owner-bar-bg {
+    fill: #ddd8cc;
+}
+
+body.role-owner .owner-bar-fill {
+    fill: #141411;
+}
+
+body.role-owner .owner-bar-fill.is-secondary {
+    fill: #3d3b34;
+}
+
+body.role-owner .owner-top-rank {
+    background: var(--owner-surface-head);
+    border-color: var(--owner-border-strong);
+    color: var(--owner-ink);
+}
+
+/* Unified high-contrast tables across all Owner tabs (zero double borders) */
+body.role-owner .card-uyuy > .table-responsive,
+body.role-owner .owner-dashboard-panel > .table-responsive,
+body.role-owner .owner-recap-table-wrap,
+body.role-owner .owner-customer-table-wrap,
+body.role-owner .owner-products-panel .table-responsive {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--owner-surface);
+}
+
+body.role-owner .role-main .table {
+    width: 100%;
+    --bs-table-color: var(--owner-ink);
+    --bs-table-border-color: rgba(20, 20, 16, .14);
+}
+
+body.role-owner .role-main .table thead th,
+body.role-owner .owner-audit-table thead th {
+    background: var(--owner-surface-head) !important;
+    color: var(--owner-ink) !important;
+    border-bottom: 2px solid var(--owner-border-strong) !important;
+    font-weight: 700;
+}
+
+body.role-owner .role-main .table tbody tr:nth-child(even) {
+    background-color: var(--owner-surface-alt);
+}
+
+body.role-owner .role-main .table tbody tr:hover {
+    background-color: #f0ece2;
+}
+
+body.role-owner .role-main .table tbody td {
+    color: var(--owner-ink);
+    border-bottom: 1px solid rgba(20, 20, 16, .14);
+}
+
+/* High-contrast buttons, inputs, and badges inside Owner panel */
+body.role-owner .btn-dark {
+    background-color: var(--owner-ink) !important;
+    border-color: var(--owner-ink) !important;
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+body.role-owner .btn-dark:hover,
+body.role-owner .btn-dark:focus-visible {
+    background-color: #2b2b25 !important;
+    border-color: #2b2b25 !important;
+    color: #ffffff !important;
+}
+
+body.role-owner .btn-outline-secondary,
+body.role-owner .btn-outline-dark {
+    color: var(--owner-ink) !important;
+    background-color: var(--owner-surface) !important;
+    border: 1.5px solid var(--owner-border-strong) !important;
+    font-weight: 600;
+}
+
+body.role-owner .btn-outline-secondary:hover,
+body.role-owner .btn-outline-secondary:focus-visible,
+body.role-owner .btn-outline-dark:hover,
+body.role-owner .btn-outline-dark:focus-visible {
+    color: #ffffff !important;
+    background-color: var(--owner-ink) !important;
+    border-color: var(--owner-ink) !important;
+}
+
+body.role-owner .form-control,
+body.role-owner .form-select {
+    background-color: var(--owner-surface) !important;
+    color: var(--owner-ink) !important;
+    border: 1.5px solid var(--owner-border-strong) !important;
+}
+
+body.role-owner .form-control::placeholder {
+    color: #5c5a52 !important;
+}
+
+body.role-owner .form-control:focus,
+body.role-owner .form-select:focus {
+    border-color: var(--owner-ink) !important;
+    box-shadow: 0 0 0 3px rgba(20, 20, 16, .14) !important;
+}
+
+body.role-owner .badge-uyuy.badge-po-closed,
+body.role-owner .audit-role-chip,
+body.role-owner .audit-event-badge,
+body.role-owner .audit-total-pill {
+    color: var(--owner-ink) !important;
+    background: var(--owner-surface-head) !important;
+    border: 1px solid var(--owner-border-strong) !important;
+    font-weight: 600;
+}
+
+body.role-owner .badge-uyuy.badge-po-open {
+    color: #163d26 !important;
+    background: #dff0e5 !important;
+    border: 1px solid #6b9e7e !important;
+    font-weight: 600;
+}
+
+body.role-owner .owner-dashboard-shortcuts > a {
+    color: var(--owner-ink);
+    border-bottom-color: rgba(20, 20, 16, .14);
+}
+
+body.role-owner .owner-dashboard-shortcuts > a > span > i {
+    color: var(--owner-ink);
+}
+
+body.role-owner .owner-dashboard-shortcuts > a:hover {
+    background: var(--owner-surface-head);
+}
+
+body.role-owner .owner-dashboard-panel-header {
+    border-bottom-color: var(--owner-border);
+}
+
+/* Keep KPI metric grids balanced on mid-size laptops (1024px - 1399px) */
+@media (max-width: 1399.98px) and (min-width: 768px) {
+    body.role-owner .owner-dashboard-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 991.98px) {
+    body.role-owner .role-shell.container-fluid > .row > .role-sidebar,
+    body.role-admin .role-shell.container-fluid > .row > .role-sidebar {
+        border-right: 0;
+        border-bottom: 1px solid var(--owner-border-strong);
+    }
+}
+
+/* ==========================================================================
+   ADMIN PANEL PARITY: UNIFIED 1240PX WIDTH LOCK & HIGH-CONTRAST EDITORIAL STONE
+   ========================================================================== */
+
+body.role-admin {
+    --owner-canvas: #dcd8ce;
+    --owner-surface: #ffffff;
+    --owner-surface-alt: #f7f5ef;
+    --owner-surface-head: #eae6dc;
+    --owner-ink: #141411;
+    --owner-ink-muted: #3d3c36;
+    --owner-border: rgba(20, 20, 16, .22);
+    --owner-border-strong: rgba(20, 20, 16, .38);
+    --owner-shadow: 0 2px 6px rgba(20, 20, 16, .06), 0 8px 22px rgba(20, 20, 16, .05);
+    --owner-workspace-width: 1240px;
+
+    background: var(--owner-canvas) !important;
+    color: var(--owner-ink);
+}
+
+body.role-admin .role-shell.container-fluid {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-inline: 0 !important;
+    margin-inline: 0 !important;
+}
+
+body.role-admin .role-shell.container-fluid > .row {
+    width: 100%;
+    margin-inline: 0 !important;
+}
+
+body.role-admin .role-shell.container-fluid > .row > .role-sidebar,
+body.role-admin .dashboard-sidebar {
+    background: #f5f3ec !important;
+}
+
+body.role-admin .role-shell.container-fluid > .row > .role-sidebar {
+    border-right: 1px solid var(--owner-border-strong);
+}
+
+body.role-admin .sidebar-profile-card {
+    background: var(--owner-surface);
+    border: 1px solid var(--owner-border);
+    box-shadow: 0 1px 4px rgba(20, 20, 16, .06);
+}
+
+body.role-admin .sidebar-profile-name {
+    color: var(--owner-ink);
+}
+
+body.role-admin .sidebar-profile-note,
+body.role-admin .sidebar-heading,
+body.role-admin .sidebar-access-note {
+    color: var(--owner-ink-muted);
+}
+
+body.role-admin .dashboard-sidebar .sidebar-role-badge {
+    color: var(--owner-ink) !important;
+    background: var(--owner-surface-head) !important;
+    border-color: var(--owner-border);
+    font-weight: 600 !important;
+}
+
+body.role-admin .sidebar-menu-link {
+    color: var(--owner-ink);
+    font-weight: 500;
+}
+
+body.role-admin .sidebar-menu-link:hover {
+    background: var(--owner-surface-head);
+    border-color: var(--owner-border);
+    color: var(--owner-ink);
+}
+
+body.role-admin .sidebar-menu-link.active {
+    background: #23231e !important;
+    border-color: #23231e !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(20, 20, 16, .22);
+}
+
+body.role-admin .sidebar-logout-btn {
+    color: var(--owner-ink) !important;
+    background: var(--owner-surface) !important;
+    border: 1.5px solid var(--owner-border-strong) !important;
+    font-weight: 600;
+}
+
+body.role-admin .sidebar-logout-btn:hover {
+    color: #ffffff !important;
+    background: var(--owner-ink) !important;
+    border-color: var(--owner-ink) !important;
+}
+
+body.role-admin .role-shell.container-fluid > .row > .role-main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(1.35rem, 2.2vw, 2rem) clamp(1.25rem, 2.5vw, 2.25rem) !important;
+}
+
+body.role-admin .role-main > .admin-dashboard-page,
+body.role-admin .role-main > .admin-orders-page,
+body.role-admin .role-main > .admin-order-detail,
+body.role-admin .role-main > .admin-payments-page,
+body.role-admin .role-main > .admin-payment-review,
+body.role-admin .role-main > .admin-cancellations-page,
+body.role-admin .role-main > .admin-cancellation-detail,
+body.role-admin .role-main > .editorial-back-inline,
+body.role-admin .role-main > .ui-flash-stack {
+    width: 100% !important;
+    max-width: var(--owner-workspace-width) !important;
+    margin-inline: auto !important;
+}
+
+body.role-admin .admin-dashboard-header,
+body.role-admin .admin-orders-header,
+body.role-admin .admin-cancellations-header,
+body.role-admin .admin-review-header,
+body.role-admin .workspace-page-header {
+    width: 100%;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.15rem;
+    border-bottom: 1.5px solid var(--owner-border-strong);
+}
+
+body.role-admin .admin-dashboard-header h1,
+body.role-admin .admin-orders-header h1,
+body.role-admin .admin-cancellations-header h1,
+body.role-admin .admin-review-header h1,
+body.role-admin .workspace-page-header h1 {
+    color: var(--owner-ink);
+}
+
+body.role-admin .admin-dashboard-header-subtitle,
+body.role-admin .admin-orders-header p:last-child,
+body.role-admin .admin-cancellations-header p:last-child,
+body.role-admin .workspace-page-header > div > p:last-child,
+body.role-admin .owner-recap-eyebrow,
+body.role-admin .home-eyebrow,
+body.role-admin .workspace-breadcrumb,
+body.role-admin .workspace-breadcrumb a,
+body.role-admin .text-muted {
+    color: var(--owner-ink-muted) !important;
+}
+
+body.role-admin .admin-dashboard-metric,
+body.role-admin .admin-dashboard-priority,
+body.role-admin .admin-dashboard-orders,
+body.role-admin .admin-orders-filters,
+body.role-admin .admin-orders-table-panel,
+body.role-admin .admin-cancellation-filters,
+body.role-admin .admin-cancellations-table-panel,
+body.role-admin .admin-review-panel,
+body.role-admin .card-uyuy {
+    background: var(--owner-surface) !important;
+    border: 1px solid var(--owner-border) !important;
+    box-shadow: var(--owner-shadow) !important;
+}
+
+body.role-admin .admin-dashboard-metric {
+    border-top: 3px solid var(--owner-ink) !important;
+}
+
+body.role-admin .admin-dashboard-metric.is-priority {
+    border-top-color: var(--color-accent-warm) !important;
+}
+
+body.role-admin .admin-metric-label,
+body.role-admin .admin-dashboard-metric-action,
+body.role-admin .admin-dashboard-order-date {
+    color: var(--owner-ink-muted) !important;
+}
+
+body.role-admin .admin-dashboard-metric strong,
+body.role-admin .admin-dashboard-order-number {
+    color: var(--owner-ink) !important;
+}
+
+body.role-admin .card-uyuy > .table-responsive,
+body.role-admin .admin-dashboard-table-wrap,
+body.role-admin .admin-orders-table-panel .table-responsive,
+body.role-admin .admin-cancellations-table-panel .table-responsive {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--owner-surface);
+}
+
+body.role-admin .role-main .table {
+    width: 100%;
+    --bs-table-color: var(--owner-ink);
+    --bs-table-border-color: rgba(20, 20, 16, .14);
+}
+
+body.role-admin .role-main .table thead th {
+    background: var(--owner-surface-head) !important;
+    color: var(--owner-ink) !important;
+    border-bottom: 2px solid var(--owner-border-strong) !important;
+    font-weight: 700;
+}
+
+body.role-admin .role-main .table tbody tr:nth-child(even) {
+    background-color: var(--owner-surface-alt);
+}
+
+body.role-admin .role-main .table tbody tr:hover {
+    background-color: #f0ece2;
+}
+
+body.role-admin .role-main .table tbody td {
+    color: var(--owner-ink);
+    border-bottom: 1px solid rgba(20, 20, 16, .14);
+}
+
+body.role-admin .btn-dark,
+body.role-admin .btn-mocha {
+    background-color: var(--owner-ink) !important;
+    border-color: var(--owner-ink) !important;
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+body.role-admin .btn-outline-secondary,
+body.role-admin .btn-outline-dark {
+    color: var(--owner-ink) !important;
+    background-color: var(--owner-surface) !important;
+    border: 1.5px solid var(--owner-border-strong) !important;
+    font-weight: 600;
+}
+
+body.role-admin .btn-outline-secondary:hover,
+body.role-admin .btn-outline-dark:hover {
+    color: #ffffff !important;
+    background-color: var(--owner-ink) !important;
+    border-color: var(--owner-ink) !important;
+}
+
+body.role-admin .form-control,
+body.role-admin .form-select,
+body.role-admin .admin-orders-filters input,
+body.role-admin .admin-orders-filters select {
+    background-color: var(--owner-surface) !important;
+    color: var(--owner-ink) !important;
+    border: 1.5px solid var(--owner-border-strong) !important;
+}
+
+@media (max-width: 1399.98px) and (min-width: 768px) {
+    body.role-admin .admin-dashboard-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Owner Customers Header Actions */
+.owner-customer-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .85rem;
+}
+
+/* Editorial Stone Custom Error Pages (403, 404, 500) */
+.editorial-error-body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #dcd8ce;
+    color: #141411;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.editorial-error-shell {
+    width: 100%;
+    max-width: 600px;
+}
+
+.editorial-error-card {
+    background: #ffffff;
+    border: 1px solid rgba(20, 20, 16, .22);
+    border-top: 4px solid #141411;
+    border-radius: 8px;
+    box-shadow: 0 4px 18px rgba(20, 20, 16, .08);
+    padding: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+.editorial-error-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    text-decoration: none;
+    color: #141411;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.editorial-error-code {
+    margin: 0;
+    font-size: clamp(3.25rem, 8vw, 4.75rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.04em;
+    color: #141411;
+    font-variant-numeric: tabular-nums;
+}
+
+.editorial-error-eyebrow {
+    margin: .9rem 0 .35rem;
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #57534a;
+}
+
+.editorial-error-title {
+    margin: 0 0 .65rem;
+    font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+    font-weight: 600;
+    color: #141411;
+    line-height: 1.25;
+}
+
+.editorial-error-message {
+    margin: 0 0 1.65rem;
+    color: #3d3c36;
+    font-size: .95rem;
+    line-height: 1.6;
+}
+
+.editorial-error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem;
+}
+
+.editorial-error-footer {
+    margin-top: 1.85rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(20, 20, 16, .16);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .5rem;
+    font-size: .78rem;
+    color: #57534a;
 }

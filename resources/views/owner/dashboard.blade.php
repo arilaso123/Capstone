@@ -97,6 +97,79 @@
         </div>
     </dl>
 
+    <div class="owner-analytics-grid" aria-label="Analitik performa bisnis">
+        <section class="owner-dashboard-panel owner-analytics-card" aria-labelledby="ownerRevenueTrendTitle">
+            <header class="owner-dashboard-panel-header">
+                <div>
+                    <p class="owner-recap-eyebrow">ANALITIK PERIODE PO</p>
+                    <h2 id="ownerRevenueTrendTitle">Tren omzet terverifikasi</h2>
+                </div>
+                <span class="owner-analytics-caption">Hingga 6 periode terakhir</span>
+            </header>
+
+            @if($poTrends->isNotEmpty())
+                <div class="owner-trend-chart" role="list" aria-label="Grafik batang omzet per periode PO">
+                    @foreach($poTrends as $trend)
+                        <div class="owner-trend-row" role="listitem">
+                            <div class="owner-trend-meta">
+                                <div>
+                                    <strong>{{ $trend['name'] }}</strong>
+                                    <small>{{ $trend['date_range'] }} · {{ number_format($trend['bottles'], 0, ',', '.') }} botol ({{ number_format($trend['orders'], 0, ',', '.') }} order)</small>
+                                </div>
+                                <span class="owner-trend-value">Rp {{ number_format($trend['revenue'], 0, ',', '.') }}</span>
+                            </div>
+                            <div class="owner-bar-track" aria-hidden="true">
+                                <svg class="owner-bar-svg" viewBox="0 0 100 8" preserveAspectRatio="none">
+                                    <rect x="0" y="0" width="100" height="8" rx="2" class="owner-bar-bg" />
+                                    <rect x="0" y="0" width="{{ $trend['bar_pct'] }}" height="8" rx="2" class="owner-bar-fill" />
+                                </svg>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="owner-analytics-empty">Belum ada periode PO untuk dianalisis.</p>
+            @endif
+        </section>
+
+        <section class="owner-dashboard-panel owner-analytics-card" aria-labelledby="ownerTopProductsTitle">
+            <header class="owner-dashboard-panel-header">
+                <div>
+                    <p class="owner-recap-eyebrow">PERFORMA KATALOG</p>
+                    <h2 id="ownerTopProductsTitle">Top 5 parfum terlaris</h2>
+                </div>
+                <span class="owner-analytics-caption">Berdasarkan pembayaran valid</span>
+            </header>
+
+            @if($topProducts->isNotEmpty())
+                <ol class="owner-top-products-list">
+                    @foreach($topProducts as $idx => $item)
+                        <li class="owner-top-product-item">
+                            <div class="owner-trend-meta">
+                                <div class="owner-top-product-title">
+                                    <span class="owner-top-rank">0{{ $idx + 1 }}</span>
+                                    <div>
+                                        <strong>{{ $item['product_name'] }}</strong>
+                                        <small>{{ $item['category'] }} · Rp {{ number_format($item['total_sales'], 0, ',', '.') }}</small>
+                                    </div>
+                                </div>
+                                <span class="owner-trend-value">{{ number_format($item['total_bottles'], 0, ',', '.') }} botol</span>
+                            </div>
+                            <div class="owner-bar-track" aria-hidden="true">
+                                <svg class="owner-bar-svg" viewBox="0 0 100 6" preserveAspectRatio="none">
+                                    <rect x="0" y="0" width="100" height="6" rx="2" class="owner-bar-bg" />
+                                    <rect x="0" y="0" width="{{ $item['bar_pct'] }}" height="6" rx="2" class="owner-bar-fill is-secondary" />
+                                </svg>
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
+            @else
+                <p class="owner-analytics-empty">Belum ada transaksi terverifikasi untuk menampilkan produk terlaris.</p>
+            @endif
+        </section>
+    </div>
+
     <div class="owner-dashboard-sections">
         <section class="owner-dashboard-panel" aria-labelledby="ownerStatusTitle">
             <header class="owner-dashboard-panel-header">
@@ -148,6 +221,10 @@
             </a>
             <a href="{{ route('owner.recap.index') }}">
                 <span><i class="bi bi-table" aria-hidden="true"></i> Rekap belanja PO</span>
+                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+            </a>
+            <a href="{{ route('owner.audit-logs.index') }}">
+                <span><i class="bi bi-shield-check" aria-hidden="true"></i> Riwayat aktivitas ({{ number_format($recentAuditCount ?? 0, 0, ',', '.') }})</span>
                 <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
             </a>
         </nav>

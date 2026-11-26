@@ -10,7 +10,12 @@
             <h1 class="owner-customer-title" id="ownerCustomerTitle">Data pelanggan</h1>
             <p class="owner-customer-description">Informasi akun, kontak, dan riwayat jumlah pesanan pelanggan.</p>
         </div>
-        <p class="owner-customer-total"><strong>{{ number_format($customers->total(), 0, ',', '.') }}</strong> {{ request('search') ? 'hasil pencarian' : 'pelanggan terdaftar' }}</p>
+        <div class="owner-customer-header-actions">
+            <p class="owner-customer-total"><strong>{{ number_format($customers->total(), 0, ',', '.') }}</strong> {{ request('search') ? 'hasil pencarian' : 'pelanggan terdaftar' }}</p>
+            <a href="{{ route('owner.customers.export', array_filter(['search' => request('search')])) }}" class="btn btn-dark btn-sm">
+                <i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i> Unduh CSV
+            </a>
+        </div>
     </header>
 
     <section class="owner-customer-search" aria-label="Cari pelanggan">

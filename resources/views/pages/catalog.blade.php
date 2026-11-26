@@ -97,6 +97,46 @@
                 </a>
             @endforeach
         </div>
+
+        <details class="scent-finder-card" data-scent-finder data-catalog-url="{{ route('catalog') }}">
+            <summary class="scent-finder-summary">
+                <div>
+                    <span class="scent-finder-eyebrow">PANDUAN AROMA</span>
+                    <strong>Bingung memilih parfum? Coba pencari aroma singkat</strong>
+                </div>
+                <span class="scent-finder-toggle-label">Buka panduan <i class="bi bi-chevron-down" aria-hidden="true"></i></span>
+            </summary>
+
+            <div class="scent-finder-body">
+                <div class="scent-finder-step">
+                    <span class="scent-finder-step-label">1. Pilih karakter atau suasana pemakaian</span>
+                    <div class="scent-finder-options" role="group" aria-label="Pilih karakter aroma">
+                        <button type="button" class="scent-finder-chip is-selected" data-scent-category="Fresh" data-scent-note="Segar, bersih, cocok untuk aktivitas harian, kuliah, atau kantor.">Harian &amp; Segar (Fresh)</button>
+                        <button type="button" class="scent-finder-chip" data-scent-category="Amber" data-scent-note="Hangat, mewah, dan tahan lama — cocok untuk acara malam atau kencan.">Mewah &amp; Malam (Amber)</button>
+                        <button type="button" class="scent-finder-chip" data-scent-category="Vanilla" data-scent-note="Lembut, manis elegan, dan nyaman dipakai sepanjang hari.">Manis &amp; Lembut (Vanilla)</button>
+                        <button type="button" class="scent-finder-chip" data-scent-category="Woody" data-scent-note="Kering, berkarakter, dan rapi — cocok untuk kesan tenang &amp; percaya diri.">Elegan &amp; Tenang (Woody)</button>
+                        <button type="button" class="scent-finder-chip" data-scent-category="Gourmand" data-scent-note="Kaya aroma dessert/karamel yang unik dan mudah diingat.">Unik &amp; Hangat (Gourmand)</button>
+                    </div>
+                </div>
+
+                <div class="scent-finder-step">
+                    <span class="scent-finder-step-label">2. Pilih ukuran botol yang diinginkan</span>
+                    <div class="scent-finder-options" role="group" aria-label="Pilih ukuran botol">
+                        <button type="button" class="scent-finder-chip is-selected" data-scent-size="">Semua ukuran</button>
+                        <button type="button" class="scent-finder-chip" data-scent-size="35">35 ml (Ringkas / Travel)</button>
+                        <button type="button" class="scent-finder-chip" data-scent-size="60">60 ml (Favorit Harian)</button>
+                        <button type="button" class="scent-finder-chip" data-scent-size="100">100 ml (Koleksi Awet)</button>
+                    </div>
+                </div>
+
+                <div class="scent-finder-result">
+                    <p class="mb-0" data-scent-finder-note>Rekomendasi: kategori <strong>Fresh</strong> — Segar, bersih, cocok untuk aktivitas harian, kuliah, atau kantor.</p>
+                    <a href="{{ route('catalog', ['category' => 'Fresh']) }}" class="btn btn-dark btn-sm" data-scent-finder-cta>
+                        Tampilkan parfum cocok <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </div>
+        </details>
     </section>
 
     <div class="catalog-results-heading">

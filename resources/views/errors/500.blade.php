@@ -1,7 +1,7 @@
-@extends('errors.layout')
+@extends('errors.editorial-layout')
 
+@section('title', '500 — Gangguan Sistem Sementara')
 @section('code', '500')
-@section('eyebrow', 'GANGGUAN SISTEM')
-@section('heading', 'Layanan mengalami gangguan sementara')
-@section('message', 'Terjadi kesalahan internal saat memproses permintaan Anda. Data transaksi yang sudah tersimpan tetap aman; silakan muat ulang atau coba beberapa saat lagi.')
-
+@section('eyebrow', 'GANGGUAN SERVER')
+@section('heading', 'Terjadi kendala saat memproses permintaan.')
+@section('message', 'Sistem sedang mengalami gangguan sementara. Silakan muat ulang halaman beberapa saat lagi atau kembali ke beranda Uyuy Jastip.')

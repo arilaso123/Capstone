@@ -160,6 +160,34 @@
                         <p class="product-detail-description-category"><span>Kategori aroma</span>{{ $product->category }}</p>
                     @endif
                 </section>
+
+                <section class="product-size-guide" aria-labelledby="bottleSizeGuideTitle">
+                    <p class="home-eyebrow mb-1">PANDUAN UKURAN BOTOL</p>
+                    <h2 id="bottleSizeGuideTitle" class="product-size-guide-title">Perkiraan pemakaian tiap ukuran</h2>
+                    <div class="product-size-guide-grid">
+                        <article class="product-size-guide-card">
+                            <div class="product-size-guide-head">
+                                <strong>35 ml</strong>
+                                <span>Ringkas</span>
+                            </div>
+                            <p>± 350 semprot · Praktis masuk tas harian &amp; cocok untuk mencoba aroma baru (1–2 bulan).</p>
+                        </article>
+                        <article class="product-size-guide-card is-popular">
+                            <div class="product-size-guide-head">
+                                <strong>60 ml</strong>
+                                <span>Favorit</span>
+                            </div>
+                            <p>± 600 semprot · Ukuran paling seimbang untuk pemakaian rutin harian (2–4 bulan).</p>
+                        </article>
+                        <article class="product-size-guide-card">
+                            <div class="product-size-guide-head">
+                                <strong>100 ml</strong>
+                                <span>Hemat</span>
+                            </div>
+                            <p>± 1.000 semprot · Pilihan paling awet untuk aroma andalan sehari-hari (4–6 bulan).</p>
+                        </article>
+                    </div>
+                </section>
             </section>
         </div>
     </div>

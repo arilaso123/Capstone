@@ -39,6 +39,10 @@
                 <i class="bi bi-people" aria-hidden="true"></i>
                 <span>Data Pelanggan</span>
             </a>
+            <a class="sidebar-menu-link {{ request()->routeIs('owner.audit-logs*') ? 'active' : '' }}" href="{{ route('owner.audit-logs.index') }}" @if(request()->routeIs('owner.audit-logs*')) aria-current="page" @endif>
+                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                <span>Riwayat Aktivitas</span>
+            </a>
         </nav>
     </div>
 

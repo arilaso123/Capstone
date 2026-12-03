@@ -65,7 +65,12 @@
                             <i class="bi bi-clock-history"></i>
                         </div>
                         <div class="customer-payment-deadline-content">
-                            <span class="customer-payment-deadline-label">Batas pembayaran</span>
+                            <div class="customer-payment-deadline-top">
+                                <span class="customer-payment-deadline-label">Batas pembayaran</span>
+                                <span class="payment-countdown-pill" data-payment-countdown data-deadline="{{ $order->payment_deadline_at->toIso8601String() }}">
+                                    <i class="bi bi-hourglass-split" aria-hidden="true"></i> Menghitung sisa waktu…
+                                </span>
+                            </div>
                             <strong class="customer-payment-deadline-time">{{ $order->payment_deadline_at->timezone('Asia/Jakarta')->format('d F Y, H:i') }} WIB</strong>
                             <p class="customer-payment-deadline-desc">Selesaikan transfer dan unggah bukti sebelum batas waktu berakhir. Pesanan yang belum dibayar akan diproses sesuai batas waktu {{ config('jastip.payment_deadline_hours', 24) }} jam sejak dibuat.</p>
                         </div>

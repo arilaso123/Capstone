@@ -17,7 +17,7 @@
     </div>
 </header>
 
-<div class="card card-uyuy owner-products-panel p-3 p-md-4">
+<div class="card card-uyuy owner-products-panel p-0 overflow-hidden">
     <div class="table-responsive">
         <table class="table owner-products-table align-middle mb-0">
             <thead>
@@ -88,7 +88,7 @@
     </div>
 
     @if($products->hasPages())
-        <div class="d-flex justify-content-center mt-4">
+        <div class="d-flex justify-content-center p-3 border-top">
             {{ $products->links() }}
         </div>
     @endif

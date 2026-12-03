@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditLog;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderDetail;
@@ -256,7 +257,351 @@ class UxAndResponsiveHardeningTest extends TestCase
         $catalogResponse->assertSee('viewport-fit=cover', false);
         $catalogResponse->assertSee('data-nav-root="false"', false);
         $catalogResponse->assertSee('editorial-back-btn', false);
+        $catalogResponse->assertSee('data-scent-finder', false);
         $catalogResponse->assertDontSee('onclick=', false);
+    }
+
+    public function test_owner_audit_log_page_filters_records_and_enforces_owner_rbac(): void
+    {
+        $owner = $this->createUser(User::ROLE_OWNER, 'Owner Audit');
+        $admin = $this->createUser(User::ROLE_ADMIN, 'Admin Audit');
+        $customer = $this->createUser(User::ROLE_CUSTOMER, 'Customer Audit');
+        $product = $this->createProductWithVariant('Oud Satin Mood', 'Woody', 110000);
+
+        $this->actingAs($owner);
+        AuditLog::record('product.created', $product, null, ['name' => $product->name]);
+
+        $this->actingAs($customer)->get(route('owner.audit-logs.index'))->assertForbidden();
+        $this->actingAs($admin)->get(route('owner.audit-logs.index'))->assertForbidden();
+
+        $response = $this->actingAs($owner)->get(route('owner.audit-logs.index', ['event' => 'product.created']));
+        $response->assertOk()
+            ->assertSee('Riwayat aktivitas sistem')
+            ->assertSee('product.created')
+            ->assertSee('Owner Audit')
+            ->assertDontSee('onclick=', false);
+    }
+
+    public function test_owner_dashboard_renders_verified_revenue_trends_and_top_products_analytics(): void
+    {
+        $owner = $this->createUser(User::ROLE_OWNER, 'Owner Analitik');
+        $customerUser = $this->createUser(User::ROLE_CUSTOMER, 'Pelanggan Analitik');
+        $customer = Customer::create([
+            'user_id' => $customerUser->id,
+            'full_name' => 'Pelanggan Analitik',
+            'phone_number' => '081234567891',
+            'city' => 'Bandung',
+        ]);
+
+        $poPeriod = PoPeriod::create([
+            'name' => 'Batch Analitik 1',
+            'start_date' => now('Asia/Jakarta')->toDateString(),
+            'end_date' => now('Asia/Jakarta')->addDays(5)->toDateString(),
+            'status' => PoPeriod::STATUS_OPEN,
+            'created_by' => $owner->id,
+        ]);
+
+        $verifiedPerfume = $this->createProductWithVariant('Delina Terlaris', 'Floral', 100000);
+        $unpaidPerfume = $this->createProductWithVariant('Parfum Belum Bayar', 'Fresh', 70000);
+
+        $verifiedOrder = Order::create([
+            'order_number' => 'ORD-ANL-1',
+            'customer_id' => $customer->id,
+            'po_period_id' => $poPeriod->id,
+            'status' => Order::STATUS_PAYMENT_VERIFIED,
+            'total_amount' => 300000,
+            'recipient_name' => 'Pelanggan Analitik',
+            'recipient_phone' => '081234567891',
+            'shipping_address' => 'Jl. Riau No. 2',
+        ]);
+        OrderDetail::create([
+            'order_id' => $verifiedOrder->id,
+            'product_id' => $verifiedPerfume->id,
+            'product_name' => $verifiedPerfume->name,
+            'size_ml' => 35,
+            'quantity' => 3,
+            'unit_price' => 100000,
+            'cost_price' => 60000,
+            'subtotal' => 300000,
+        ]);
+        Payment::create([
+            'order_id' => $verifiedOrder->id,
+            'amount' => 300000,
+            'payment_method' => 'Transfer Bank',
+            'verification_status' => Payment::STATUS_VALID,
+            'verified_at' => now('Asia/Jakarta'),
+        ]);
+
+        $unpaidOrder = Order::create([
+            'order_number' => 'ORD-ANL-2',
+            'customer_id' => $customer->id,
+            'po_period_id' => $poPeriod->id,
+            'status' => Order::STATUS_WAITING_PAYMENT,
+            'total_amount' => 70000,
+            'recipient_name' => 'Pelanggan Analitik',
+            'recipient_phone' => '081234567891',
+            'shipping_address' => 'Jl. Riau No. 2',
+        ]);
+        OrderDetail::create([
+            'order_id' => $unpaidOrder->id,
+            'product_id' => $unpaidPerfume->id,
+            'product_name' => $unpaidPerfume->name,
+            'size_ml' => 35,
+            'quantity' => 5,
+            'unit_price' => 70000,
+            'cost_price' => 40000,
+            'subtotal' => 350000,
+        ]);
+
+        $response = $this->actingAs($owner)->get(route('owner.dashboard'));
+        $response->assertOk()
+            ->assertSee('Tren omzet terverifikasi')
+            ->assertSee('Top 5 parfum terlaris')
+            ->assertSee('Delina Terlaris')
+            ->assertDontSee('Parfum Belum Bayar');
+    }
+
+    public function test_admin_order_detail_renders_shipping_label_and_whatsapp_templates(): void
+    {
+        $owner = $this->createUser(User::ROLE_OWNER, 'Owner Label');
+        $admin = $this->createUser(User::ROLE_ADMIN, 'Admin Label');
+        $customerUser = $this->createUser(User::ROLE_CUSTOMER, 'Pelanggan Label');
+        $customer = Customer::create([
+            'user_id' => $customerUser->id,
+            'full_name' => 'Siti Rahma',
+            'phone_number' => '081355556666',
+            'city' => 'Jakarta',
+        ]);
+
+        $poPeriod = PoPeriod::create([
+            'name' => 'Batch Label',
+            'start_date' => now('Asia/Jakarta')->toDateString(),
+            'end_date' => now('Asia/Jakarta')->addDays(4)->toDateString(),
+            'status' => PoPeriod::STATUS_OPEN,
+            'created_by' => $owner->id,
+        ]);
+
+        $order = Order::create([
+            'order_number' => 'ORD-LBL-001',
+            'customer_id' => $customer->id,
+            'po_period_id' => $poPeriod->id,
+            'status' => Order::STATUS_SHIPPED,
+            'total_amount' => 150000,
+            'recipient_name' => 'Siti Rahma',
+            'recipient_phone' => '081355556666',
+            'shipping_address' => 'Jl. Sudirman No. 12',
+            'courier' => 'JNE',
+            'tracking_number' => 'JNE123456789',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.orders.show', $order->id));
+        $response->assertOk()
+            ->assertSee('data-print-shipping-label', false)
+            ->assertSee('admin-shipping-label-sheet', false)
+            ->assertSee('FRAGILE')
+            ->assertSee('https://wa.me/6281355556666?text=', false)
+            ->assertSee('Kirim info resi')
+            ->assertDontSee('onclick=', false);
+    }
+
+    public function test_customer_payment_page_renders_live_deadline_countdown_and_size_guide_renders(): void
+    {
+        $owner = $this->createUser(User::ROLE_OWNER, 'Owner Countdown');
+        $customerUser = $this->createUser(User::ROLE_CUSTOMER, 'Pelanggan Countdown');
+        $customer = Customer::create([
+            'user_id' => $customerUser->id,
+            'full_name' => 'Pelanggan Countdown',
+            'phone_number' => '081200001111',
+            'city' => 'Bandung',
+        ]);
+        $poPeriod = PoPeriod::create([
+            'name' => 'Batch Countdown',
+            'start_date' => now('Asia/Jakarta')->toDateString(),
+            'end_date' => now('Asia/Jakarta')->addDays(3)->toDateString(),
+            'status' => PoPeriod::STATUS_OPEN,
+            'created_by' => $owner->id,
+        ]);
+        $order = Order::create([
+            'order_number' => 'ORD-PAY-CD-1',
+            'customer_id' => $customer->id,
+            'po_period_id' => $poPeriod->id,
+            'status' => Order::STATUS_WAITING_PAYMENT,
+            'total_amount' => 85000,
+            'recipient_name' => 'Pelanggan Countdown',
+            'recipient_phone' => '081200001111',
+            'shipping_address' => 'Jl. Merdeka No. 5',
+            'payment_deadline_at' => now('Asia/Jakarta')->addHours(12),
+        ]);
+
+        $this->actingAs($customerUser)
+            ->get(route('customer.orders.payment', $order->id))
+            ->assertOk()
+            ->assertSee('data-payment-countdown', false)
+            ->assertDontSee('onclick=', false);
+
+        $product = $this->createProductWithVariant('White Musk Guide', 'Fresh', 75000);
+        $this->get(route('product.detail', $product->id))
+            ->assertOk()
+            ->assertSee('Perkiraan pemakaian tiap ukuran')
+            ->assertDontSee('onclick=', false);
+    }
+
+    public function test_customer_can_reorder_active_variants_respecting_po_window_and_idor(): void
+    {
+        $owner = $this->createUser(User::ROLE_OWNER, 'Owner Reorder');
+        $customerA = $this->createUser(User::ROLE_CUSTOMER, 'Pelanggan A');
+        $customerB = $this->createUser(User::ROLE_CUSTOMER, 'Pelanggan B');
+        $profileA = Customer::create([
+            'user_id' => $customerA->id,
+            'full_name' => 'Pelanggan A',
+            'phone_number' => '081211112222',
+            'city' => 'Bandung',
+        ]);
+
+        $poPeriod = PoPeriod::create([
+            'name' => 'Batch Reorder',
+            'start_date' => now('Asia/Jakarta')->toDateString(),
+            'end_date' => now('Asia/Jakarta')->addDays(5)->toDateString(),
+            'status' => PoPeriod::STATUS_CLOSED,
+            'created_by' => $owner->id,
+        ]);
+
+        $product = $this->createProductWithVariant('Black Opium Reorder', 'Gourmand', 95000);
+        $order = Order::create([
+            'order_number' => 'ORD-REORDER-1',
+            'customer_id' => $profileA->id,
+            'po_period_id' => $poPeriod->id,
+            'status' => Order::STATUS_COMPLETED,
+            'total_amount' => 190000,
+            'recipient_name' => 'Pelanggan A',
+            'recipient_phone' => '081211112222',
+            'shipping_address' => 'Jl. Dago No. 9',
+        ]);
+        OrderDetail::create([
+            'order_id' => $order->id,
+            'product_id' => $product->id,
+            'product_name' => $product->name,
+            'size_ml' => 35,
+            'quantity' => 2,
+            'unit_price' => 80000,
+            'cost_price' => 50000,
+            'subtotal' => 160000,
+        ]);
+
+        // IDOR protection: Customer B cannot reorder Customer A's order
+        $this->actingAs($customerB)
+            ->post(route('customer.orders.reorder', $order->id))
+            ->assertForbidden();
+
+        // Closed PO rejects reorder cleanly
+        $this->actingAs($customerA)
+            ->post(route('customer.orders.reorder', $order->id))
+            ->assertRedirect(route('customer.orders.show', $order->id))
+            ->assertSessionHas('error');
+
+        // Open PO allows reorder with current authoritative variant price
+        $poPeriod->update(['status' => PoPeriod::STATUS_OPEN]);
+        $this->actingAs($customerA)
+            ->post(route('customer.orders.reorder', $order->id))
+            ->assertRedirect(route('customer.cart'))
+            ->assertSessionHas('success');
+
+        $cart = session('cart');
+        $cartKey = $product->id . '_35';
+        $this->assertArrayHasKey($cartKey, $cart);
+        $this->assertSame(2, $cart[$cartKey]['quantity']);
+        $this->assertSame(95000.0, (float) $cart[$cartKey]['price']);
+        $this->assertNotEmpty(session('checkout_token'));
+    }
+
+    public function test_customer_can_update_password_with_current_password_verification_and_audit_log(): void
+    {
+        $customerUser = $this->createUser(User::ROLE_CUSTOMER, 'Pelanggan Password');
+        $adminUser = $this->createUser(User::ROLE_ADMIN, 'Admin Password');
+
+        $this->actingAs($adminUser)
+            ->put(route('customer.profile.password'), [
+                'current_password' => 'password123',
+                'password' => 'newsecret123',
+                'password_confirmation' => 'newsecret123',
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($customerUser)
+            ->put(route('customer.profile.password'), [
+                'current_password' => 'wrongpassword',
+                'password' => 'newsecret123',
+                'password_confirmation' => 'newsecret123',
+            ])
+            ->assertSessionHasErrors(['current_password']);
+
+        $this->actingAs($customerUser)
+            ->put(route('customer.profile.password'), [
+                'current_password' => 'password123',
+                'password' => 'newsecret123',
+                'password_confirmation' => 'newsecret123',
+            ])
+            ->assertRedirect(route('customer.profile.edit'))
+            ->assertSessionHas('success');
+
+        $this->assertTrue(Hash::check('newsecret123', $customerUser->fresh()->password));
+        $this->assertDatabaseHas('audit_logs', [
+            'event' => 'user.password_updated',
+            'actor_id' => $customerUser->id,
+        ]);
+    }
+
+    public function test_owner_customers_csv_export_supports_search_sanitizes_formulas_and_enforces_rbac(): void
+    {
+        $owner = $this->createUser(User::ROLE_OWNER, 'Owner Export Pelanggan');
+        $admin = $this->createUser(User::ROLE_ADMIN, 'Admin Export Pelanggan');
+        $userA = $this->createUser(User::ROLE_CUSTOMER, 'Nadia Bandung');
+        $userB = $this->createUser(User::ROLE_CUSTOMER, 'Raka Surabaya');
+
+        Customer::create([
+            'user_id' => $userA->id,
+            'full_name' => '=SUM(1,2) Nadia',
+            'phone_number' => '081233334444',
+            'city' => 'Bandung',
+            'default_address' => 'Jl. Setiabudi No. 5',
+            'postal_code' => '40154',
+        ]);
+        Customer::create([
+            'user_id' => $userB->id,
+            'full_name' => 'Raka Pratama',
+            'phone_number' => '081277778888',
+            'city' => 'Surabaya',
+            'default_address' => 'Jl. Darmo No. 8',
+        ]);
+
+        $this->actingAs($userA)->get(route('owner.customers.export'))->assertForbidden();
+        $this->actingAs($admin)->get(route('owner.customers.export'))->assertForbidden();
+
+        $response = $this->actingAs($owner)
+            ->get(route('owner.customers.export', ['search' => 'Bandung']));
+
+        $response->assertOk();
+        $this->assertStringContainsString('text/csv', (string) $response->headers->get('content-type'));
+
+        $csv = $response->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
+        $this->assertStringContainsString("'=SUM(1,2) Nadia", $csv);
+        $this->assertStringNotContainsString('Raka Pratama', $csv);
+    }
+
+    public function test_custom_editorial_error_pages_render_for_404_and_403_without_inline_scripts(): void
+    {
+        $this->get('/halaman-yang-tidak-ada-uyuy-jastip')
+            ->assertNotFound()
+            ->assertSee('Tautan yang Anda cari tidak tersedia.')
+            ->assertDontSee('onclick=', false);
+
+        $customer = $this->createUser(User::ROLE_CUSTOMER, 'Customer Error Check');
+        $this->actingAs($customer)
+            ->get(route('owner.dashboard'))
+            ->assertForbidden()
+            ->assertSee('Anda tidak memiliki izin membuka halaman ini.')
+            ->assertDontSee('onclick=', false);
     }
 
     private function createUser(string $role, string $name): User

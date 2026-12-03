@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PaymentAttempt;
+use App\Models\PoPeriod;
 use App\Models\CancellationRequest;
 use App\Models\AuditLog;
 use App\Support\Money;
@@ -13,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Throwable;
 
 class OrderController extends Controller
@@ -45,7 +47,79 @@ class OrderController extends Controller
             ->findOrFail($id);
         $this->authorize('view', $order);
 
-        return view('customer.orders.show', compact('order'));
+        $activePo = PoPeriod::cachedActive();
+        $canReorder = (bool) ($activePo && $activePo->isOrderableNow() && $order->orderDetails->isNotEmpty());
+
+        return view('customer.orders.show', compact('order', 'canReorder'));
+    }
+
+    public function reorder($id)
+    {
+        $order = Order::with('orderDetails.product.variants')->findOrFail($id);
+        $this->authorize('view', $order);
+
+        $activePo = PoPeriod::active()->first();
+        if (!$activePo || !$activePo->isOrderableNow()) {
+            return redirect()->route('customer.orders.show', $order->id)
+                ->with('error', 'Pesan ulang belum tersedia karena periode Pre-Order sedang DITUTUP.');
+        }
+
+        $cart = session()->get('cart', []);
+        if (!is_array($cart)) {
+            $cart = [];
+        }
+
+        $addedCount = 0;
+        $skippedItems = [];
+
+        foreach ($order->orderDetails as $detail) {
+            $product = $detail->product;
+            if (!$product || !$product->is_active) {
+                $skippedItems[] = $detail->product_name;
+                continue;
+            }
+
+            $variant = $product->variantForSize((int) $detail->size_ml);
+            if (!$variant) {
+                $skippedItems[] = $detail->product_name . ' (' . $detail->size_ml . ' ml)';
+                continue;
+            }
+
+            $cartKey = $product->id . '_' . $variant->size_ml;
+            $qtyToAdd = max(1, min(50, (int) $detail->quantity));
+
+            if (isset($cart[$cartKey])) {
+                $cart[$cartKey]['quantity'] = min(50, (int) ($cart[$cartKey]['quantity'] ?? 0) + $qtyToAdd);
+                $cart[$cartKey]['price'] = (float) $variant->price;
+            } else {
+                $cart[$cartKey] = [
+                    'product_id' => $product->id,
+                    'name' => $product->name,
+                    'brand' => $product->brand,
+                    'size_ml' => (int) $variant->size_ml,
+                    'price' => (float) $variant->price,
+                    'quantity' => $qtyToAdd,
+                    'image_path' => $product->image_path,
+                ];
+            }
+
+            $addedCount++;
+        }
+
+        if ($addedCount === 0) {
+            return redirect()->route('customer.orders.show', $order->id)
+                ->with('warning', 'Varian parfum pada pesanan ini sudah tidak tersedia di katalog saat ini.');
+        }
+
+        session()->put('cart', $cart);
+        session()->put('checkout_token', (string) Str::uuid());
+
+        $message = "{$addedCount} varian parfum dari pesanan #{$order->order_number} berhasil dimasukkan ke keranjang.";
+        if (!empty($skippedItems)) {
+            $message .= ' Beberapa item tidak tersedia dan dilewati: ' . implode(', ', array_unique($skippedItems)) . '.';
+        }
+
+        return redirect()->route('customer.cart')->with('success', $message);
     }
 
     public function payment($id)

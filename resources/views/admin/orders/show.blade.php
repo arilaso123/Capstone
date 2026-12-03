@@ -3,8 +3,24 @@
 @section('title', 'Kelola Pesanan #' . $order->order_number)
 
 @section('content')
+@php
+    $cleanDigits = preg_replace('/[^0-9]/', '', (string) $order->recipient_phone);
+    $waPhone = str_starts_with($cleanDigits, '0') ? '62' . substr($cleanDigits, 1) : $cleanDigits;
+    $waConfirmText = rawurlencode(
+        "Halo Kak {$order->recipient_name}, ini dari Admin Uyuy Jastip. "
+        . "Pesanan #{$order->order_number} (Rp " . number_format($order->total_amount, 0, ',', '.') . ") "
+        . "saat ini berstatus: {$order->status}. Terima kasih sudah memesan di Uyuy Jastip!"
+    );
+    $waTrackingText = $order->tracking_number
+        ? rawurlencode(
+            "Halo Kak {$order->recipient_name}, pesanan parfum Uyuy Jastip #{$order->order_number} "
+            . "sudah dikirim via " . ($order->courier ?: 'ekspedisi') . " dengan nomor resi: {$order->tracking_number}. "
+            . "Terima kasih!"
+        )
+        : null;
+@endphp
 <div class="admin-order-detail">
-<header class="workspace-page-header">
+<header class="workspace-page-header no-print">
     <div>
         <nav aria-label="Breadcrumb">
             <ol class="breadcrumb mb-1 small">
@@ -15,12 +31,66 @@
         </nav>
         <h1>Detail pesanan #{{ $order->order_number }}</h1>
     </div>
-    <a href="{{ route('admin.orders.index') }}" class="workspace-back-link">
-        <i class="bi bi-arrow-left" aria-hidden="true"></i> Kembali ke daftar
-    </a>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <button type="button" class="btn btn-sm btn-outline-dark" data-print-shipping-label>
+            <i class="bi bi-printer me-1" aria-hidden="true"></i> Cetak label paket
+        </button>
+        <a href="{{ route('admin.orders.index') }}" class="workspace-back-link">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Kembali ke daftar
+        </a>
+    </div>
 </header>
 
-<div class="row g-4">
+<!-- Printable Packing / Shipping Label Sheet (Visible only when printing label) -->
+<section class="admin-shipping-label-sheet" aria-label="Label pengiriman paket">
+    <div class="shipping-label-card">
+        <div class="shipping-label-top">
+            <div>
+                <p class="shipping-label-eyebrow">LABEL PENGIRIMAN · UYUY JASTIP</p>
+                <h2 class="shipping-label-order">{{ $order->order_number }}</h2>
+                <span class="shipping-label-meta">{{ $order->poPeriod?->name ?? 'Pre-Order Parfum' }} · {{ $order->orderDetails->sum('quantity') }} Botol</span>
+            </div>
+            <div class="shipping-label-fragile">
+                <strong>FRAGILE</strong>
+                <span>BOTOL KACA · JANGAN DIBANTING</span>
+            </div>
+        </div>
+
+        <div class="shipping-label-grid">
+            <div class="shipping-label-block">
+                <span class="shipping-label-caption">PENGIRIM</span>
+                <strong>Uyuy Jastip — In Parfume Fragrance</strong>
+                <p>Bandung, Jawa Barat</p>
+                @if($order->courier || $order->tracking_number)
+                    <p class="mt-2"><strong>Kurir:</strong> {{ $order->courier ?: '—' }}<br><strong>Resi:</strong> {{ $order->tracking_number ?: '—' }}</p>
+                @endif
+            </div>
+            <div class="shipping-label-block is-recipient">
+                <span class="shipping-label-caption">PENERIMA</span>
+                <strong>{{ $order->recipient_name }}</strong>
+                <p class="mb-1">WA/Telp: {{ $order->recipient_phone }}</p>
+                <p>{{ $order->shipping_address }}@if($order->shipping_postal_code) · Kode Pos {{ $order->shipping_postal_code }}@endif</p>
+            </div>
+        </div>
+
+        <div class="shipping-label-items">
+            <span class="shipping-label-caption">DAFTAR ISI PAKET</span>
+            <ul>
+                @foreach($order->orderDetails as $detail)
+                    <li>
+                        <span>{{ $detail->product_name }} ({{ $detail->size_ml }} ml)</span>
+                        <strong>× {{ $detail->quantity }}</strong>
+                    </li>
+                @endforeach
+            </ul>
+            @if($order->customer_notes)
+                <p class="shipping-label-notes"><strong>Catatan:</strong> {{ $order->customer_notes }}</p>
+            @endif
+        </div>
+    </div>
+</section>
+
+<div class="row g-4 admin-order-screen-content">
     <!-- Left Column: Order details & Status Transition Engine -->
     <div class="col-lg-8">
         <!-- Order Fulfillment Stepper -->
@@ -192,9 +262,19 @@
                 @endif
                 <div class="mb-2">
                     <span class="text-muted d-block">WhatsApp:</span>
-                    <a href="https://wa.me/{{ preg_replace('/^0/', '62', $order->recipient_phone) }}" target="_blank" class="text-success text-decoration-none fw-semibold">
-                        <i class="bi bi-whatsapp me-1"></i> {{ $order->recipient_phone }}
+                    <a href="https://wa.me/{{ $waPhone }}" target="_blank" rel="noopener noreferrer" class="text-success text-decoration-none fw-semibold">
+                        <i class="bi bi-whatsapp me-1" aria-hidden="true"></i> {{ $order->recipient_phone }}
                     </a>
+                    <div class="admin-wa-templates mt-2 no-print">
+                        <a href="https://wa.me/{{ $waPhone }}?text={{ $waConfirmText }}" target="_blank" rel="noopener noreferrer" class="admin-wa-chip">
+                            <i class="bi bi-chat-dots" aria-hidden="true"></i> Template status WA
+                        </a>
+                        @if($waTrackingText)
+                            <a href="https://wa.me/{{ $waPhone }}?text={{ $waTrackingText }}" target="_blank" rel="noopener noreferrer" class="admin-wa-chip is-tracking">
+                                <i class="bi bi-truck" aria-hidden="true"></i> Kirim info resi
+                            </a>
+                        @endif
+                    </div>
                 </div>
                 <div class="mb-2">
                     <span class="text-muted d-block">Email Akun:</span>

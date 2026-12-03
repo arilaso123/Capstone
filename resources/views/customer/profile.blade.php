@@ -89,5 +89,50 @@
             </div>
         </form>
     </section>
+
+    <section class="customer-profile-card mt-4" aria-labelledby="passwordFormTitle">
+        <div class="customer-profile-section-head mb-3">
+            <p class="home-eyebrow mb-1">KEAMANAN AKUN</p>
+            <h2 id="passwordFormTitle" class="h5 mb-1">Ubah kata sandi</h2>
+            <p class="text-muted small mb-0">Gunakan minimal 8 karakter yang sulit ditebak untuk menjaga keamanan akun dan riwayat transaksi Anda.</p>
+        </div>
+
+        <form action="{{ route('customer.profile.password') }}" method="POST" class="customer-checkout-form">
+            @csrf
+            @method('PUT')
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="customer-checkout-field">
+                        <label for="current_password">Kata sandi saat ini <span aria-hidden="true">*</span></label>
+                        <input id="current_password" type="password" name="current_password" autocomplete="current-password" required>
+                        @error('current_password')<p class="customer-checkout-error">{{ $message }}</p>@enderror
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="customer-checkout-field">
+                        <label for="new_password">Kata sandi baru <span aria-hidden="true">*</span></label>
+                        <input id="new_password" type="password" name="password" autocomplete="new-password" minlength="8" required>
+                        <small>Minimal 8 karakter.</small>
+                        @error('password')<p class="customer-checkout-error">{{ $message }}</p>@enderror
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="customer-checkout-field">
+                        <label for="password_confirmation">Konfirmasi kata sandi baru <span aria-hidden="true">*</span></label>
+                        <input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" minlength="8" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+                <button type="submit" class="btn btn-outline-dark px-4">
+                    <i class="bi bi-shield-lock me-1" aria-hidden="true"></i> Perbarui kata sandi
+                </button>
+            </div>
+        </form>
+    </section>
 </div>
 @endsection

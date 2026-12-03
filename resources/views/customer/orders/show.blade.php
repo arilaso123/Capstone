@@ -23,6 +23,14 @@
         </div>
         <div class="customer-order-header-actions">
             <x-status-badge :status="$order->status" />
+            @if(!empty($canReorder))
+                <form action="{{ route('customer.orders.reorder', $order->id) }}" method="POST" class="d-inline no-print">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-dark">
+                        <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> Pesan lagi
+                    </button>
+                </form>
+            @endif
             <button type="button" class="btn btn-sm btn-outline-secondary no-print" data-print-trigger>
                 <i class="bi bi-printer me-1" aria-hidden="true"></i> Cetak faktur
             </button>

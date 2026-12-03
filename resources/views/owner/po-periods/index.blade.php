@@ -17,7 +17,7 @@
     </div>
 </header>
 
-<div class="card card-uyuy p-3 p-md-4">
+<div class="card card-uyuy p-0 overflow-hidden">
     <div class="table-responsive">
         <table class="table owner-periods-table align-middle mb-0">
             <thead>
@@ -86,7 +86,7 @@
     </div>
 
     @if($poPeriods->hasPages())
-        <div class="d-flex justify-content-center mt-4">
+        <div class="d-flex justify-content-center p-3 border-top">
             {{ $poPeriods->links() }}
         </div>
     @endif

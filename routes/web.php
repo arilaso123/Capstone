@@ -26,6 +26,7 @@ use App\Http\Controllers\Owner\PoPeriodController as OwnerPoPeriodController;
 use App\Http\Controllers\Owner\ProductController as OwnerProductController;
 use App\Http\Controllers\Owner\RecapController as OwnerRecapController;
 use App\Http\Controllers\Owner\CustomerController as OwnerCustomerController;
+use App\Http\Controllers\Owner\AuditLogController as OwnerAuditLogController;
 
 /*
 |--------------------------------------------------------------------------
@@ -78,6 +79,7 @@ Route::prefix('pelanggan')->middleware(['auth', 'role:customer'])->group(functio
     Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('customer.dashboard');
     Route::get('/profil', [CustomerProfileController::class, 'edit'])->name('customer.profile.edit');
     Route::put('/profil', [CustomerProfileController::class, 'update'])->name('customer.profile.update');
+    Route::put('/profil/password', [CustomerProfileController::class, 'updatePassword'])->name('customer.profile.password');
 
     // Cart & Checkout
     Route::get('/keranjang', [CustomerCartController::class, 'index'])->name('customer.cart');
@@ -89,6 +91,7 @@ Route::prefix('pelanggan')->middleware(['auth', 'role:customer'])->group(functio
     // Orders Management
     Route::get('/pesanan', [CustomerOrderController::class, 'index'])->name('customer.orders.index');
     Route::get('/pesanan/{id}', [CustomerOrderController::class, 'show'])->name('customer.orders.show');
+    Route::post('/pesanan/{id}/pesan-lagi', [CustomerOrderController::class, 'reorder'])->name('customer.orders.reorder');
 
     // Payment Proof Upload (BCA Merchant)
     Route::get('/pesanan/{id}/pembayaran', [CustomerOrderController::class, 'payment'])->name('customer.orders.payment');
@@ -145,8 +148,10 @@ Route::prefix('owner')->middleware(['auth', 'role:owner'])->group(function () {
     Route::put('/produk/{id}', [OwnerProductController::class, 'update'])->name('owner.products.update');
     Route::post('/produk/{id}/toggle', [OwnerProductController::class, 'toggle'])->name('owner.products.toggle');
 
-    // Business Recap & Customers
+    // Business Recap, Customers & Audit Trail
     Route::get('/rekapitulasi', [OwnerRecapController::class, 'index'])->name('owner.recap.index');
     Route::get('/rekapitulasi/export', [OwnerRecapController::class, 'exportCsv'])->name('owner.recap.export');
     Route::get('/pelanggan', [OwnerCustomerController::class, 'index'])->name('owner.customers.index');
+    Route::get('/pelanggan/export', [OwnerCustomerController::class, 'exportCsv'])->name('owner.customers.export');
+    Route::get('/aktivitas', [OwnerAuditLogController::class, 'index'])->name('owner.audit-logs.index');
 });

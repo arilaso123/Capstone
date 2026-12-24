@@ -23,22 +23,11 @@ Uyuy Jastip merupakan usaha yang bergerak dalam bidang jasa titip parfum (vendor
 ---
 
 ## 2. Tumpukan Teknologi (Technology Stack)
-Sesuai batasan proposal dan ketentuan perancangan:
-- **Backend Framework**: Laravel 12 (Arsitektur MVC, Eloquent ORM, Blade Components, Form Requests Validation, Middleware RBAC, Policies)
-- **Frontend**: Laravel Blade + Bootstrap 5.3.3
-- **CSS Framework**: Bootstrap 5
-- **Icons**: Bootstrap Icons 1.11.3
-- **Tipografi**:
-  * Heading & Branding: *Playfair Display* (Google Fonts)
-  * Body Text, Tabel, & Form: *Inter* (Google Fonts)
-- **Basis Data**: MySQL / MariaDB 10.4 (XAMPP)
-- **Palet Warna Desain**:
-  * Warm Ivory: `#F7F4EF` (Latar utama aplikasi)
-  * Champagne: `#D8C5AE` (Aksen sekunder & banner PO)
-  * Mocha: `#8B6B50` (Tombol utama & identitas brand)
-  * Charcoal: `#302B27` (Warna teks utama berjarak kontras tinggi)
-  * White: `#FFFFFF` (Permukaan kartu & modal)
-  * Soft Gray: `#E8E2DA` (Border halus & pemisah tabel)
+Sesuai implementasi aktual proyek:
+- **Backend Framework**: Laravel 12 (PHP 8.2+, MVC, Domain Actions, Eloquent ORM, Form Requests, Middleware RBAC, Policies, Security Headers)
+- **Frontend**: Laravel Blade, Bootstrap 5.3.3, Bootstrap Icons 1.11.3, Vite 6, GSAP 3, JavaScript ES Modules (bundling lokal via Vite)
+- **Basis Data**: MySQL / MariaDB 10.4 (SQLite `:memory:` untuk isolasi pengujian PHPUnit)
+- **Sistem Desain Aktif**: *Editorial Stone v2* (`resources/css/uyuy-theme.css`, dokumentasi lengkap di `docs/DESIGN_SYSTEM.md` & `docs/UI_UX_GUIDELINE.md`) — evolusi dari palet proposal awal *Earthy Luxury* (`#F7F4EF`, `#D8C5AE`, `#8B6B50`, `#302B27`, `#FFFFFF`, `#E8E2DA`).
 
 ---
 
@@ -49,7 +38,7 @@ Sesuai batasan proposal dan ketentuan perancangan:
 - Menjelajahi katalog parfum dan melihat detail aroma (*top, middle, base notes*).
 - Mengetahui status periode PO (*Dibuka* atau *Ditutup*).
 - Memilih satu atau beberapa produk parfum dan melakukan checkout saat periode PO dibuka.
-- Mengunggah berkas bukti transfer BCA Merchant (masa retensi berkas maksimal 1 bulan).
+- Mengunggah berkas bukti transfer BCA Merchant pada penyimpanan privat (`storage/app/private/payments/`). Kebijakan retensi/arsip mengikuti keputusan Owner (`docs/OPEN_QUESTIONS.md`); tersedia command opt-in `php artisan payments:prune-proofs`.
 - Memantau alur tahapan status pesanan miliknya sendiri (5 tahap baku: *Menunggu Pembayaran*, *Pembayaran Diverifikasi*, *Diproses*, *Barang Dikirim*, *Selesai*).
 - Mengajukan permohonan pembatalan pesanan yang memerlukan pemeriksaan dan persetujuan Admin.
 - **Isolasi Data**: Hanya dapat mengakses data pesanan miliknya sendiri (ditegakkan pada level backend oleh Policy dan Controller Guard).
@@ -63,46 +52,46 @@ Sesuai batasan proposal dan ketentuan perancangan:
 - **Batasan Ketat Admin**: Tidak berwenang membuka/menutup periode PO, tidak berwenang mengubah master produk, dan tidak dapat mengakses rekapitulasi bisnis Owner.
 
 ### C. Owner (Pemilik Usaha)
-- Mengakses dashboard eksekutif bisnis (omzet nilai transaksi, total pelanggan, jumlah pesanan, dan distribusi status).
-- Mengelola master produk (menambah produk baru, mengubah harga/ukuran, menonaktifkan produk).
-- Membuat periode PO baru serta membuka dan menutup periode PO.
-- Melihat rekapitulasi kebutuhan botol parfum per varian untuk pengadaan belanja langsung ke vendor *In Parfume* (dapat dicetak langsung).
-- Mengakses direktori pelanggan jastip.
+- Memiliki kewenangan operasional Admin (`/admin/*`) serta akses eksklusif panel Owner (`/owner/*`).
+- Mengakses dashboard eksekutif bisnis (omzet terverifikasi non-batal, tren per periode PO, top 5 parfum terlaris, total pelanggan, jumlah pesanan, dan distribusi status).
+- Mengelola master produk & varian ukuran (`35`, `60`, `100` ml beserta harga jual dan harga modal) serta aktivasi/nonaktivasi produk.
+- Membuat, mengubah, serta membuka dan menutup periode PO.
+- Melihat, mencetak, dan mengekspor CSV rekapitulasi kebutuhan botol parfum per varian untuk pengadaan langsung ke vendor *In Parfume* (hanya pesanan aktif dengan pembayaran `Valid`).
+- Mengakses direktori pelanggan (beserta ekspor CSV) dan log audit sistem (`/owner/aktivitas`).
 
 ---
 
 ## 4. Struktur Dokumentasi Lengkap Proyek
-Dokumentasi disusun secara mendalam dan komprehensif pada file-file berikut:
+Dokumentasi proyek tersimpan di direktori `docs/`:
 
-1. [**`PROJECT_PLAN.md`**](file:///e:/CAPSTONE/Capstone/PROJECT_PLAN.md): Rencana kerja lengkap, pemetaan kebutuhan fungsional FR-01 s.d. FR-22, NFR-01 s.d. NFR-11, dan matriks hak akses peran.
-2. [**`UI_UX_GUIDELINE.md`**](file:///e:/CAPSTONE/Capstone/UI_UX_GUIDELINE.md): Panduan lengkap sistem desain, hierarki tipografi, palet warna, komponen stepper, dan responsivitas.
-3. [**`DATABASE_DESIGN.md`**](file:///e:/CAPSTONE/Capstone/DATABASE_DESIGN.md): Spesifikasi skema basis data, diagram relasi ERD (7 entitas utama + 3 tabel pendukung), kamus data, dan aturan integritas data.
-4. [**`OPEN_QUESTIONS.md`**](file:///e:/CAPSTONE/Capstone/OPEN_QUESTIONS.md): Pemetaan pertanyaan terbuka, pemisahan fakta proposal, keputusan teknis implementasi, dan rekomendasi bisnis untuk Owner.
-5. [**`IMPLEMENTATION_PROGRESS.md`**](file:///e:/CAPSTONE/Capstone/IMPLEMENTATION_PROGRESS.md): Log perkembangan pengerjaan proyek dan matriks keterlacakan (*traceability matrix*).
-6. [**`TESTING_REPORT.md`**](file:///e:/CAPSTONE/Capstone/TESTING_REPORT.md): Laporan komprehensif hasil pengujian otomasi (52 tes lulus 100%), uji isolasi keamanan data, dan kepatuhan UI/UX.
+1. [**`docs/PROJECT_PLAN.md`**](docs/PROJECT_PLAN.md): Rencana kerja lengkap, pemetaan kebutuhan fungsional, nonfungsional, dan matriks hak akses peran.
+2. [**`docs/FUNCTIONAL_REQUIREMENTS.md`**](docs/FUNCTIONAL_REQUIREMENTS.md) & [**`docs/SYSTEM_REQUIREMENTS.md`**](docs/SYSTEM_REQUIREMENTS.md): Spesifikasi kebutuhan fungsional (FR-01 s.d. FR-25) dan nonfungsional (NFR-01 s.d. NFR-11).
+3. [**`docs/UI_UX_GUIDELINE.md`**](docs/UI_UX_GUIDELINE.md) & [**`docs/DESIGN_SYSTEM.md`**](docs/DESIGN_SYSTEM.md): Panduan sistem desain, tipografi, palet warna, komponen, dan responsivitas.
+4. [**`docs/DATABASE_DESIGN.md`**](docs/DATABASE_DESIGN.md): Spesifikasi skema basis data (12 tabel domain & audit + tabel sistem Laravel), relasi ERD, dan aturan integritas data.
+5. [**`docs/OPEN_QUESTIONS.md`**](docs/OPEN_QUESTIONS.md): Pemetaan pertanyaan terbuka, keputusan teknis implementasi, dan keputusan Owner yang direkonsiliasi.
+6. [**`docs/IMPLEMENTATION_PROGRESS.md`**](docs/IMPLEMENTATION_PROGRESS.md) & [**`docs/requirements-traceability-matrix.md`**](docs/requirements-traceability-matrix.md): Log perkembangan proyek dan matriks keterlacakan.
+7. [**`docs/BACKUP_AND_RECOVERY.md`**](docs/BACKUP_AND_RECOVERY.md): Prosedur backup MySQL/MariaDB terkompresi dan latihan pemulihan.
+8. [**`docs/FULL_AUDIT_REPORT.md`**](docs/FULL_AUDIT_REPORT.md): Laporan audit menyeluruh sistem, keamanan, remediasi kode, dan hasil pengujian terkini.
 
 ---
 
 ## 5. Cara Menjalankan Aplikasi
 
 ### Prasyarat
-- PHP $\ge$ 8.2 (dengan ekstensi `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`)
-- Composer $\ge$ 2.0
-- MySQL / MariaDB (XAMPP)
+- PHP >= 8.2 (ekstensi `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`)
+- Composer >= 2.x
+- Node.js >= 18 & NPM (untuk build aset Vite)
+- MySQL / MariaDB (XAMPP / Laragon)
 
 ### Langkah Menjalankan
-1. **Pastikan Layanan MySQL Berjalan**:
-   Start modul MySQL via XAMPP Control Panel, atau jalankan via terminal:
-   ```powershell
-   C:\xampp\mysql\bin\mysqld.exe --defaults-file=C:\xampp\mysql\bin\my.ini --standalone
-   ```
-
-2. **Masuk ke Direktori Proyek**:
+1. **Pastikan Layanan MySQL Berjalan** via XAMPP/Laragon Control Panel.
+2. **Instal Dependensi & Build Aset Frontend**:
    ```bash
-   cd e:\CAPSTONE\Capstone
+   composer install
+   npm install
+   npm run build
    ```
-
-3. **Pastikan Konfigurasi `.env` Sesuai**:
+3. **Konfigurasi `.env`** (salin dari `.env.example`, lalu jalankan `php artisan key:generate`):
    ```ini
    DB_CONNECTION=mysql
    DB_HOST=127.0.0.1
@@ -110,61 +99,47 @@ Dokumentasi disusun secara mendalam dan komprehensif pada file-file berikut:
    DB_DATABASE=uyuy_jastip
    DB_USERNAME=root
    DB_PASSWORD=
-   SESSION_DRIVER=file
-   QUEUE_CONNECTION=sync
+   SESSION_DRIVER=database
+   CACHE_STORE=database
+   QUEUE_CONNECTION=database
    ```
-
-4. **Jalankan Migrasi Basis Data & Seeder (Jika Belum)**:
+4. **Jalankan Migrasi & Seeder (khusus lingkungan lokal/pengembangan)**:
    ```bash
-   php artisan migrate:fresh --seed
+   php artisan migrate --seed
    php artisan storage:link
    ```
-
 5. **Jalankan Server Lokal Laravel**:
    ```bash
    php artisan serve --port=8000
    ```
-
-6. **Buka Aplikasi di Peramban Web**:
-   Akses [http://127.0.0.1:8000](http://127.0.0.1:8000).
+6. **Buka Aplikasi**: Akses [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
 ---
 
 ## 6. Kredensial Akun Demonstrasi (Demo Accounts)
 
-Semua akun pengujian menggunakan kata sandi (password): `password`.
+Semua akun pengujian dari `DatabaseSeeder` menggunakan kata sandi: `password` *(seeder otomatis diblokir di lingkungan `production`)*.
 
-| Peran (Role) | Nama Pengguna | Alamat Email | Hak Akses Utama |
+| Peran (Role) | Nama Pengguna (`DatabaseSeeder`) | Alamat Email | Hak Akses Utama |
 | :--- | :--- | :--- | :--- |
-| **Owner** | Pemilik Uyuy Jastip | `owner@uyuy.test` | Buka/Tutup PO, Master Produk, Rekap Belanja Vendor, Database Pelanggan |
-| **Admin 1** | Siti Nurhaliza (Admin) | `admin1@uyuy.test` | Verifikasi Pembayaran BCA, Alur Status Pesanan, Putusan Pembatalan |
-| **Admin 2** | Ahmad Fauzi (Admin) | `admin2@uyuy.test` | Verifikasi Pembayaran BCA, Alur Status Pesanan, Putusan Pembatalan |
-| **Customer 1** | Muhammad Anshari | `customer@uyuy.test`| Lihat Katalog, Checkout PO, Unggah Bukti Transfer, Pengajuan Batal |
-| **Customer 2** | Budi Santoso | `budi@uyuy.test` | Pesanan Batch 10, Isolasi Data Pesanan Pribadi |
-| **Customer 3** | Dewi Lestari | `dewi@uyuy.test` | Pesanan Batch 9, Riwayat Selesai |
-| **Customer 4** | Farhan Arhaj | `farhan@uyuy.test`| Pesanan Batch 10, Riwayat Pembatalan |
+| **Owner** | Muhammad Anshari Hakam (Owner) | `owner@uyuy.test` | Buka/Tutup PO, Master Produk, Rekap Vendor, Pelanggan, Audit Log, Operasional |
+| **Admin 1** | Siti Nurhaliza (Admin 1) | `admin1@uyuy.test` | Verifikasi Pembayaran BCA, Alur Status Pesanan, Putusan Pembatalan |
+| **Admin 2** | Firdaus (Admin 2) | `admin2@uyuy.test` | Verifikasi Pembayaran BCA, Alur Status Pesanan, Putusan Pembatalan |
+| **Customer 1** | Raka Rahmatullah | `customer@uyuy.test` | Pesanan Batch 10 (Menunggu Bayar), Batch 9 (Dikirim), Batch 8 (Selesai) |
+| **Customer 2** | Budi Santoso | `budi@uyuy.test` | Pesanan Batch 10 (Menunggu Verifikasi Admin) |
+| **Customer 3** | Dewi Lestari | `dewi@uyuy.test` | Pesanan Batch 10 (Terverifikasi), Batch 9 (Dibatalkan) |
+| **Customer 4** | Farhan Arhaj | `farhan@uyuy.test` | Pesanan Batch 10 (Diproses & Pengajuan Batal Pending) |
 
-*Catatan: Pada halaman Login ([http://127.0.0.1:8000/login](http://127.0.0.1:8000/login)), tersedia fitur tombol cepat (quick demo buttons) untuk mempermudah login ketiga peran.*
-
-> **Tips Simulasi 3 Peran Sekaligus (Multi-Tab)**:
-> Agar sesi login tidak saling menimpa saat menguji ketiga peran secara bersamaan, jalankan `php artisan serve --host=0.0.0.0 --port=8000` dan buka 3 tab di browser:
-> - Tab 1 (Customer): `http://localhost:8000`
-> - Tab 2 (Admin): `http://127.0.0.1:8000`
-> - Tab 3 (Owner): `http://127.0.0.2:8000`
+*Catatan: Pada halaman Login (`/login`) di lingkungan `local`/`testing`, tersedia tombol cepat (quick demo buttons) untuk mempermudah pengujian tiga peran.*
 
 ---
 
 ## 7. Menjalankan Pengujian Otomatis (Automated Test Suite)
 
-Proyek dilengkapi dengan pengujian terotomasi menyeluruh:
+Pengujian otomatis resmi menggunakan **PHPUnit 11** pada database terisolasi **SQLite `:memory:`** (dikonfigurasi di `phpunit.xml`, tidak menyentuh database MySQL lokal):
 
-1. **Pengujian Semua Rute & Otorisasi RBAC (46 Uji)**:
-   ```bash
-   python run_system_test.py
-   ```
+```bash
+php artisan test
+```
 
-2. **Pengujian Alur Bisnis Lanjutan & Isolasi Keamanan (8 Uji)**:
-   ```bash
-   python test_business_flows.py
-   ```
-   *Menguji proteksi isolasi data antar-customer (403 Forbidden), pengajuan & persetujuan pembatalan, verifikasi pembayaran manual, serta pemblokiran checkout saat PO ditutup.*
+*(Skrip lama `run_system_test.py` dan `test_business_flows.py` telah dinonaktifkan karena seluruh cakupan RBAC, isolasi IDOR, checkout, pembayaran, pembatalan, refund, dan rekap telah dipindahkan ke PHPUnit.)*

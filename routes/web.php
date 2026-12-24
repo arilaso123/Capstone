@@ -1,32 +1,30 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\CatalogController;
-use App\Http\Controllers\ProductDetailController;
-use App\Http\Controllers\PoInfoController;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\Auth\PasswordResetLinkController;
-use App\Http\Controllers\Auth\NewPasswordController;
-use App\Http\Controllers\PaymentProofController;
-use App\Http\Controllers\RefundProofController;
-
-use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
-use App\Http\Controllers\Customer\CartController as CustomerCartController;
-use App\Http\Controllers\Customer\OrderController as CustomerOrderController;
-use App\Http\Controllers\Customer\ProfileController as CustomerProfileController;
-
+use App\Http\Controllers\Admin\CancellationController as AdminCancellationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
-use App\Http\Controllers\Admin\CancellationController as AdminCancellationController;
-
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\Customer\CartController as CustomerCartController;
+use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
+use App\Http\Controllers\Customer\OrderController as CustomerOrderController;
+use App\Http\Controllers\Customer\ProfileController as CustomerProfileController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Owner\AuditLogController as OwnerAuditLogController;
+use App\Http\Controllers\Owner\ContactSettingController as OwnerContactSettingController;
+use App\Http\Controllers\Owner\CustomerController as OwnerCustomerController;
 use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
 use App\Http\Controllers\Owner\PoPeriodController as OwnerPoPeriodController;
 use App\Http\Controllers\Owner\ProductController as OwnerProductController;
 use App\Http\Controllers\Owner\RecapController as OwnerRecapController;
-use App\Http\Controllers\Owner\CustomerController as OwnerCustomerController;
-use App\Http\Controllers\Owner\AuditLogController as OwnerAuditLogController;
+use App\Http\Controllers\PaymentProofController;
+use App\Http\Controllers\PoInfoController;
+use App\Http\Controllers\ProductDetailController;
+use App\Http\Controllers\RefundProofController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -71,7 +69,6 @@ Route::get('/pembatalan/{cancellation}/bukti-refund', [RefundProofController::cl
     ->middleware('auth')
     ->name('cancellations.refund-proof');
 
-
 // ==========================================
 // 3. CUSTOMER PROTECTED ROUTES (role:customer)
 // ==========================================
@@ -102,7 +99,6 @@ Route::prefix('pelanggan')->middleware(['auth', 'role:customer'])->group(functio
     Route::post('/pesanan/{id}/batal', [CustomerOrderController::class, 'submitCancellation'])->name('customer.orders.cancellation.post');
 });
 
-
 // ==========================================
 // 4. ADMIN OPERATIONAL ROUTES (role:admin,owner)
 // ==========================================
@@ -124,7 +120,6 @@ Route::prefix('admin')->middleware(['auth', 'role:admin,owner'])->group(function
     Route::get('/pembatalan/{id}', [AdminCancellationController::class, 'show'])->name('admin.cancellations.show');
     Route::post('/pembatalan/{id}/putusan', [AdminCancellationController::class, 'decide'])->name('admin.cancellations.decide.post');
 });
-
 
 // ==========================================
 // 5. OWNER PROTECTED ROUTES (role:owner)
@@ -154,4 +149,6 @@ Route::prefix('owner')->middleware(['auth', 'role:owner'])->group(function () {
     Route::get('/pelanggan', [OwnerCustomerController::class, 'index'])->name('owner.customers.index');
     Route::get('/pelanggan/export', [OwnerCustomerController::class, 'exportCsv'])->name('owner.customers.export');
     Route::get('/aktivitas', [OwnerAuditLogController::class, 'index'])->name('owner.audit-logs.index');
+    Route::get('/kontak-admin', [OwnerContactSettingController::class, 'edit'])->name('owner.contact-settings.edit');
+    Route::put('/kontak-admin', [OwnerContactSettingController::class, 'update'])->name('owner.contact-settings.update');
 });

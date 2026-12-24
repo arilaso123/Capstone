@@ -58,8 +58,10 @@
                     <option value="Woody" {{ request('category') === 'Woody' ? 'selected' : '' }}>Woody</option>
                     <option value="Fresh" {{ request('category') === 'Fresh' ? 'selected' : '' }}>Fresh</option>
                     <option value="Gourmand" {{ request('category') === 'Gourmand' ? 'selected' : '' }}>Gourmand</option>
+                    <option value="Fruity" {{ request('category') === 'Fruity' ? 'selected' : '' }}>Fruity / Floral</option>
                     <option value="Lavender" {{ request('category') === 'Lavender' ? 'selected' : '' }}>Lavender</option>
                     <option value="Vanilla" {{ request('category') === 'Vanilla' ? 'selected' : '' }}>Vanilla</option>
+                    <option value="Unisex" {{ request('category') === 'Unisex' ? 'selected' : '' }}>Unisex</option>
                 </select>
             </div>
             <div>
@@ -90,9 +92,9 @@
 
         <div class="catalog-quick-filters" aria-label="Pilih kategori cepat">
             <span>Kategori cepat</span>
-            @php($quickCategories = ['Amber', 'Woody', 'Fresh', 'Gourmand', 'Vanilla'])
+            @php($quickCategories = ['Amber', 'Woody', 'Fresh', 'Gourmand', 'Vanilla', 'Fruity'])
             @foreach($quickCategories as $quickCategory)
-                <a href="{{ route('catalog', ['category' => $quickCategory, 'search' => request('search'), 'size_ml' => request('size_ml')]) }}" @class(['active' => request('category') === $quickCategory]) aria-current="{{ request('category') === $quickCategory ? 'true' : 'false' }}">
+                <a href="{{ route('catalog', ['category' => $quickCategory, 'search' => request('search'), 'size_ml' => request('size_ml'), 'sort' => request('sort')]) }}" @class(['active' => request('category') === $quickCategory]) @if(request('category') === $quickCategory) aria-current="page" @endif>
                     {{ $quickCategory }}
                 </a>
             @endforeach
@@ -111,21 +113,21 @@
                 <div class="scent-finder-step">
                     <span class="scent-finder-step-label">1. Pilih karakter atau suasana pemakaian</span>
                     <div class="scent-finder-options" role="group" aria-label="Pilih karakter aroma">
-                        <button type="button" class="scent-finder-chip is-selected" data-scent-category="Fresh" data-scent-note="Segar, bersih, cocok untuk aktivitas harian, kuliah, atau kantor.">Harian &amp; Segar (Fresh)</button>
-                        <button type="button" class="scent-finder-chip" data-scent-category="Amber" data-scent-note="Hangat, mewah, dan tahan lama — cocok untuk acara malam atau kencan.">Mewah &amp; Malam (Amber)</button>
-                        <button type="button" class="scent-finder-chip" data-scent-category="Vanilla" data-scent-note="Lembut, manis elegan, dan nyaman dipakai sepanjang hari.">Manis &amp; Lembut (Vanilla)</button>
-                        <button type="button" class="scent-finder-chip" data-scent-category="Woody" data-scent-note="Kering, berkarakter, dan rapi — cocok untuk kesan tenang &amp; percaya diri.">Elegan &amp; Tenang (Woody)</button>
-                        <button type="button" class="scent-finder-chip" data-scent-category="Gourmand" data-scent-note="Kaya aroma dessert/karamel yang unik dan mudah diingat.">Unik &amp; Hangat (Gourmand)</button>
+                        <button type="button" class="scent-finder-chip is-selected" aria-pressed="true" data-scent-category="Fresh" data-scent-note="Segar, bersih, cocok untuk aktivitas harian, kuliah, atau kantor.">Harian &amp; Segar (Fresh)</button>
+                        <button type="button" class="scent-finder-chip" aria-pressed="false" data-scent-category="Amber" data-scent-note="Hangat, mewah, dan tahan lama — cocok untuk acara malam atau kencan.">Mewah &amp; Malam (Amber)</button>
+                        <button type="button" class="scent-finder-chip" aria-pressed="false" data-scent-category="Vanilla" data-scent-note="Lembut, manis elegan, dan nyaman dipakai sepanjang hari.">Manis &amp; Lembut (Vanilla)</button>
+                        <button type="button" class="scent-finder-chip" aria-pressed="false" data-scent-category="Woody" data-scent-note="Kering, berkarakter, dan rapi — cocok untuk kesan tenang &amp; percaya diri.">Elegan &amp; Tenang (Woody)</button>
+                        <button type="button" class="scent-finder-chip" aria-pressed="false" data-scent-category="Gourmand" data-scent-note="Kaya aroma dessert/karamel yang unik dan mudah diingat.">Unik &amp; Hangat (Gourmand)</button>
                     </div>
                 </div>
 
                 <div class="scent-finder-step">
                     <span class="scent-finder-step-label">2. Pilih ukuran botol yang diinginkan</span>
                     <div class="scent-finder-options" role="group" aria-label="Pilih ukuran botol">
-                        <button type="button" class="scent-finder-chip is-selected" data-scent-size="">Semua ukuran</button>
-                        <button type="button" class="scent-finder-chip" data-scent-size="35">35 ml (Ringkas / Travel)</button>
-                        <button type="button" class="scent-finder-chip" data-scent-size="60">60 ml (Favorit Harian)</button>
-                        <button type="button" class="scent-finder-chip" data-scent-size="100">100 ml (Koleksi Awet)</button>
+                        <button type="button" class="scent-finder-chip is-selected" aria-pressed="true" data-scent-size="">Semua ukuran</button>
+                        <button type="button" class="scent-finder-chip" aria-pressed="false" data-scent-size="35">35 ml (Ringkas / Travel)</button>
+                        <button type="button" class="scent-finder-chip" aria-pressed="false" data-scent-size="60">60 ml (Favorit Harian)</button>
+                        <button type="button" class="scent-finder-chip" aria-pressed="false" data-scent-size="100">100 ml (Koleksi Awet)</button>
                     </div>
                 </div>
 

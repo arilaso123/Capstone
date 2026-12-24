@@ -15,11 +15,23 @@ class PasswordResetLinkController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate(['email' => ['required', 'email', 'max:255']]);
-        $status = Password::sendResetLink($request->only('email'));
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'max:255'],
+        ], [
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+        ]);
 
-        return $status === Password::RESET_LINK_SENT
-            ? back()->with('status', __($status))
-            : back()->withErrors(['email' => __($status)]);
+        $email = strtolower(trim($validated['email']));
+        $status = Password::sendResetLink(['email' => $email]);
+
+        if ($status === Password::RESET_THROTTLED) {
+            return back()->withErrors([
+                'email' => 'Terlalu banyak permintaan pengaturan ulang kata sandi. Silakan coba kembali beberapa saat lagi.',
+            ]);
+        }
+
+        // Return the same response whether or not the email exists to prevent account enumeration.
+        return back()->with('status', 'Jika alamat email terdaftar di sistem kami, tautan pengaturan ulang kata sandi telah dikirimkan.');
     }
 }

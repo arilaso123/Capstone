@@ -1,3 +1,4 @@
+@php($adminContact = \App\Support\AdminContact::resolve())
 <footer class="footer-uyuy">
     <div class="container footer-inner">
         <div class="footer-grid">
@@ -7,7 +8,7 @@
                     <span id="footer-brand-heading">Uyuy Jastip</span>
                 </a>
                 <p>Katalog parfum dan pengelolaan pesanan pre-order dalam satu layanan.</p>
-                <span class="footer-hours"><i class="bi bi-clock" aria-hidden="true"></i> Jam verifikasi Admin: Selasa–Minggu, 09.00–19.00 WIB</span>
+                <span class="footer-hours"><i class="bi bi-clock" aria-hidden="true"></i> Jam verifikasi Admin: {{ $adminContact['operational_hours'] }}</span>
             </section>
 
             <nav class="footer-links" aria-label="Menu footer">
@@ -40,17 +41,20 @@
             </section>
 
             <section class="footer-social" aria-labelledby="footer-social-heading">
-                <h2 id="footer-social-heading">Kanal komunikasi</h2>
-                @php($socialLinks = config('jastip.social', []))
-                @if(collect($socialLinks)->filter()->isNotEmpty())
-                    <p>Kanal yang telah dikonfigurasi:</p>
+                <h2 id="footer-social-heading">Kontak &amp; kanal resmi</h2>
+                @if($adminContact['has_any_channel'])
+                    <p>Hubungi Admin melalui kanal resmi berikut:</p>
                     <div>
-                        @foreach(['whatsapp' => ['WhatsApp', 'bi-whatsapp'], 'instagram' => ['Instagram', 'bi-instagram'], 'tiktok' => ['TikTok', 'bi-tiktok'], 'threads' => ['Threads', 'bi-threads']] as $key => [$label, $icon])
-                            @php($url = $socialLinks[$key] ?? null)
-                            @if($url && filter_var($url, FILTER_VALIDATE_URL) && parse_url($url, PHP_URL_SCHEME) === 'https')
-                                <a href="{{ $url }}" target="_blank" rel="noopener noreferrer"><i class="bi {{ $icon }}" aria-hidden="true"></i> {{ $label }}</a>
-                            @endif
+                        @foreach($adminContact['channels'] as $channel)
+                            <a href="{{ $channel['url'] }}" target="_blank" rel="noopener noreferrer">
+                                <i class="bi {{ $channel['icon'] }}" aria-hidden="true"></i> {{ $channel['label'] }}
+                            </a>
                         @endforeach
+                        @if($adminContact['support_email'])
+                            <a href="mailto:{{ $adminContact['support_email'] }}">
+                                <i class="bi bi-envelope" aria-hidden="true"></i> Email Admin
+                            </a>
+                        @endif
                     </div>
                 @else
                     <p>Kanal komunikasi akan ditampilkan setelah Owner mengaturnya.</p>

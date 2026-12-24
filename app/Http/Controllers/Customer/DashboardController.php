@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
-use App\Models\PoPeriod;
 use App\Models\Order;
+use App\Models\PoPeriod;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
@@ -18,10 +18,16 @@ class DashboardController extends Controller
 
         $ordersQuery = $customer ? $customer->orders() : Order::whereNull('id');
 
-        $totalOrders = (clone $ordersQuery)->count();
-        $waitingPayment = (clone $ordersQuery)->where('status', Order::STATUS_WAITING_PAYMENT)->count();
-        $processing = (clone $ordersQuery)->whereIn('status', [Order::STATUS_PAYMENT_VERIFIED, Order::STATUS_PROCESSING])->count();
-        $completed = (clone $ordersQuery)->where('status', Order::STATUS_COMPLETED)->count();
+        $statusCounts = (clone $ordersQuery)
+            ->selectRaw('status, COUNT(*) AS aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        $totalOrders = (int) $statusCounts->sum();
+        $waitingPayment = (int) ($statusCounts[Order::STATUS_WAITING_PAYMENT] ?? 0);
+        $processing = (int) ($statusCounts[Order::STATUS_PAYMENT_VERIFIED] ?? 0)
+            + (int) ($statusCounts[Order::STATUS_PROCESSING] ?? 0);
+        $completed = (int) ($statusCounts[Order::STATUS_COMPLETED] ?? 0);
 
         $recentOrders = (clone $ordersQuery)->with(['poPeriod', 'payment'])->latest()->take(5)->get();
 
@@ -36,4 +42,3 @@ class DashboardController extends Controller
         ));
     }
 }
-

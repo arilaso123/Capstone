@@ -20,7 +20,7 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('catalog*') ? 'active' : '' }}" href="{{ route('catalog') }}" @if(request()->routeIs('catalog*')) aria-current="page" @endif>
+                    <a class="nav-link {{ request()->routeIs('catalog*', 'product.detail') ? 'active' : '' }}" href="{{ route('catalog') }}" @if(request()->routeIs('catalog*', 'product.detail')) aria-current="page" @endif>
                         Katalog Parfum
                     </a>
                 </li>
@@ -38,8 +38,8 @@
                         @php($navCartBottles = is_array(session('cart')) ? array_sum(array_column(session('cart'), 'quantity')) : 0)
                         <li class="nav-item">
                             <a class="nav-link position-relative" href="{{ route('customer.cart') }}" title="Keranjang Belanja" aria-label="Keranjang Belanja, {{ $navCartBottles }} botol">
-                                <i class="bi bi-bag fs-5"></i>
-                                <span id="navbarCartBadge" class="position-absolute top-1 start-100 translate-middle badge rounded-pill cart-count-badge">
+                                <i class="bi bi-bag fs-5" aria-hidden="true"></i>
+                                <span id="navbarCartBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill cart-count-badge">
                                     {{ $navCartBottles }}
                                 </span>
                             </a>
@@ -89,10 +89,13 @@
                                 <span>{{ auth()->user()->name }}</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
-                                <li><a class="dropdown-item" href="{{ route('owner.dashboard') }}"><i class="bi bi-speedometer2 me-2"></i> Dashboard Owner</a></li>
-                                <li><a class="dropdown-item" href="{{ route('owner.po-periods.index') }}"><i class="bi bi-calendar2-range me-2"></i> Kelola Periode PO</a></li>
-                                <li><a class="dropdown-item" href="{{ route('owner.products.index') }}"><i class="bi bi-boxes me-2"></i> Manajemen Produk</a></li>
-                                <li><a class="dropdown-item" href="{{ route('owner.recap.index') }}"><i class="bi bi-file-earmark-bar-graph me-2"></i> Rekapitulasi PO</a></li>
+                                <li><a class="dropdown-item" href="{{ route('owner.dashboard') }}"><i class="bi bi-speedometer2 me-2" aria-hidden="true"></i> Dashboard Owner</a></li>
+                                <li><a class="dropdown-item" href="{{ route('owner.po-periods.index') }}"><i class="bi bi-calendar2-range me-2" aria-hidden="true"></i> Kelola Periode PO</a></li>
+                                <li><a class="dropdown-item" href="{{ route('owner.products.index') }}"><i class="bi bi-boxes me-2" aria-hidden="true"></i> Manajemen Produk</a></li>
+                                <li><a class="dropdown-item" href="{{ route('owner.recap.index') }}"><i class="bi bi-file-earmark-bar-graph me-2" aria-hidden="true"></i> Rekapitulasi PO</a></li>
+                                <li><a class="dropdown-item" href="{{ route('owner.customers.index') }}"><i class="bi bi-people me-2" aria-hidden="true"></i> Data Pelanggan</a></li>
+                                <li><a class="dropdown-item" href="{{ route('owner.audit-logs.index') }}"><i class="bi bi-shield-check me-2" aria-hidden="true"></i> Riwayat Aktivitas</a></li>
+                                <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}"><i class="bi bi-clipboard-check me-2" aria-hidden="true"></i> Panel Operasional</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <form action="{{ route('logout') }}" method="POST">

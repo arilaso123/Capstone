@@ -83,27 +83,66 @@
                 <p class="home-eyebrow">LAYANAN ADMIN</p>
                 <h2>Jam verifikasi</h2>
                 <dl class="po-hours-list">
-                    <div><dt>Selasa – Minggu</dt><dd>09.00 – 19.00 WIB</dd></div>
-                    <div><dt>Senin</dt><dd>Rekapitulasi vendor</dd></div>
+                    <div><dt>Layanan aktif</dt><dd>{{ $adminContact['operational_hours'] }}</dd></div>
+                    @if($adminContact['recap_day_note'])
+                        <div><dt>Rekapitulasi</dt><dd>{{ $adminContact['recap_day_note'] }}</dd></div>
+                    @endif
                 </dl>
-                <p class="po-aside-note">Jadwal tersebut merupakan jam layanan verifikasi pembayaran.</p>
+                <p class="po-aside-note">{{ $adminContact['response_note'] }}</p>
             </section>
 
-            <section class="po-aside-panel">
+            <section class="po-aside-panel" aria-labelledby="poAdminContactTitle">
                 <p class="home-eyebrow">PERLU BANTUAN?</p>
-                <h2>Tanyakan kepada Admin</h2>
-                <p>Hubungi kanal dukungan yang telah dikonfigurasi untuk informasi pesanan atau produk.</p>
+                <h2 id="poAdminContactTitle">Tanyakan kepada Admin</h2>
+                <p>Hubungi kanal resmi Uyuy Jastip untuk pertanyaan produk, jadwal PO, atau bantuan pesanan.</p>
+
+                @if($adminContact['whatsapp_url'])
+                    <a href="{{ $adminContact['whatsapp_url'] }}" target="_blank" rel="noopener noreferrer" class="btn btn-dark w-100 po-contact-primary-btn">
+                        <i class="bi bi-whatsapp" aria-hidden="true"></i> Chat WhatsApp Admin
+                    </a>
+                    @if($adminContact['whatsapp_display'])
+                        <div class="po-contact-phone-row">
+                            <span>{{ $adminContact['whatsapp_display'] }}</span>
+                            <button type="button" class="editorial-copy-btn" data-copy-text="{{ $adminContact['whatsapp_number'] }}" aria-label="Salin nomor WhatsApp Admin">Salin nomor</button>
+                        </div>
+                    @endif
+                @endif
+
                 <div class="po-contact-links">
-                    @if(config('jastip.social.whatsapp'))
-                        <a href="{{ config('jastip.social.whatsapp') }}" target="_blank" rel="noopener noreferrer">WhatsApp <span aria-hidden="true">↗</span></a>
+                    @foreach($adminContact['channels'] as $channelKey => $channel)
+                        @continue($channelKey === 'whatsapp')
+                        <a href="{{ $channel['url'] }}" target="_blank" rel="noopener noreferrer">
+                            <span class="po-contact-channel-label">
+                                <i class="bi {{ $channel['icon'] }}" aria-hidden="true"></i>
+                                <span>{{ $channel['label'] }}</span>
+                                @if($channel['handle'])
+                                    <small>{{ $channel['handle'] }}</small>
+                                @endif
+                            </span>
+                            <span aria-hidden="true">↗</span>
+                        </a>
+                    @endforeach
+
+                    @if($adminContact['support_email'])
+                        <a href="mailto:{{ $adminContact['support_email'] }}">
+                            <span class="po-contact-channel-label">
+                                <i class="bi bi-envelope" aria-hidden="true"></i>
+                                <span>Email Admin</span>
+                                <small>{{ $adminContact['support_email'] }}</small>
+                            </span>
+                            <span aria-hidden="true">↗</span>
+                        </a>
                     @endif
-                    @if(config('jastip.social.instagram'))
-                        <a href="{{ config('jastip.social.instagram') }}" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
-                    @endif
-                    @unless(config('jastip.social.whatsapp') || config('jastip.social.instagram'))
-                        <span class="po-aside-note">Kanal kontak Admin belum dikonfigurasi.</span>
-                    @endunless
                 </div>
+
+                @if(!$adminContact['has_any_channel'])
+                    <p class="po-aside-note mt-2 mb-0">
+                        Kanal kontak Admin belum dikonfigurasi.
+                        @if(auth()->check() && auth()->user()->role === 'owner')
+                            <a href="{{ route('owner.contact-settings.edit') }}" class="d-inline-block mt-1 fw-semibold text-decoration-underline">Atur Kontak Admin sekarang →</a>
+                        @endif
+                    </p>
+                @endif
             </section>
         </aside>
     </div>

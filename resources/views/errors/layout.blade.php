@@ -16,8 +16,8 @@
                 <span class="font-heading">Uyuy Jastip</span>
             </a>
             <div class="d-flex flex-wrap align-items-center gap-3">
-                <a class="nav-link" href="{{ \Illuminate\Support\Facades\Route::has('catalog') ? route('catalog') : url('/catalog') }}">Katalog Parfum</a>
-                <a class="nav-link" href="{{ \Illuminate\Support\Facades\Route::has('po.info') ? route('po.info') : url('/po-info') }}">Informasi PO</a>
+                <a class="nav-link" href="{{ \Illuminate\Support\Facades\Route::has('catalog') ? route('catalog') : url('/katalog') }}">Katalog Parfum</a>
+                <a class="nav-link" href="{{ \Illuminate\Support\Facades\Route::has('po.info') ? route('po.info') : url('/informasi-po') }}">Informasi PO</a>
             </div>
         </div>
     </header>
@@ -34,7 +34,7 @@
                     <a href="{{ \Illuminate\Support\Facades\Route::has('home') ? route('home') : url('/') }}" class="btn btn-dark">
                         Kembali ke beranda <span aria-hidden="true">→</span>
                     </a>
-                    <a href="{{ \Illuminate\Support\Facades\Route::has('catalog') ? route('catalog') : url('/catalog') }}" class="btn btn-outline-secondary">
+                    <a href="{{ \Illuminate\Support\Facades\Route::has('catalog') ? route('catalog') : url('/katalog') }}" class="btn btn-outline-secondary">
                         Lihat katalog parfum
                     </a>
                 </div>

@@ -4,11 +4,14 @@
 
 @section('content')
 @php
-    $requestedSize = (int) old('size_ml', $product->variants->first()?->size_ml ?? $product->size_ml);
-    $initialVariant = $product->variants->firstWhere('size_ml', $requestedSize) ?? $product->variants->first();
-    $initialSizeMl = $initialVariant?->size_ml ?? $product->size_ml;
-    $initialUnitPrice = $initialVariant?->price ?? $product->price;
+    $orderedVariants = $product->variants->sortBy('size_ml')->values();
+    $defaultVariant = $orderedVariants->firstWhere('size_ml', 60) ?? $orderedVariants->first();
+    $requestedSize = (int) old('size_ml', $defaultVariant?->size_ml ?? $product->size_ml);
+    $initialVariant = $orderedVariants->firstWhere('size_ml', $requestedSize) ?? $defaultVariant;
+    $initialSizeMl = (int) ($initialVariant?->size_ml ?? $product->size_ml);
+    $initialUnitPrice = (float) ($initialVariant?->price ?? $product->price);
     $initialQuantity = max(1, min(50, (int) old('quantity', 1)));
+    $canOrderNow = $activePo && $activePo->isOrderableNow() && $product->is_active;
 @endphp
 
 <div class="container product-detail-page py-4" aria-labelledby="productTitle">
@@ -72,42 +75,43 @@
                     </div>
                 </section>
 
-                @if(session('error'))
-                    <div class="product-detail-message" role="alert">{{ session('error') }}</div>
-                @endif
-
-                @if($activePo && $activePo->isOrderableNow() && $product->is_active)
+                @if($canOrderNow)
                     <form action="{{ route('customer.cart.add') }}" method="POST" class="product-detail-form">
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
 
                         <fieldset class="product-detail-fieldset" @if($errors->has('size_ml')) aria-describedby="product-size-error" @endif>
                             <legend class="product-detail-label">Pilih ukuran botol</legend>
-                            @if($product->variants->isNotEmpty())
+                            @if($orderedVariants->isNotEmpty())
                                 <div class="product-variant-grid">
-                                    @foreach($product->variants as $variant)
-                                        <div>
+                                    @foreach($orderedVariants as $variant)
+                                        <div class="product-variant-option">
                                             <input
                                                 class="product-size-input"
                                                 type="radio"
                                                 name="size_ml"
                                                 id="size{{ $variant->size_ml }}"
                                                 value="{{ $variant->size_ml }}"
-                                                data-price="{{ (int) $variant->price }}"
+                                                data-price="{{ (int) round((float) $variant->price) }}"
                                                 {{ (int) $initialSizeMl === (int) $variant->size_ml ? 'checked' : '' }}
                                                 aria-invalid="{{ $errors->has('size_ml') ? 'true' : 'false' }}"
                                                 @if($errors->has('size_ml')) aria-describedby="product-size-error" @endif
                                                 {{ $loop->first ? 'required' : '' }}
                                             >
                                             <label class="product-size-card" for="size{{ $variant->size_ml }}">
-                                                <span class="product-size-name">{{ $variant->size_ml }} ml</span>
+                                                <span class="product-size-card-head">
+                                                    <span class="product-size-name">{{ $variant->size_ml }} ml</span>
+                                                    @if((int) $variant->size_ml === 60)
+                                                        <span class="product-size-tag">Favorit</span>
+                                                    @endif
+                                                </span>
                                                 <span class="product-size-price">Rp {{ number_format($variant->price, 0, ',', '.') }}</span>
                                             </label>
                                         </div>
                                     @endforeach
                                 </div>
                             @else
-                                <input type="hidden" name="size_ml" value="{{ $product->size_ml }}" data-price="{{ (int) $product->price }}">
+                                <input type="hidden" name="size_ml" value="{{ $product->size_ml }}" data-price="{{ (int) round((float) $product->price) }}">
                                 <div class="product-size-fallback">{{ $product->size_ml }} ml <span>Rp {{ number_format($product->price, 0, ',', '.') }}</span></div>
                             @endif
                             @error('size_ml')
@@ -137,20 +141,54 @@
                             </a>
                         </div>
                     </form>
-                @elseif(!$product->is_active)
-                    <div class="product-detail-notice" role="status">
-                        <strong>Produk sedang tidak tersedia</strong>
-                        <span>Varian ini belum dapat dipesan saat ini.</span>
-                    </div>
                 @else
-                    <div class="product-detail-notice" role="status">
-                        <strong>Periode pre-order belum dapat menerima pesanan</strong>
-                        <span>Pemesanan dibuka sesuai status dan rentang tanggal periode PO dalam waktu WIB.</span>
-                        @if($activePo)
-                            <span>{{ $activePo->name }} · {{ $activePo->start_date->format('d M Y') }} – {{ $activePo->end_date->format('d M Y') }}</span>
-                        @endif
-                        <a href="{{ route('po.info') }}">Lihat informasi PO <span aria-hidden="true">→</span></a>
-                    </div>
+                    @if($orderedVariants->isNotEmpty())
+                        <div class="product-detail-form">
+                            <fieldset class="product-detail-fieldset">
+                                <legend class="product-detail-label">Pilihan ukuran &amp; harga tersedia</legend>
+                                <div class="product-variant-grid">
+                                    @foreach($orderedVariants as $variant)
+                                        <div class="product-variant-option">
+                                            <input
+                                                class="product-size-input"
+                                                type="radio"
+                                                name="size_ml"
+                                                id="size{{ $variant->size_ml }}"
+                                                value="{{ $variant->size_ml }}"
+                                                data-price="{{ (int) round((float) $variant->price) }}"
+                                                {{ (int) $initialSizeMl === (int) $variant->size_ml ? 'checked' : '' }}
+                                            >
+                                            <label class="product-size-card" for="size{{ $variant->size_ml }}">
+                                                <span class="product-size-card-head">
+                                                    <span class="product-size-name">{{ $variant->size_ml }} ml</span>
+                                                    @if((int) $variant->size_ml === 60)
+                                                        <span class="product-size-tag">Favorit</span>
+                                                    @endif
+                                                </span>
+                                                <span class="product-size-price">Rp {{ number_format($variant->price, 0, ',', '.') }}</span>
+                                            </label>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </fieldset>
+                        </div>
+                    @endif
+
+                    @if(!$product->is_active)
+                        <div class="product-detail-notice" role="status">
+                            <strong>Produk sedang tidak tersedia</strong>
+                            <span>Varian ini belum dapat dipesan saat ini.</span>
+                        </div>
+                    @else
+                        <div class="product-detail-notice" role="status">
+                            <strong>Periode pre-order belum dapat menerima pesanan</strong>
+                            <span>Pemesanan dibuka sesuai status dan rentang tanggal periode PO dalam waktu WIB.</span>
+                            @if($activePo)
+                                <span>{{ $activePo->name }} · {{ $activePo->start_date->format('d M Y') }} – {{ $activePo->end_date->format('d M Y') }}</span>
+                            @endif
+                            <a href="{{ route('po.info') }}">Lihat informasi PO <span aria-hidden="true">→</span></a>
+                        </div>
+                    @endif
                 @endif
 
                 <section class="product-detail-description" aria-labelledby="productDescriptionTitle">

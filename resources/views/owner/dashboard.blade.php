@@ -29,7 +29,7 @@
                 <h2 id="ownerActivePeriodTitle">{{ $activePo->name }}</h2>
                 <div class="owner-dashboard-period-meta">
                     <span>{{ $activePo->start_date->format('d M Y') }} – {{ $activePo->end_date->format('d M Y') }}</span>
-                    <span>{{ number_format($activePo->orders()->count(), 0, ',', '.') }} pesanan tercatat</span>
+                    <span>{{ number_format($activePoOrdersCount ?? 0, 0, ',', '.') }} pesanan tercatat</span>
                 </div>
                 <p class="owner-dashboard-period-note">
                     @if($activePo->isOrderableNow())

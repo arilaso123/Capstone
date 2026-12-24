@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PoPeriod;
+use App\Support\AdminContact;
 
 class PoInfoController extends Controller
 {
@@ -13,8 +14,8 @@ class PoInfoController extends Controller
             ->latest()
             ->take(5)
             ->get();
+        $adminContact = AdminContact::resolve();
 
-        return view('pages.po-info', compact('activePo', 'pastPoPeriods'));
+        return view('pages.po-info', compact('activePo', 'pastPoPeriods', 'adminContact'));
     }
 }
-

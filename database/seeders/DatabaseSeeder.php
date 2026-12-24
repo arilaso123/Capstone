@@ -2,17 +2,20 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
-use App\Models\User;
+use App\Models\CancellationRequest;
 use App\Models\Customer;
-use App\Models\PoPeriod;
-use App\Models\Product;
 use App\Models\Order;
 use App\Models\OrderDetail;
-use App\Models\Payment;
 use App\Models\OrderStatusHistory;
-use App\Models\CancellationRequest;
+use App\Models\Payment;
+use App\Models\PaymentAttempt;
+use App\Models\PoPeriod;
+use App\Models\Product;
+use App\Models\User;
+use App\Support\PerfumeCatalogPricing;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use LogicException;
 
 class DatabaseSeeder extends Seeder
@@ -118,37 +121,46 @@ class DatabaseSeeder extends Seeder
             'postal_code' => '11530',
         ]);
 
-
         // ==========================================
         // 2. PO PERIODS (1 Active Open, 2 Closed)
         // ==========================================
+        $nowWib = now('Asia/Jakarta');
+
         $poPeriod8 = PoPeriod::create([
-            'name' => 'PO Batch 8 - Pertengahan Oktober',
-            'start_date' => '2026-10-14',
-            'end_date' => '2026-10-20',
+            'name' => 'PO Batch 8 - Periode Sebelumnya',
+            'start_date' => $nowWib->copy()->subDays(16)->toDateString(),
+            'end_date' => $nowWib->copy()->subDays(10)->toDateString(),
             'status' => PoPeriod::STATUS_CLOSED,
-            'notes' => 'Siklus kedua Oktober. Pengiriman parfum ke pemesan telah tuntas.',
+            'notes' => 'Siklus PO selesai. Pengiriman parfum ke pemesan telah tuntas.',
             'created_by' => $owner->id,
         ]);
 
         $poPeriod9 = PoPeriod::create([
-            'name' => 'PO Batch 9 - Akhir Oktober',
-            'start_date' => '2026-10-21',
-            'end_date' => '2026-10-27',
+            'name' => 'PO Batch 9 - Pekan Lalu',
+            'start_date' => $nowWib->copy()->subDays(9)->toDateString(),
+            'end_date' => $nowWib->copy()->subDays(3)->toDateString(),
             'status' => PoPeriod::STATUS_CLOSED,
-            'notes' => 'Siklus akhir Oktober. Distribusi telah selesai.',
+            'notes' => 'Siklus pekan lalu. Distribusi telah berjalan.',
             'created_by' => $owner->id,
         ]);
 
         $poPeriod10 = PoPeriod::create([
             'name' => 'PO Batch 10 - Pekan Reguler',
-            'start_date' => '2026-10-28',
-            'end_date' => '2026-11-04',
+            'start_date' => $nowWib->copy()->subDays(2)->toDateString(),
+            'end_date' => $nowWib->copy()->addDays(5)->toDateString(),
             'status' => PoPeriod::STATUS_OPEN,
-            'notes' => 'Siklus awal November. Kuota terbuka untuk pemesanan seluruh katalog In Parfume.',
+            'notes' => 'Siklus aktif minggu ini. Kuota terbuka untuk pemesanan seluruh katalog In Parfume.',
             'created_by' => $owner->id,
         ]);
 
+        PoPeriod::clearActiveCache();
+
+        // Create a real local private demo receipt PNG so seeded pending/verified payments can be previewed and verified.
+        $demoProofPath = 'payments/demo-bca-receipt.png';
+        $minimalPng = base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
+        );
+        Storage::disk('local')->put($demoProofPath, $minimalPng);
 
         // ==========================================
         // 3. PRODUCTS (In Parfume Fragrance 15 Official Best Sellers)
@@ -318,14 +330,29 @@ class DatabaseSeeder extends Seeder
             'is_active' => true,
         ]);
 
-        // Seeders remain repeatable and only seed explicitly known prices (60 ml).
+        // Seed all 3 size variants (35 ml, 60 ml, 100 ml) with distinct prices and cost prices per perfume.
         Product::query()->with('variants')->each(function (Product $product): void {
-            $product->variants()->firstOrCreate(
-                ['size_ml' => $product->size_ml],
-                ['price' => $product->price, 'cost_price' => null],
+            $variants = PerfumeCatalogPricing::variantsFor(
+                $product->name,
+                (int) $product->size_ml,
+                (float) $product->price,
             );
-        });
 
+            foreach ($variants as $sizeMl => $pricing) {
+                $product->variants()->updateOrCreate(
+                    ['size_ml' => $sizeMl],
+                    [
+                        'price' => $pricing['price'],
+                        'cost_price' => $pricing['cost_price'],
+                    ],
+                );
+            }
+
+            $product->update([
+                'size_ml' => 35,
+                'price' => $variants[35]['price'],
+            ]);
+        });
 
         // ==========================================
         // 4. ORDERS & DETAILS & STATUS HISTORIES & PAYMENTS
@@ -340,7 +367,7 @@ class DatabaseSeeder extends Seeder
             'status' => Order::STATUS_WAITING_PAYMENT,
             'recipient_name' => $customer1->full_name,
             'recipient_phone' => $customer1->phone_number,
-            'shipping_address' => $customer1->default_address . ', ' . $customer1->city,
+            'shipping_address' => $customer1->default_address.', '.$customer1->city,
             'customer_notes' => 'Tolong bubble wrap tebal ya min.',
             'created_at' => '2026-10-29 14:20:00',
         ]);
@@ -383,7 +410,6 @@ class DatabaseSeeder extends Seeder
             'created_at' => '2026-10-29 14:20:00',
         ]);
 
-
         // Order 2: Batch 10 - Menunggu Pembayaran (Sudah upload bukti, Menunggu Verifikasi Admin)
         $order2 = Order::create([
             'order_number' => 'UJ-PO10-20261029-002',
@@ -393,7 +419,7 @@ class DatabaseSeeder extends Seeder
             'status' => Order::STATUS_WAITING_PAYMENT,
             'recipient_name' => $customer2->full_name,
             'recipient_phone' => $customer2->phone_number,
-            'shipping_address' => $customer2->default_address . ', ' . $customer2->city,
+            'shipping_address' => $customer2->default_address.', '.$customer2->city,
             'created_at' => '2026-10-29 15:05:00',
         ]);
 
@@ -407,13 +433,22 @@ class DatabaseSeeder extends Seeder
             'subtotal' => 120000,
         ]);
 
-        Payment::create([
+        $payment2 = Payment::create([
             'order_id' => $order2->id,
             'payment_method' => 'BCA Merchant',
             'amount' => 120000,
-            'proof_file_path' => 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=700&auto=format&fit=crop&q=80',
-            'uploaded_at' => '2026-10-29 15:10:00',
+            'proof_file_path' => $demoProofPath,
+            'uploaded_at' => $nowWib->copy()->subHours(2),
             'verification_status' => Payment::STATUS_PENDING,
+        ]);
+
+        PaymentAttempt::create([
+            'payment_id' => $payment2->id,
+            'attempt_number' => 1,
+            'amount' => 120000,
+            'proof_file_path' => $demoProofPath,
+            'uploaded_at' => $nowWib->copy()->subHours(2),
+            'verification_status' => PaymentAttempt::STATUS_PENDING,
         ]);
 
         OrderStatusHistory::create([
@@ -425,7 +460,6 @@ class DatabaseSeeder extends Seeder
             'created_at' => '2026-10-29 15:05:00',
         ]);
 
-
         // Order 3: Batch 10 - Pembayaran Diverifikasi (Valid oleh Admin 1)
         $order3 = Order::create([
             'order_number' => 'UJ-PO10-20261028-005',
@@ -435,7 +469,7 @@ class DatabaseSeeder extends Seeder
             'status' => Order::STATUS_PAYMENT_VERIFIED,
             'recipient_name' => $customer3->full_name,
             'recipient_phone' => $customer3->phone_number,
-            'shipping_address' => $customer3->default_address . ', ' . $customer3->city,
+            'shipping_address' => $customer3->default_address.', '.$customer3->city,
             'created_at' => '2026-10-28 11:30:00',
         ]);
 
@@ -449,16 +483,28 @@ class DatabaseSeeder extends Seeder
             'subtotal' => 240000,
         ]);
 
-        Payment::create([
+        $payment3 = Payment::create([
             'order_id' => $order3->id,
             'payment_method' => 'BCA Merchant',
             'amount' => 240000,
-            'proof_file_path' => 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=700&auto=format&fit=crop&q=80',
-            'uploaded_at' => '2026-10-28 11:35:00',
+            'proof_file_path' => $demoProofPath,
+            'uploaded_at' => $nowWib->copy()->subDays(1),
             'verification_status' => Payment::STATUS_VALID,
             'admin_notes' => 'Mutasi BCA masuk Rp 240.000 a.n. Dewi Lestari. Valid.',
             'verified_by' => $admin1->id,
-            'verified_at' => '2026-10-28 12:00:00',
+            'verified_at' => $nowWib->copy()->subHours(20),
+        ]);
+
+        PaymentAttempt::create([
+            'payment_id' => $payment3->id,
+            'attempt_number' => 1,
+            'amount' => 240000,
+            'proof_file_path' => $demoProofPath,
+            'uploaded_at' => $nowWib->copy()->subDays(1),
+            'verification_status' => PaymentAttempt::STATUS_VALID,
+            'admin_notes' => 'Mutasi BCA masuk Rp 240.000 a.n. Dewi Lestari. Valid.',
+            'verified_by' => $admin1->id,
+            'verified_at' => $nowWib->copy()->subHours(20),
         ]);
 
         OrderStatusHistory::create([
@@ -479,7 +525,6 @@ class DatabaseSeeder extends Seeder
             'created_at' => '2026-10-28 12:00:00',
         ]);
 
-
         // Order 4: Batch 10 - Diproses (Sudah diverifikasi, masuk antrean belanja vendor)
         $order4 = Order::create([
             'order_number' => 'UJ-PO10-20261028-004',
@@ -489,7 +534,7 @@ class DatabaseSeeder extends Seeder
             'status' => Order::STATUS_PROCESSING,
             'recipient_name' => $customer4->full_name,
             'recipient_phone' => $customer4->phone_number,
-            'shipping_address' => $customer4->default_address . ', ' . $customer4->city,
+            'shipping_address' => $customer4->default_address.', '.$customer4->city,
             'created_at' => '2026-10-28 10:15:00',
         ]);
 
@@ -503,16 +548,28 @@ class DatabaseSeeder extends Seeder
             'subtotal' => 95000,
         ]);
 
-        Payment::create([
+        $payment4 = Payment::create([
             'order_id' => $order4->id,
             'payment_method' => 'BCA Merchant',
             'amount' => 95000,
-            'proof_file_path' => 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=700&auto=format&fit=crop&q=80',
-            'uploaded_at' => '2026-10-28 10:20:00',
+            'proof_file_path' => $demoProofPath,
+            'uploaded_at' => $nowWib->copy()->subDays(2),
             'verification_status' => Payment::STATUS_VALID,
             'admin_notes' => 'Lunas.',
             'verified_by' => $admin1->id,
-            'verified_at' => '2026-10-28 10:30:00',
+            'verified_at' => $nowWib->copy()->subDays(2)->addMinutes(10),
+        ]);
+
+        PaymentAttempt::create([
+            'payment_id' => $payment4->id,
+            'attempt_number' => 1,
+            'amount' => 95000,
+            'proof_file_path' => $demoProofPath,
+            'uploaded_at' => $nowWib->copy()->subDays(2),
+            'verification_status' => PaymentAttempt::STATUS_VALID,
+            'admin_notes' => 'Lunas.',
+            'verified_by' => $admin1->id,
+            'verified_at' => $nowWib->copy()->subDays(2)->addMinutes(10),
         ]);
 
         OrderStatusHistory::create([
@@ -524,7 +581,6 @@ class DatabaseSeeder extends Seeder
             'created_at' => '2026-10-28 11:00:00',
         ]);
 
-
         // Order 5: Batch 9 - Barang Dikirim (Milik Customer 1 Raka)
         $order5 = Order::create([
             'order_number' => 'UJ-PO09-20261021-042',
@@ -534,7 +590,7 @@ class DatabaseSeeder extends Seeder
             'status' => Order::STATUS_SHIPPED,
             'recipient_name' => $customer1->full_name,
             'recipient_phone' => $customer1->phone_number,
-            'shipping_address' => $customer1->default_address . ', ' . $customer1->city,
+            'shipping_address' => $customer1->default_address.', '.$customer1->city,
             'created_at' => '2026-10-21 10:15:00',
         ]);
 
@@ -548,16 +604,28 @@ class DatabaseSeeder extends Seeder
             'subtotal' => 120000,
         ]);
 
-        Payment::create([
+        $payment5 = Payment::create([
             'order_id' => $order5->id,
             'payment_method' => 'BCA Merchant',
             'amount' => 120000,
-            'proof_file_path' => 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=700&auto=format&fit=crop&q=80',
-            'uploaded_at' => '2026-10-21 10:25:00',
+            'proof_file_path' => $demoProofPath,
+            'uploaded_at' => $nowWib->copy()->subDays(8),
             'verification_status' => Payment::STATUS_VALID,
             'admin_notes' => 'Lunas BCA.',
             'verified_by' => $admin1->id,
-            'verified_at' => '2026-10-21 11:00:00',
+            'verified_at' => $nowWib->copy()->subDays(8)->addMinutes(35),
+        ]);
+
+        PaymentAttempt::create([
+            'payment_id' => $payment5->id,
+            'attempt_number' => 1,
+            'amount' => 120000,
+            'proof_file_path' => $demoProofPath,
+            'uploaded_at' => $nowWib->copy()->subDays(8),
+            'verification_status' => PaymentAttempt::STATUS_VALID,
+            'admin_notes' => 'Lunas BCA.',
+            'verified_by' => $admin1->id,
+            'verified_at' => $nowWib->copy()->subDays(8)->addMinutes(35),
         ]);
 
         OrderStatusHistory::create([
@@ -569,7 +637,6 @@ class DatabaseSeeder extends Seeder
             'created_at' => '2026-10-25 14:00:00',
         ]);
 
-
         // Order 6: Batch 8 - Selesai (Milik Customer 1 Raka)
         $order6 = Order::create([
             'order_number' => 'UJ-PO08-20261014-019',
@@ -579,7 +646,7 @@ class DatabaseSeeder extends Seeder
             'status' => Order::STATUS_COMPLETED,
             'recipient_name' => $customer1->full_name,
             'recipient_phone' => $customer1->phone_number,
-            'shipping_address' => $customer1->default_address . ', ' . $customer1->city,
+            'shipping_address' => $customer1->default_address.', '.$customer1->city,
             'created_at' => '2026-10-14 16:30:00',
         ]);
 
@@ -593,16 +660,28 @@ class DatabaseSeeder extends Seeder
             'subtotal' => 285000,
         ]);
 
-        Payment::create([
+        $payment6 = Payment::create([
             'order_id' => $order6->id,
             'payment_method' => 'BCA Merchant',
             'amount' => 285000,
-            'proof_file_path' => 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=700&auto=format&fit=crop&q=80',
-            'uploaded_at' => '2026-10-14 16:40:00',
+            'proof_file_path' => $demoProofPath,
+            'uploaded_at' => $nowWib->copy()->subDays(15),
             'verification_status' => Payment::STATUS_VALID,
             'admin_notes' => 'Lunas.',
             'verified_by' => $admin2->id,
-            'verified_at' => '2026-10-14 17:00:00',
+            'verified_at' => $nowWib->copy()->subDays(15)->addMinutes(20),
+        ]);
+
+        PaymentAttempt::create([
+            'payment_id' => $payment6->id,
+            'attempt_number' => 1,
+            'amount' => 285000,
+            'proof_file_path' => $demoProofPath,
+            'uploaded_at' => $nowWib->copy()->subDays(15),
+            'verification_status' => PaymentAttempt::STATUS_VALID,
+            'admin_notes' => 'Lunas.',
+            'verified_by' => $admin2->id,
+            'verified_at' => $nowWib->copy()->subDays(15)->addMinutes(20),
         ]);
 
         OrderStatusHistory::create([
@@ -614,7 +693,6 @@ class DatabaseSeeder extends Seeder
             'created_at' => '2026-10-18 13:00:00',
         ]);
 
-
         // Order 7: Batch 10 - Ada Pengajuan Pembatalan (Menunggu Persetujuan Admin)
         $order7 = Order::create([
             'order_number' => 'UJ-PO10-20261029-003',
@@ -624,7 +702,7 @@ class DatabaseSeeder extends Seeder
             'status' => Order::STATUS_WAITING_PAYMENT,
             'recipient_name' => $customer4->full_name,
             'recipient_phone' => $customer4->phone_number,
-            'shipping_address' => $customer4->default_address . ', ' . $customer4->city,
+            'shipping_address' => $customer4->default_address.', '.$customer4->city,
             'created_at' => '2026-10-29 15:30:00',
         ]);
 
@@ -638,13 +716,19 @@ class DatabaseSeeder extends Seeder
             'subtotal' => 95000,
         ]);
 
+        Payment::create([
+            'order_id' => $order7->id,
+            'payment_method' => 'BCA Merchant',
+            'amount' => 95000,
+            'verification_status' => Payment::STATUS_PENDING,
+        ]);
+
         CancellationRequest::create([
             'order_id' => $order7->id,
             'reason' => 'Salah memilih varian parfum saat checkout, ingin memesan Baccarat Rouge 540.',
             'status' => CancellationRequest::STATUS_PENDING,
-            'created_at' => '2026-10-29 16:00:00',
+            'created_at' => $nowWib->copy()->subHours(1),
         ]);
-
 
         // Order 8: Batch 9 - Pembatalan Disetujui (Status Order: Dibatalkan)
         $order8 = Order::create([
@@ -655,7 +739,7 @@ class DatabaseSeeder extends Seeder
             'status' => Order::STATUS_CANCELLED,
             'recipient_name' => $customer3->full_name,
             'recipient_phone' => $customer3->phone_number,
-            'shipping_address' => $customer3->default_address . ', ' . $customer3->city,
+            'shipping_address' => $customer3->default_address.', '.$customer3->city,
             'created_at' => '2026-10-20 09:00:00',
         ]);
 
@@ -669,14 +753,21 @@ class DatabaseSeeder extends Seeder
             'subtotal' => 95000,
         ]);
 
+        Payment::create([
+            'order_id' => $order8->id,
+            'payment_method' => 'BCA Merchant',
+            'amount' => 95000,
+            'verification_status' => Payment::STATUS_PENDING,
+        ]);
+
         CancellationRequest::create([
             'order_id' => $order8->id,
             'reason' => 'Salah mengisi alamat tujuan pengiriman luar kota.',
             'status' => CancellationRequest::STATUS_APPROVED,
             'admin_notes' => 'Pembatalan disetujui. Silakan lakukan pemesanan ulang dengan alamat baru.',
             'reviewed_by' => $admin1->id,
-            'reviewed_at' => '2026-10-20 10:00:00',
-            'created_at' => '2026-10-20 09:30:00',
+            'reviewed_at' => $nowWib->copy()->subDays(9)->addHour(),
+            'created_at' => $nowWib->copy()->subDays(9),
         ]);
 
         OrderStatusHistory::create([
@@ -687,5 +778,7 @@ class DatabaseSeeder extends Seeder
             'changed_by' => $admin1->id,
             'created_at' => '2026-10-20 10:00:00',
         ]);
+
+        $this->call(ContactSettingSeeder::class);
     }
 }

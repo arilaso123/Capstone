@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
-use App\Models\PoPeriod;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\PoPeriod;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -34,7 +34,7 @@ class RecapController extends Controller
         $poPeriods = PoPeriod::withCount('orders')->latest()->get();
         $selectedPoPeriod = $this->resolvePeriod($validated['po_period_id'] ?? null, $poPeriods);
 
-        if (!$selectedPoPeriod) {
+        if (! $selectedPoPeriod) {
             return redirect()->route('owner.recap.index')->with('warning', 'Tidak ada periode PO yang tersedia untuk diekspor.');
         }
 
@@ -42,9 +42,9 @@ class RecapController extends Controller
 
         $safeSlug = trim((string) preg_replace('/[^A-Za-z0-9\-_]+/', '_', $selectedPoPeriod->name), '_');
         if ($safeSlug === '') {
-            $safeSlug = 'PO_' . $selectedPoPeriod->id;
+            $safeSlug = 'PO_'.$selectedPoPeriod->id;
         }
-        $filename = 'Rekap_Belanja_UyuyJastip_' . $safeSlug . '_' . now('Asia/Jakarta')->format('Ymd') . '.csv';
+        $filename = 'Rekap_Belanja_UyuyJastip_'.$safeSlug.'_'.now('Asia/Jakarta')->format('Ymd').'.csv';
 
         return response()->streamDownload(function () use ($selectedPoPeriod, $recapData, $summary) {
             $handle = fopen('php://output', 'w');
@@ -52,9 +52,9 @@ class RecapController extends Controller
 
             fputcsv($handle, ['REKAPITULASI BELANJA VENDOR IN PARFUME — UYUY JASTIP']);
             fputcsv($handle, ['Periode PO', $this->sanitizeCsvCell($selectedPoPeriod->name)]);
-            fputcsv($handle, ['Jadwal Batch', $selectedPoPeriod->start_date->format('d M Y') . ' s.d. ' . $selectedPoPeriod->end_date->format('d M Y')]);
+            fputcsv($handle, ['Jadwal Batch', $selectedPoPeriod->start_date->format('d M Y').' s.d. '.$selectedPoPeriod->end_date->format('d M Y')]);
             fputcsv($handle, ['Status PO', $this->sanitizeCsvCell($selectedPoPeriod->status)]);
-            fputcsv($handle, ['Diekspor Pada', now('Asia/Jakarta')->format('d M Y H:i') . ' WIB']);
+            fputcsv($handle, ['Diekspor Pada', now('Asia/Jakarta')->format('d M Y H:i').' WIB']);
             fputcsv($handle, []);
 
             fputcsv($handle, ['No', 'Nama Varian Parfum', 'Kategori Aroma', 'Ukuran (ml)', 'Unit Terverifikasi (Botol)', 'Modal Tercatat (Rp)', 'Nilai Pesanan Valid (Rp)']);
@@ -82,8 +82,10 @@ class RecapController extends Controller
 
     private function sanitizeCsvCell(string $value): string
     {
-        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
-            return "'" . $value;
+        $trimmed = ltrim($value, " \t\r\n");
+        if ($value !== '' && (in_array($value[0], ['=', '+', '-', '@', "\t", "\r", "\n"], true)
+            || ($trimmed !== '' && in_array($trimmed[0], ['=', '+', '-', '@'], true)))) {
+            return "'".$value;
         }
 
         return $value;
@@ -117,13 +119,15 @@ class RecapController extends Controller
         if ($selectedPoPeriod) {
             $ordersQuery = Order::where('po_period_id', $selectedPoPeriod->id);
             $verifiedOrdersQuery = (clone $ordersQuery)
+                ->where('status', '!=', Order::STATUS_CANCELLED)
                 ->whereHas('payment', fn ($payments) => $payments->where('verification_status', Payment::STATUS_VALID));
 
-            // Procurement quantities include only orders whose payment was manually verified.
+            // Procurement quantities include only active (non-cancelled) orders whose payment was manually verified.
             $recapData = DB::table('order_details')
                 ->join('orders', 'orders.id', '=', 'order_details.order_id')
                 ->leftJoin('products', 'products.id', '=', 'order_details.product_id')
                 ->where('orders.po_period_id', $selectedPoPeriod->id)
+                ->where('orders.status', '!=', Order::STATUS_CANCELLED)
                 ->whereExists(function ($payments) {
                     $payments->selectRaw('1')->from('payments')
                         ->whereColumn('payments.order_id', 'orders.id')
@@ -143,7 +147,9 @@ class RecapController extends Controller
             $summary['total_items'] = $recapData->sum('total_quantity');
             $summary['total_cost'] = $recapData->sum('total_cost');
             $summary['cost_tracked_items'] = $recapData->sum('cost_tracked_quantity');
-            $summary['total_revenue'] = Payment::whereHas('order', fn ($orders) => $orders->where('po_period_id', $selectedPoPeriod->id))
+            $summary['total_revenue'] = Payment::whereHas('order', fn ($orders) => $orders
+                ->where('po_period_id', $selectedPoPeriod->id)
+                ->where('status', '!=', Order::STATUS_CANCELLED))
                 ->where('verification_status', Payment::STATUS_VALID)
                 ->sum('amount');
             $summary['total_customers'] = (clone $verifiedOrdersQuery)->distinct('customer_id')->count('customer_id');

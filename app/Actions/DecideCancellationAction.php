@@ -30,7 +30,7 @@ class DecideCancellationAction
         $notes = $validated['admin_notes'] ?? null;
         $refundPath = $refundProof?->store('refunds', 'local');
 
-        if ($refundProof !== null && !$refundPath) {
+        if ($refundProof !== null && ! $refundPath) {
             return ['upload_error' => 'Bukti refund gagal disimpan. Putusan belum diproses.'];
         }
 
@@ -42,21 +42,21 @@ class DecideCancellationAction
                 $cancellation = CancellationRequest::query()->whereKey($cancellationId)->lockForUpdate()->firstOrFail();
 
                 if ($cancellation->status !== CancellationRequest::STATUS_PENDING) {
-                    return ['warning' => 'Permohonan ini sudah diproses dengan keputusan: ' . $cancellation->status . '.'];
+                    return ['warning' => 'Permohonan ini sudah diproses dengan keputusan: '.$cancellation->status.'.'];
                 }
 
-                if (!$order->canBeCancelled()) {
-                    return ['warning' => 'Status pesanan sudah berubah. Permohonan pembatalan ini tidak dapat diproses.'];
+                if ($decision === CancellationRequest::STATUS_APPROVED && ! $order->canBeCancelled()) {
+                    return ['warning' => 'Status pesanan sudah berubah. Permohonan pembatalan ini tidak dapat disetujui.'];
                 }
 
                 $paidOrder = $order->status === Order::STATUS_PAYMENT_VERIFIED || $payment?->isValid();
                 if ($decision === CancellationRequest::STATUS_APPROVED && $paidOrder) {
-                    if (!$payment?->isValid() || !$refundPath || empty($validated['refund_reference']) || empty($validated['refund_amount'])) {
+                    if (! $payment?->isValid() || ! $refundPath || empty($validated['refund_reference']) || empty($validated['refund_amount'])) {
                         return ['warning' => 'Pembatalan pesanan yang sudah dibayar hanya dapat disetujui setelah Admin mencatat refund lengkap.'];
                     }
-                    if (!Money::matches($validated['refund_amount'], $payment->amount)
-                        || !Money::matches($validated['refund_amount'], $order->total_amount)) {
-                        return ['warning' => 'Nominal refund harus sama dengan pembayaran terverifikasi sebesar Rp ' . number_format((float) $payment->amount, 0, ',', '.') . '.'];
+                    if (! Money::matches($validated['refund_amount'], $payment->amount)
+                        || ! Money::matches($validated['refund_amount'], $order->total_amount)) {
+                        return ['warning' => 'Nominal refund harus sama dengan pembayaran terverifikasi sebesar Rp '.number_format((float) $payment->amount, 0, ',', '.').'.'];
                     }
                 }
 
@@ -93,7 +93,7 @@ class DecideCancellationAction
                         'order_id' => $order->id,
                         'previous_status' => $prevStatus,
                         'new_status' => Order::STATUS_CANCELLED,
-                        'remarks' => 'Pesanan dibatalkan atas persetujuan permohonan pembatalan oleh Admin: ' . ($notes ?: 'Disetujui'),
+                        'remarks' => 'Pesanan dibatalkan atas persetujuan permohonan pembatalan oleh Admin: '.($notes ?: 'Disetujui'),
                         'changed_by' => $actorId,
                     ]);
                 }
@@ -104,7 +104,7 @@ class DecideCancellationAction
                     'refund_amount' => $cancellation->refund_amount,
                     'refund_reference' => $cancellation->refund_reference,
                     'refund_proof_path' => $cancellation->refund_proof_path,
-                ]);
+                ], $actorId);
 
                 return [
                     'order_number' => $order->order_number,
@@ -118,7 +118,7 @@ class DecideCancellationAction
             throw $exception;
         }
 
-        if ($refundPath && !($result['refund_recorded'] ?? false)) {
+        if ($refundPath && ! ($result['refund_recorded'] ?? false)) {
             Storage::disk('local')->delete($refundPath);
         }
 

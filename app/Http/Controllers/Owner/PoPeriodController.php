@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\PoPeriod;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -53,7 +54,7 @@ class PoPeriodController extends Controller
                 PoPeriod::where('status', PoPeriod::STATUS_OPEN)->update(['status' => PoPeriod::STATUS_CLOSED]);
             }
 
-            PoPeriod::create([
+            $created = PoPeriod::create([
                 'name' => $validated['name'],
                 'start_date' => $validated['start_date'],
                 'end_date' => $validated['end_date'],
@@ -61,6 +62,13 @@ class PoPeriodController extends Controller
                 'notes' => $validated['notes'] ?? null,
                 'created_by' => Auth::id(),
             ]);
+
+            AuditLog::record('po_period.created', $created, null, [
+                'name' => $created->name,
+                'start_date' => $created->start_date->toDateString(),
+                'end_date' => $created->end_date->toDateString(),
+                'status' => $created->status,
+            ], Auth::id());
         });
         PoPeriod::clearActiveCache();
 
@@ -69,7 +77,7 @@ class PoPeriodController extends Controller
             : '';
 
         return redirect()->route('owner.po-periods.index')
-            ->with('success', 'Periode Pre-Order baru "' . $validated['name'] . '" berhasil dibuat.' . $statusMessage);
+            ->with('success', 'Periode Pre-Order baru "'.$validated['name'].'" berhasil dibuat.'.$statusMessage);
     }
 
     public function toggleStatus($id)
@@ -83,12 +91,17 @@ class PoPeriodController extends Controller
             $poPeriod = PoPeriod::query()->whereKey($id)->lockForUpdate()->firstOrFail();
 
             if ($poPeriod->isOpen()) {
+                $before = ['status' => $poPeriod->status];
                 $poPeriod->update(['status' => PoPeriod::STATUS_CLOSED]);
+                AuditLog::record('po_period.toggled', $poPeriod, $before, ['status' => $poPeriod->status], Auth::id());
+
                 return "Periode '{$poPeriod->name}' resmi DITUTUP. Pelanggan tidak dapat checkout lagi pada batch ini.";
             }
 
+            $before = ['status' => $poPeriod->status];
             PoPeriod::where('status', PoPeriod::STATUS_OPEN)->update(['status' => PoPeriod::STATUS_CLOSED]);
             $poPeriod->update(['status' => PoPeriod::STATUS_OPEN]);
+            AuditLog::record('po_period.toggled', $poPeriod, $before, ['status' => $poPeriod->status], Auth::id());
 
             return $poPeriod->isOrderableNow()
                 ? "Periode '{$poPeriod->name}' dibuka; checkout tersedia sampai tanggal akhir PO pukul 23.59 WIB."
@@ -102,6 +115,7 @@ class PoPeriodController extends Controller
     public function edit($id)
     {
         $poPeriod = PoPeriod::withCount('orders')->findOrFail($id);
+
         return view('owner.po-periods.edit', compact('poPeriod'));
     }
 
@@ -124,21 +138,34 @@ class PoPeriodController extends Controller
                 return false;
             }
 
+            $before = [
+                'name' => $period->name,
+                'start_date' => $period->start_date->toDateString(),
+                'end_date' => $period->end_date->toDateString(),
+                'notes' => $period->notes,
+            ];
             $period->update([
                 'name' => $validated['name'],
                 'start_date' => $validated['start_date'],
                 'end_date' => $validated['end_date'],
                 'notes' => $validated['notes'] ?? null,
             ]);
+            AuditLog::record('po_period.updated', $period, $before, [
+                'name' => $period->name,
+                'start_date' => $period->start_date->toDateString(),
+                'end_date' => $period->end_date->toDateString(),
+                'notes' => $period->notes,
+            ], Auth::id());
+
             return true;
         });
 
-        if (!$result) {
+        if (! $result) {
             return back()->withInput()->with('error', 'Tanggal periode tidak dapat diubah setelah periode tersebut memiliki pesanan. Nama dan catatan masih dapat diperbarui.');
         }
 
         PoPeriod::clearActiveCache();
+
         return redirect()->route('owner.po-periods.index')->with('success', 'Periode PO berhasil diperbarui.');
     }
 }
-

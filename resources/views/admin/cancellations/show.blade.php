@@ -59,7 +59,9 @@
             @if($cancellation->refunded_at)
                 <div class="alert alert-success small mb-0 mt-3">
                     Refund tercatat Rp {{ number_format((float) $cancellation->refund_amount, 0, ',', '.') }}; referensi {{ $cancellation->refund_reference }}; {{ $cancellation->refunded_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB.
-                    <a href="{{ route('cancellations.refund-proof', $cancellation->id) }}" class="alert-link">Lihat bukti refund</a>
+                    @if($cancellation->refund_proof_path)
+                        <a href="{{ route('cancellations.refund-proof', $cancellation->id) }}" class="alert-link" target="_blank" rel="noopener noreferrer">Lihat bukti refund</a>
+                    @endif
                 </div>
             @endif
         </div>
@@ -74,7 +76,8 @@
             @if($cancellation->status !== \App\Models\CancellationRequest::STATUS_PENDING)
                 <div class="alert alert-info mb-0 small">Permohonan ini sudah diputuskan: <strong>{{ $cancellation->status }}</strong>.</div>
             @else
-            @if($cancellation->order?->status === \App\Models\Order::STATUS_PAYMENT_VERIFIED)
+            @php($isPaidOrder = $cancellation->order?->status === \App\Models\Order::STATUS_PAYMENT_VERIFIED || $cancellation->order?->payment?->isValid())
+            @if($isPaidOrder)
                 <div class="alert alert-warning small">
                     Pesanan sudah dibayar. Sebelum menyetujui, Admin wajib mencatat refund manual, memasukkan nominal penuh sesuai pembayaran, nomor referensi transfer, dan mengunggah bukti refund.
                 </div>
@@ -96,7 +99,7 @@
                     <div class="d-flex flex-column flex-sm-row gap-3">
                         @if(!($cancellation->order?->payment?->isPending() && $cancellation->order?->payment?->proof_file_path))
                         <div class="form-check custom-radio flex-fill">
-                            <input class="form-check-input" type="radio" name="status" id="decisionApprove" value="Disetujui" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" @if($errors->has('status')) aria-describedby="cancellation-status-error" @endif
+                            <input class="form-check-input" type="radio" name="status" id="decisionApprove" value="Disetujui" required aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" @if($errors->has('status')) aria-describedby="cancellation-status-error" @endif
                                 {{ old('status', $cancellation->status) === 'Disetujui' ? 'checked' : '' }}>
                             <label class="form-check-label p-3 border d-block text-center" for="decisionApprove">
                                 <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i> Setujui Pembatalan
@@ -104,7 +107,7 @@
                         </div>
                         @endif
                         <div class="form-check custom-radio flex-fill">
-                            <input class="form-check-input" type="radio" name="status" id="decisionReject" value="Ditolak" aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" @if($errors->has('status')) aria-describedby="cancellation-status-error" @endif
+                            <input class="form-check-input" type="radio" name="status" id="decisionReject" value="Ditolak" required aria-invalid="{{ $errors->has('status') ? 'true' : 'false' }}" @if($errors->has('status')) aria-describedby="cancellation-status-error" @endif
                                 {{ old('status', $cancellation->status) === 'Ditolak' ? 'checked' : '' }}>
                             <label class="form-check-label p-3 border d-block text-center" for="decisionReject">
                                 <i class="bi bi-x-circle-fill me-1" aria-hidden="true"></i> Tolak Pembatalan
@@ -116,7 +119,7 @@
                     @enderror
                 </div>
 
-                @if($cancellation->order?->status === \App\Models\Order::STATUS_PAYMENT_VERIFIED)
+                @if($isPaidOrder)
                     <div class="row g-3 mb-4 p-3 rounded bg-light border">
                         <div class="col-md-6">
                             <label for="refund_amount" class="form-label small fw-semibold">Nominal refund (Rp) <span class="text-danger">*</span></label>
@@ -140,7 +143,7 @@
                 <div class="mb-4">
                     @php($reconciliationNoteRequired = $cancellation->order?->payment?->isRejected() && $cancellation->order?->payment?->proof_file_path)
                     <label for="admin_notes" class="form-label small fw-semibold">Catatan Keputusan Admin untuk Pelanggan <span class="text-danger">(wajib jika ditolak{{ $reconciliationNoteRequired ? ' atau menyetujui setelah bukti ditolak' : '' }})</span></label>
-                    <textarea class="form-control" id="admin_notes" name="admin_notes" rows="3" {{ $reconciliationNoteRequired ? 'required' : '' }} placeholder="Tuliskan hasil pemeriksaan mutasi atau alasan keputusan..." aria-invalid="{{ $errors->has('admin_notes') ? 'true' : 'false' }}" aria-describedby="{{ $errors->has('admin_notes') ? 'admin-notes-help admin-notes-error' : 'admin-notes-help' }}">{{ old('admin_notes', $cancellation->admin_notes) }}</textarea>
+                    <textarea class="form-control" id="admin_notes" name="admin_notes" rows="3" maxlength="500" {{ $reconciliationNoteRequired ? 'required' : '' }} placeholder="Tuliskan hasil pemeriksaan mutasi atau alasan keputusan..." aria-invalid="{{ $errors->has('admin_notes') ? 'true' : 'false' }}" aria-describedby="{{ $errors->has('admin_notes') ? 'admin-notes-help admin-notes-error' : 'admin-notes-help' }}">{{ old('admin_notes', $cancellation->admin_notes) }}</textarea>
                     <div class="form-text small" id="admin-notes-help">Catatan ini akan dapat dilihat oleh pelanggan di riwayat pesanannya.</div>
                     @error('admin_notes')
                         <div class="text-danger small mt-1" id="admin-notes-error">{{ $message }}</div>

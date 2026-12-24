@@ -16,6 +16,7 @@ class ProductController extends Controller
     public function index()
     {
         $products = Product::with('variants')->latest()->paginate(10);
+
         return view('owner.products.index', compact('products'));
     }
 
@@ -33,7 +34,7 @@ class ProductController extends Controller
         }
 
         $imagePath = $request->file('image')?->store('products', 'public');
-        if ($request->hasFile('image') && !$imagePath) {
+        if ($request->hasFile('image') && ! $imagePath) {
             return back()->withErrors(['image' => 'Gambar produk gagal disimpan. Silakan coba kembali.'])->withInput();
         }
 
@@ -64,12 +65,13 @@ class ProductController extends Controller
         }
 
         return redirect()->route('owner.products.index')
-            ->with('success', 'Produk parfum baru "' . $validated['name'] . '" berhasil ditambahkan ke katalog.');
+            ->with('success', 'Produk parfum baru "'.$validated['name'].'" berhasil ditambahkan ke katalog.');
     }
 
     public function edit($id)
     {
         $product = Product::with('variants')->findOrFail($id);
+
         return view('owner.products.edit', compact('product'));
     }
 
@@ -84,7 +86,7 @@ class ProductController extends Controller
 
         $previousImagePath = $product->image_path;
         $imagePath = $request->file('image')?->store('products', 'public') ?? $previousImagePath;
-        if ($request->hasFile('image') && !$imagePath) {
+        if ($request->hasFile('image') && ! $imagePath) {
             return back()->withErrors(['image' => 'Gambar produk gagal disimpan. Silakan coba kembali.'])->withInput();
         }
 
@@ -127,23 +129,27 @@ class ProductController extends Controller
             throw $exception;
         }
 
-        if ($imagePath !== $previousImagePath && $previousImagePath && !str_starts_with($previousImagePath, 'http')) {
+        if ($imagePath !== $previousImagePath && $previousImagePath && ! str_starts_with($previousImagePath, 'http')) {
             Storage::disk('public')->delete($previousImagePath);
         }
 
         return redirect()->route('owner.products.index')
-            ->with('success', 'Informasi produk parfum "' . $product->name . '" berhasil diperbarui.');
+            ->with('success', 'Informasi produk parfum "'.$product->name.'" berhasil diperbarui.');
     }
 
     public function toggle($id)
     {
         $product = DB::transaction(function () use ($id) {
             $product = Product::query()->whereKey($id)->lockForUpdate()->firstOrFail();
-            $product->update(['is_active' => !$product->is_active]);
+            $before = ['is_active' => $product->is_active];
+            $product->update(['is_active' => ! $product->is_active]);
+            AuditLog::record('product.toggled', $product, $before, ['is_active' => $product->is_active]);
+
             return $product;
         });
 
         $statusStr = $product->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
         return redirect()->route('owner.products.index')->with('info', "Produk {$product->name} berhasil {$statusStr}.");
     }
 
@@ -154,8 +160,8 @@ class ProductController extends Controller
             'brand' => ['required', 'string', 'max:100'],
             'category' => ['nullable', 'string', 'max:100'],
             'variants' => ['required', 'array:35,60,100'],
-            'variants.*.price' => ['nullable', 'numeric', 'min:1', 'max:9999999999'],
-            'variants.*.cost_price' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
+            'variants.*.price' => ['nullable', 'numeric', 'min:1', 'max:99999999'],
+            'variants.*.cost_price' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'description' => ['nullable', 'string', 'max:2000'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'is_active' => $updating ? ['required', 'boolean'] : ['prohibited'],
@@ -178,6 +184,7 @@ class ProductController extends Controller
                 'cost_price' => $cost === null || $cost === '' ? null : (float) $cost,
             ];
         }
+
         return $variants;
     }
 }

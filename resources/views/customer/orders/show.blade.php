@@ -157,7 +157,9 @@
                         @if($order->cancellationRequest->admin_notes)<p><b>Catatan Admin</b>{{ $order->cancellationRequest->admin_notes }}</p>@endif
                         @if($order->cancellationRequest->refunded_at)
                             <p><b>Refund tercatat</b>Rp {{ number_format((float) $order->cancellationRequest->refund_amount, 0, ',', '.') }} · Referensi {{ $order->cancellationRequest->refund_reference }} · {{ $order->cancellationRequest->refunded_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</p>
-                            <a href="{{ route('cancellations.refund-proof', $order->cancellationRequest->id) }}">Lihat bukti refund</a>
+                            @if($order->cancellationRequest->refund_proof_path)
+                                <a href="{{ route('cancellations.refund-proof', $order->cancellationRequest->id) }}" target="_blank" rel="noopener noreferrer">Lihat bukti refund</a>
+                            @endif
                         @endif
                     </div>
                 @elseif($order->canBeCancelled())
@@ -165,6 +167,16 @@
                     <a href="{{ route('customer.orders.cancellation', $order->id) }}" class="customer-order-panel-link">{{ $order->cancellationRequest?->isRejected() ? 'Ajukan ulang pembatalan' : 'Ajukan pembatalan' }} <span aria-hidden="true">→</span></a>
                 @else
                     <p class="customer-order-note">Pengajuan pembatalan tidak tersedia pada status pesanan {{ $order->status }}.</p>
+                @endif
+
+                @php($orderWhatsappUrl = \App\Support\AdminContact::orderInquiryUrl($order->order_number))
+                @if($orderWhatsappUrl)
+                    <div class="customer-order-contact-box no-print">
+                        <p class="customer-order-note mb-2">Ada pertanyaan terkait status, pembayaran, atau pengiriman pesanan ini?</p>
+                        <a href="{{ $orderWhatsappUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-dark w-100">
+                            <i class="bi bi-whatsapp me-1" aria-hidden="true"></i> Hubungi Admin via WhatsApp
+                        </a>
+                    </div>
                 @endif
             </section>
         </aside>

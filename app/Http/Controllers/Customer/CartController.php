@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Customer;
 use App\Actions\CreateOrderAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CheckoutRequest;
+use App\Models\Order;
 use App\Models\PoPeriod;
 use App\Models\Product;
-use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -18,7 +18,7 @@ class CartController extends Controller
     {
         $activePo = PoPeriod::cachedActive();
         $cart = session()->get('cart', []);
-        if (!is_array($cart)) {
+        if (! is_array($cart)) {
             $cart = [];
         }
 
@@ -35,26 +35,28 @@ class CartController extends Controller
 
         $total = 0;
         foreach ($cart as $key => $item) {
-            if (!is_array($item)
-                || !isset($item['product_id'], $item['size_ml'], $item['quantity'])
+            if (! is_array($item)
+                || ! isset($item['product_id'], $item['size_ml'], $item['quantity'])
                 || filter_var($item['product_id'], FILTER_VALIDATE_INT) === false
                 || filter_var($item['size_ml'], FILTER_VALIDATE_INT) === false
-                || !in_array((int) $item['size_ml'], [35, 60, 100], true)
+                || ! in_array((int) $item['size_ml'], [35, 60, 100], true)
                 || filter_var($item['quantity'], FILTER_VALIDATE_INT) === false
                 || (int) $item['quantity'] < 1
                 || (int) $item['quantity'] > 50
-                || !$products->has((int) $item['product_id'])) {
+                || ! $products->has((int) $item['product_id'])) {
                 unset($cart[$key]);
                 $cartChanged = true;
+
                 continue;
             }
 
             $product = $products->get((int) $item['product_id']);
             $size = (int) $item['size_ml'];
             $variant = $product->variantForSize($size);
-            if (!$variant) {
+            if (! $variant) {
                 unset($cart[$key]);
                 $cartChanged = true;
+
                 continue;
             }
             $quantity = (int) $item['quantity'];
@@ -82,7 +84,7 @@ class CartController extends Controller
         $checkoutToken = null;
         if ($cart !== []) {
             $checkoutToken = session('checkout_token');
-            if (!is_string($checkoutToken) || !Str::isUuid($checkoutToken)) {
+            if (! is_string($checkoutToken) || ! Str::isUuid($checkoutToken)) {
                 $checkoutToken = (string) Str::uuid();
                 session()->put('checkout_token', $checkoutToken);
             }
@@ -94,7 +96,7 @@ class CartController extends Controller
     public function add(Request $request)
     {
         $activePo = PoPeriod::active()->first();
-        if (!$activePo || !$activePo->isOrderableNow()) {
+        if (! $activePo || ! $activePo->isOrderableNow()) {
             return redirect()->back()->with('error', 'Pemesanan tidak dapat dilakukan karena periode Pre-Order sedang DITUTUP.');
         }
 
@@ -106,19 +108,19 @@ class CartController extends Controller
 
         $product = Product::active()->with('variants')->findOrFail($validated['product_id']);
         $variant = $product->variantForSize((int) $validated['size_ml']);
-        if (!$variant) {
+        if (! $variant) {
             return back()->withInput()->with('error', 'Ukuran yang dipilih sedang tidak tersedia. Silakan pilih ukuran lain.');
         }
         $unitPrice = (float) $variant->price;
 
-        $cartKey = $product->id . '_' . $validated['size_ml'];
+        $cartKey = $product->id.'_'.$validated['size_ml'];
         $cart = session()->get('cart', []);
-        if (!is_array($cart)) {
+        if (! is_array($cart)) {
             $cart = [];
         }
 
         if (isset($cart[$cartKey])) {
-            $newQuantity = (int)($cart[$cartKey]['quantity'] ?? 0) + (int)$validated['quantity'];
+            $newQuantity = (int) ($cart[$cartKey]['quantity'] ?? 0) + (int) $validated['quantity'];
             if ($newQuantity > 50) {
                 return redirect()->route('customer.cart')->with('error', 'Jumlah untuk setiap varian parfum maksimal 50 botol.');
             }
@@ -128,9 +130,9 @@ class CartController extends Controller
                 'product_id' => $product->id,
                 'name' => $product->name,
                 'brand' => $product->brand,
-                'size_ml' => (int)$validated['size_ml'],
+                'size_ml' => (int) $validated['size_ml'],
                 'price' => $unitPrice,
-                'quantity' => (int)$validated['quantity'],
+                'quantity' => (int) $validated['quantity'],
                 'image_path' => $product->image_path,
             ];
         }
@@ -144,7 +146,7 @@ class CartController extends Controller
     public function remove($key)
     {
         $cart = session()->get('cart', []);
-        if (!is_array($cart)) {
+        if (! is_array($cart)) {
             $cart = [];
         }
         if (isset($cart[$key])) {
@@ -152,6 +154,7 @@ class CartController extends Controller
             session()->put('cart', $cart);
             $this->rotateCheckoutToken();
         }
+
         return redirect()->route('customer.cart')->with('info', 'Item berhasil dihapus dari keranjang.');
     }
 
@@ -159,23 +162,42 @@ class CartController extends Controller
     {
         $validated = $request->validate(['quantity' => ['required', 'integer', 'min:1', 'max:50']]);
         $cart = session()->get('cart', []);
-        if (!is_array($cart) || !isset($cart[$key]) || !is_array($cart[$key])) {
+        if (! is_array($cart) || ! isset($cart[$key]) || ! is_array($cart[$key])) {
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => 'Item keranjang tidak ditemukan.'], 404);
             }
+
             return redirect()->route('customer.cart')->with('warning', 'Item keranjang tidak ditemukan. Muat ulang halaman.');
         }
 
         $cart[$key]['quantity'] = (int) $validated['quantity'];
+
+        // Refresh unit prices from active catalog variants so AJAX totals stay authoritative.
+        $productIds = collect($cart)
+            ->filter(fn ($item) => is_array($item) && isset($item['product_id']))
+            ->pluck('product_id')
+            ->unique()
+            ->values();
+        $products = Product::active()->with('variants')->whereIn('id', $productIds)->get()->keyBy('id');
+        foreach ($cart as $itemKey => $item) {
+            if (! is_array($item) || ! isset($item['product_id'], $item['size_ml'])) {
+                continue;
+            }
+            $variant = $products->get((int) $item['product_id'])?->variantForSize((int) $item['size_ml']);
+            if ($variant) {
+                $cart[$itemKey]['price'] = (float) $variant->price;
+            }
+        }
+
         session()->put('cart', $cart);
         $this->rotateCheckoutToken();
 
         if ($request->expectsJson()) {
-            $itemSubtotal = (float) ($cart[$key]['price'] ?? 0) * $cart[$key]['quantity'];
-            $total = 0;
+            $itemSubtotal = round((float) ($cart[$key]['price'] ?? 0) * $cart[$key]['quantity'], 2);
+            $total = 0.0;
             $totalBottles = 0;
             foreach ($cart as $item) {
-                $total += (float) ($item['price'] ?? 0) * (int) ($item['quantity'] ?? 0);
+                $total = round($total + ((float) ($item['price'] ?? 0) * (int) ($item['quantity'] ?? 0)), 2);
                 $totalBottles += (int) ($item['quantity'] ?? 0);
             }
 
@@ -198,24 +220,24 @@ class CartController extends Controller
         $checkoutToken = $validated['checkout_token'];
 
         $customer = Auth::user()->customer;
-        if (!$customer) {
-            return redirect()->route('login')->with('error', 'Profil pelanggan tidak ditemukan.');
+        if (! $customer) {
+            return redirect()->route('customer.profile.edit')->with('error', 'Lengkapi profil dan alamat pengiriman Anda terlebih dahulu sebelum checkout.');
         }
 
         $existingOrder = Order::where('checkout_token', $checkoutToken)->first();
         if ($existingOrder) {
-            abort_unless($existingOrder->customer_id === $customer->id, 403, 'Token checkout tidak valid.');
+            abort_unless((int) $existingOrder->customer_id === (int) $customer->id, 403, 'Token checkout tidak valid.');
 
             return redirect()->route('customer.orders.show', $existingOrder->id)
                 ->with('info', 'Checkout ini sudah tercatat; pesanan yang sama ditampilkan kembali.');
         }
 
-        if (!hash_equals((string) session('checkout_token', ''), $checkoutToken)) {
+        if (! hash_equals((string) session('checkout_token', ''), $checkoutToken)) {
             return redirect()->route('customer.cart')->with('warning', 'Sesi checkout sudah berubah. Muat ulang keranjang sebelum membuat pesanan.');
         }
 
         $cart = session()->get('cart', []);
-        if (!is_array($cart) || empty($cart)) {
+        if (! is_array($cart) || empty($cart)) {
             return redirect()->route('customer.cart')->with('error', 'Keranjang Anda kosong. Silakan pilih parfum di katalog terlebih dahulu.');
         }
 
@@ -231,7 +253,7 @@ class CartController extends Controller
         }
 
         return redirect()->route('customer.orders.show', $order->id)
-            ->with('success', 'Pesanan #' . $order->order_number . ' berhasil dibuat! Silakan lanjutkan pembayaran melalui BCA Merchant.');
+            ->with('success', 'Pesanan #'.$order->order_number.' berhasil dibuat! Silakan lanjutkan pembayaran melalui BCA Merchant.');
     }
 
     private function rotateCheckoutToken(): void
@@ -239,4 +261,3 @@ class CartController extends Controller
         session()->put('checkout_token', (string) Str::uuid());
     }
 }
-

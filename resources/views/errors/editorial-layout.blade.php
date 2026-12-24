@@ -11,7 +11,7 @@
 </head>
 <body class="editorial-error-body">
     <main class="editorial-error-shell">
-        <div class="editorial-error-card" role="main">
+        <div class="editorial-error-card">
             <a href="{{ url('/') }}" class="editorial-error-brand" aria-label="Uyuy Jastip Beranda">
                 <img src="{{ asset('images/logo-emblem.png') }}" alt="" width="34" height="34">
                 <span>Uyuy Jastip</span>

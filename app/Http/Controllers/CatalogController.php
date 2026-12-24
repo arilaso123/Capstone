@@ -21,20 +21,20 @@ class CatalogController extends Controller
 
         $query = Product::active()->with('variants');
 
-        if (!empty($validated['search'])) {
+        if (! empty($validated['search'])) {
             $search = $validated['search'];
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%")
-                  ->orWhere('category', 'like', "%{$search}%");
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhere('category', 'like', "%{$search}%");
             });
         }
 
-        if (!empty($validated['category'])) {
-            $query->where('category', 'like', '%' . $validated['category'] . '%');
+        if (! empty($validated['category'])) {
+            $query->where('category', 'like', '%'.$validated['category'].'%');
         }
 
-        if (!empty($validated['size_ml'])) {
+        if (! empty($validated['size_ml'])) {
             $query->whereHas('variants', fn ($variants) => $variants->where('size_ml', $validated['size_ml']));
         }
 
@@ -42,10 +42,10 @@ class CatalogController extends Controller
         $effectiveMinPriceSql = 'COALESCE((SELECT MIN(pv.price) FROM product_variants pv WHERE pv.product_id = products.id), products.price)';
 
         match ($sort) {
-            'price_asc' => $query->orderByRaw($effectiveMinPriceSql . ' ASC')->orderBy('products.id', 'asc'),
-            'price_desc' => $query->orderByRaw($effectiveMinPriceSql . ' DESC')->orderBy('products.id', 'asc'),
+            'price_asc' => $query->orderByRaw($effectiveMinPriceSql.' ASC')->orderBy('products.id', 'asc'),
+            'price_desc' => $query->orderByRaw($effectiveMinPriceSql.' DESC')->orderBy('products.id', 'asc'),
             'name_asc' => $query->orderBy('name', 'asc'),
-            default => $query->orderBy('products.id', 'asc'),
+            default => $query->orderByDesc('products.id'),
         };
 
         $products = $query->paginate(8)->withQueryString();

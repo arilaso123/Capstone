@@ -125,7 +125,7 @@
 
                 <div class="customer-checkout-field">
                     <label for="proof_file" id="proofFileLabel">Berkas bukti pembayaran <span aria-hidden="true">*</span></label>
-                    <div class="customer-payment-dropzone" id="paymentDropzone" role="button" tabindex="0" aria-labelledby="proofFileLabel" aria-describedby="proof-file-help">
+                    <div class="customer-payment-dropzone" id="paymentDropzone">
                         <div class="customer-payment-dropzone-icon" aria-hidden="true">
                             <i class="bi bi-cloud-arrow-up"></i>
                         </div>
@@ -150,7 +150,7 @@
                     </div>
                     <div class="customer-payment-preview-body">
                         <div class="customer-payment-preview-thumb-box">
-                            <img id="customerPaymentPreviewImage" src="" alt="Pratinjau bukti pembayaran" class="customer-payment-preview-img" hidden>
+                            <img id="customerPaymentPreviewImage" alt="Pratinjau bukti pembayaran" class="customer-payment-preview-img" hidden>
                             <div id="customerPaymentPreviewPdf" class="customer-payment-preview-pdf" hidden aria-hidden="true">
                                 <i class="bi bi-file-earmark-pdf-fill"></i>
                             </div>

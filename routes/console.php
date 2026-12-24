@@ -10,5 +10,5 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('orders:cancel-expired')->hourly()->timezone('Asia/Jakarta')->withoutOverlapping();
+Schedule::command('orders:cancel-expired')->everyFiveMinutes()->timezone('Asia/Jakarta')->withoutOverlapping();
 Schedule::command('database:backup')->dailyAt('02:00')->timezone('Asia/Jakarta')->withoutOverlapping();

@@ -15,12 +15,12 @@ class PaymentController extends Controller
     public function index(Request $request)
     {
         $filters = $request->validate([
-            'status' => ['nullable', 'in:' . implode(',', [Payment::STATUS_PENDING, Payment::STATUS_VALID, Payment::STATUS_REJECTED])],
+            'status' => ['nullable', 'in:'.implode(',', [Payment::STATUS_PENDING, Payment::STATUS_VALID, Payment::STATUS_REJECTED])],
         ]);
 
-        $query = Payment::with(['order.customer', 'verifier']);
+        $query = Payment::with(['order.customer', 'order.poPeriod', 'verifier']);
 
-        if (!empty($filters['status'])) {
+        if (! empty($filters['status'])) {
             $query->where('verification_status', $filters['status']);
         }
 
@@ -55,4 +55,3 @@ class PaymentController extends Controller
             ->with('success', "Hasil verifikasi pembayaran untuk pesanan #{$result['order_number']} berhasil dicatat ({$newVerificationStatus}).");
     }
 }
-

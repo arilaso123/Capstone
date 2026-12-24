@@ -43,7 +43,7 @@
 
                     <div class="col-md-4">
                         <label for="category" class="form-label small fw-semibold">Kategori Aroma</label>
-                        <select class="form-select @error('category') is-invalid @enderror" id="category" name="category" aria-invalid="{{ $errors->has('category') ? 'true' : 'false' }}" {{ $errors->has('category') ? 'aria-describedby="category-error"' : '' }}>
+                        <select class="form-select @error('category') is-invalid @enderror" id="category" name="category" aria-invalid="{{ $errors->has('category') ? 'true' : 'false' }}" @if($errors->has('category')) aria-describedby="category-error" @endif>
                             @foreach(['Amber Floral', 'Woody Aromatic', 'Fresh Citrus', 'Sweet Gourmand', 'Fruity Floral', 'Aquatic Fresh', 'Floral Lavender', 'Sweet Vanilla', 'Unisex'] as $cat)
                                 <option value="{{ $cat }}" {{ old('category', $product->category) === $cat ? 'selected' : '' }}>{{ $cat }}</option>
                             @endforeach
@@ -53,7 +53,7 @@
                         @enderror
                     </div>
 
-                    <fieldset class="col-12 border-0 p-0" {{ $errors->has('variants') ? 'aria-describedby="variants-error"' : '' }}>
+                    <fieldset class="col-12 border-0 p-0" @if($errors->has('variants')) aria-describedby="variants-error" @endif>
                         <legend class="form-label small fw-semibold">Harga dan Modal per Ukuran</legend>
                         <div class="row g-3">
                             @foreach([35, 60, 100] as $size)
@@ -64,10 +64,10 @@
                                     <div class="owner-product-variant h-100" role="group" aria-label="Harga {{ $size }} ml">
                                         <div class="fw-bold mb-2">{{ $size }} ml</div>
                                         <label for="price_{{ $size }}" class="form-label small">Harga jual (Rp)</label>
-                                        <input type="number" class="form-control mb-2 @error('variants.'.$size.'.price') is-invalid @enderror" id="price_{{ $size }}" name="variants[{{ $size }}][price]" value="{{ old('variants.'.$size.'.price', $variant?->price) }}" min="1" step="1000" placeholder="Kosongkan jika tidak tersedia" aria-invalid="{{ $errors->has('variants.'.$size.'.price') ? 'true' : 'false' }}" {{ $errors->has('variants.'.$size.'.price') ? 'aria-describedby="price-'.$size.'-error"' : '' }}>
+                                        <input type="number" class="form-control mb-2 @error('variants.'.$size.'.price') is-invalid @enderror" id="price_{{ $size }}" name="variants[{{ $size }}][price]" value="{{ old('variants.'.$size.'.price', $variant?->price !== null ? (int) round((float) $variant->price) : null) }}" min="1" max="99999999" step="1" placeholder="Kosongkan jika tidak tersedia" aria-invalid="{{ $errors->has('variants.'.$size.'.price') ? 'true' : 'false' }}" @if($errors->has('variants.'.$size.'.price')) aria-describedby="price-{{ $size }}-error" @endif>
                                         @error('variants.'.$size.'.price')<div class="invalid-feedback" id="price-{{ $size }}-error">{{ $message }}</div>@enderror
                                         <label for="cost_{{ $size }}" class="form-label small">Harga modal (Rp, opsional)</label>
-                                        <input type="number" class="form-control @error('variants.'.$size.'.cost_price') is-invalid @enderror" id="cost_{{ $size }}" name="variants[{{ $size }}][cost_price]" value="{{ old('variants.'.$size.'.cost_price', $variant?->cost_price) }}" min="0" step="1000" aria-invalid="{{ $errors->has('variants.'.$size.'.cost_price') ? 'true' : 'false' }}" {{ $errors->has('variants.'.$size.'.cost_price') ? 'aria-describedby="cost-'.$size.'-error"' : '' }}>
+                                        <input type="number" class="form-control @error('variants.'.$size.'.cost_price') is-invalid @enderror" id="cost_{{ $size }}" name="variants[{{ $size }}][cost_price]" value="{{ old('variants.'.$size.'.cost_price', $variant?->cost_price !== null ? (int) round((float) $variant->cost_price) : null) }}" min="0" max="99999999" step="1" aria-invalid="{{ $errors->has('variants.'.$size.'.cost_price') ? 'true' : 'false' }}" @if($errors->has('variants.'.$size.'.cost_price')) aria-describedby="cost-{{ $size }}-error" @endif>
                                         @error('variants.'.$size.'.cost_price')<div class="invalid-feedback" id="cost-{{ $size }}-error">{{ $message }}</div>@enderror
                                     </div>
                                 </div>
@@ -78,7 +78,7 @@
 
                     <div class="col-12">
                         <label for="description" class="form-label small fw-semibold">Deskripsi & Catatan Aroma</label>
-                        <textarea class="form-control @error('description') is-invalid @enderror" id="description" name="description" rows="3" aria-invalid="{{ $errors->has('description') ? 'true' : 'false' }}" {{ $errors->has('description') ? 'aria-describedby="description-error"' : '' }}>{{ old('description', $product->description) }}</textarea>
+                        <textarea class="form-control @error('description') is-invalid @enderror" id="description" name="description" rows="3" aria-invalid="{{ $errors->has('description') ? 'true' : 'false' }}" @if($errors->has('description')) aria-describedby="description-error" @endif>{{ old('description', $product->description) }}</textarea>
                         @error('description')
                             <div class="invalid-feedback small" id="description-error">{{ $message }}</div>
                         @enderror

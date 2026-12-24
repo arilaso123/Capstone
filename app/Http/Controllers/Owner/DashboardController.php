@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
-use App\Models\PoPeriod;
-use App\Models\Order;
 use App\Models\Customer;
-use App\Models\Product;
+use App\Models\Order;
 use App\Models\Payment;
+use App\Models\PoPeriod;
+use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -16,25 +16,31 @@ class DashboardController extends Controller
     public function index()
     {
         $activePo = PoPeriod::cachedActive();
+        $activePoOrdersCount = $activePo ? $activePo->orders()->count() : 0;
 
         $totalOrdersCount = Order::count();
         $totalCustomersCount = Customer::count();
-        $totalRevenue = Payment::where('verification_status', Payment::STATUS_VALID)->sum('amount');
+        $totalRevenue = Payment::where('verification_status', Payment::STATUS_VALID)
+            ->whereHas('order', fn ($orders) => $orders->where('status', '!=', Order::STATUS_CANCELLED))
+            ->sum('amount');
         $activeProductsCount = Product::active()->count();
 
-        // Breakdown for the active PO period (or all if none)
-        $batchOrdersQuery = $activePo ? Order::where('po_period_id', $activePo->id) : Order::query();
+        // Single grouped query for status breakdown on active PO period (or all if none)
+        $statusCounts = ($activePo ? Order::where('po_period_id', $activePo->id) : Order::query())
+            ->selectRaw('status, COUNT(*) AS aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
 
         $statusBreakdown = [
-            'waiting' => (clone $batchOrdersQuery)->where('status', Order::STATUS_WAITING_PAYMENT)->count(),
-            'verified' => (clone $batchOrdersQuery)->where('status', Order::STATUS_PAYMENT_VERIFIED)->count(),
-            'processing' => (clone $batchOrdersQuery)->where('status', Order::STATUS_PROCESSING)->count(),
-            'shipped' => (clone $batchOrdersQuery)->where('status', Order::STATUS_SHIPPED)->count(),
-            'completed' => (clone $batchOrdersQuery)->where('status', Order::STATUS_COMPLETED)->count(),
-            'cancelled' => (clone $batchOrdersQuery)->where('status', Order::STATUS_CANCELLED)->count(),
+            'waiting' => (int) ($statusCounts[Order::STATUS_WAITING_PAYMENT] ?? 0),
+            'verified' => (int) ($statusCounts[Order::STATUS_PAYMENT_VERIFIED] ?? 0),
+            'processing' => (int) ($statusCounts[Order::STATUS_PROCESSING] ?? 0),
+            'shipped' => (int) ($statusCounts[Order::STATUS_SHIPPED] ?? 0),
+            'completed' => (int) ($statusCounts[Order::STATUS_COMPLETED] ?? 0),
+            'cancelled' => (int) ($statusCounts[Order::STATUS_CANCELLED] ?? 0),
         ];
 
-        // Verified revenue & bottle volume across up to 6 latest PO periods
+        // Verified (non-cancelled) revenue & bottle volume across up to 6 latest PO periods
         $recentPeriods = PoPeriod::orderByDesc('start_date')->orderByDesc('id')->take(6)->get()->reverse()->values();
         $periodIds = $recentPeriods->pluck('id')->all();
 
@@ -43,6 +49,7 @@ class DashboardController extends Controller
             : DB::table('payments')
                 ->join('orders', 'orders.id', '=', 'payments.order_id')
                 ->whereIn('orders.po_period_id', $periodIds)
+                ->where('orders.status', '!=', Order::STATUS_CANCELLED)
                 ->where('payments.verification_status', Payment::STATUS_VALID)
                 ->groupBy('orders.po_period_id')
                 ->selectRaw('orders.po_period_id, SUM(payments.amount) AS verified_revenue, COUNT(DISTINCT orders.id) AS verified_orders')
@@ -54,6 +61,7 @@ class DashboardController extends Controller
             : DB::table('order_details')
                 ->join('orders', 'orders.id', '=', 'order_details.order_id')
                 ->whereIn('orders.po_period_id', $periodIds)
+                ->where('orders.status', '!=', Order::STATUS_CANCELLED)
                 ->whereExists(function ($payments) {
                     $payments->selectRaw('1')->from('payments')
                         ->whereColumn('payments.order_id', 'orders.id')
@@ -74,7 +82,7 @@ class DashboardController extends Controller
                 'id' => $period->id,
                 'name' => $period->name,
                 'status' => $period->status,
-                'date_range' => $period->start_date->format('d M') . ' – ' . $period->end_date->format('d M Y'),
+                'date_range' => $period->start_date->format('d M').' – '.$period->end_date->format('d M Y'),
                 'revenue' => $revenue,
                 'orders' => (int) ($revRow->verified_orders ?? 0),
                 'bottles' => (int) ($botRow->verified_bottles ?? 0),
@@ -82,10 +90,11 @@ class DashboardController extends Controller
             ];
         });
 
-        // Top 5 best-selling perfumes based on verified payments only
+        // Top 5 best-selling perfumes based on non-cancelled verified payments only
         $topProductRows = DB::table('order_details')
             ->join('orders', 'orders.id', '=', 'order_details.order_id')
             ->leftJoin('products', 'products.id', '=', 'order_details.product_id')
+            ->where('orders.status', '!=', Order::STATUS_CANCELLED)
             ->whereExists(function ($payments) {
                 $payments->selectRaw('1')->from('payments')
                     ->whereColumn('payments.order_id', 'orders.id')
@@ -100,6 +109,7 @@ class DashboardController extends Controller
         $maxTopBottles = max(1, (int) $topProductRows->max('total_bottles'));
         $topProducts = $topProductRows->map(function ($row) use ($maxTopBottles) {
             $bottles = (int) $row->total_bottles;
+
             return [
                 'product_name' => $row->product_name,
                 'category' => $row->category,
@@ -113,6 +123,7 @@ class DashboardController extends Controller
 
         return view('owner.dashboard', compact(
             'activePo',
+            'activePoOrdersCount',
             'totalOrdersCount',
             'totalCustomersCount',
             'totalRevenue',
@@ -124,4 +135,3 @@ class DashboardController extends Controller
         ));
     }
 }
-

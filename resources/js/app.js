@@ -34,6 +34,8 @@ document.addEventListener('reset', (event) => {
     }
 });
 
+let copyBankAccountTimeout = null;
+
 document.addEventListener('click', async (event) => {
     const target = event.target;
     if (!(target instanceof Element)) {
@@ -54,23 +56,23 @@ document.addEventListener('click', async (event) => {
         return;
     }
 
-    const demoButton = target.closest('.auth-demo-actions [data-email]');
-    if (demoButton instanceof HTMLElement && demoButton.dataset.email) {
-        const emailInput = document.getElementById('email');
-        const passwordInput = document.getElementById('password');
-        if (emailInput instanceof HTMLInputElement) {
-            emailInput.value = demoButton.dataset.email;
-            syncFilledFieldState(emailInput);
+    const passwordToggle = target.closest('[data-password-toggle]');
+    if (passwordToggle instanceof HTMLButtonElement && passwordToggle.dataset.passwordToggle) {
+        const input = document.getElementById(passwordToggle.dataset.passwordToggle);
+        if (input instanceof HTMLInputElement) {
+            const reveal = input.type === 'password';
+            input.type = reveal ? 'text' : 'password';
+            passwordToggle.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+            passwordToggle.setAttribute('aria-label', reveal ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+            const icon = passwordToggle.querySelector('i');
+            if (icon) {
+                icon.className = reveal ? 'bi bi-eye-slash' : 'bi bi-eye';
+            }
+            input.focus();
         }
-        if (passwordInput instanceof HTMLInputElement) {
-            passwordInput.value = 'password';
-            syncFilledFieldState(passwordInput);
-        }
-        emailInput?.focus();
         return;
     }
 
-    let copyTimeout = null;
     const copyButton = target.closest('#copyBankAccount[data-copy-account]');
     if (copyButton instanceof HTMLElement) {
         const status = document.getElementById('copyBankAccountStatus');
@@ -86,8 +88,8 @@ document.addEventListener('click', async (event) => {
             btnText.textContent = 'Tersalin ✓';
             if (icon) icon.className = 'bi bi-check2 me-1';
 
-            if (copyTimeout) clearTimeout(copyTimeout);
-            copyTimeout = setTimeout(() => {
+            if (copyBankAccountTimeout) clearTimeout(copyBankAccountTimeout);
+            copyBankAccountTimeout = setTimeout(() => {
                 copyButton.classList.remove('copied');
                 btnText.textContent = 'Salin';
                 if (icon) icon.className = 'bi bi-copy me-1';
@@ -217,7 +219,12 @@ const initProductDetailPricing = () => {
         });
     }
 
-    sizeOptions.forEach((option) => option.addEventListener('change', updatePricing));
+    sizeOptions.forEach((option) => {
+        option.addEventListener('change', updatePricing);
+        option.addEventListener('click', updatePricing);
+    });
+
+    updatePricing();
 };
 
 const initPaymentProofPreview = () => {
@@ -232,10 +239,13 @@ const initPaymentProofPreview = () => {
     const formatBytes = (bytes) => {
         if (!bytes || bytes === 0) return '0 Bytes';
         const k = 1024;
-        const sizes = ['Bytes', 'KB', 'MB'];
-        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.min(sizes.length - 1, Math.floor(Math.log(bytes) / Math.log(k)));
         return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
     };
+
+    const allowedProofMimes = new Set(['image/jpeg', 'image/png', 'application/pdf']);
+    const maxProofBytes = 2 * 1024 * 1024;
 
     const handleFileChange = () => {
         const file = paymentFileInput.files?.[0];
@@ -264,11 +274,27 @@ const initPaymentProofPreview = () => {
             return;
         }
 
+        const isAllowedType = allowedProofMimes.has(file.type)
+            || /\.(jpe?g|png|pdf)$/i.test(file.name);
+        const isAllowedSize = file.size <= maxProofBytes;
+        const previewTitle = preview.querySelector('.customer-payment-preview-title');
+
         preview.hidden = false;
         if (name) name.textContent = file.name;
-        if (sizeEl) sizeEl.textContent = formatBytes(file.size);
+        if (sizeEl) {
+            sizeEl.textContent = !isAllowedType
+                ? `${formatBytes(file.size)} — Format tidak didukung (gunakan JPG, PNG, atau PDF)`
+                : (!isAllowedSize
+                    ? `${formatBytes(file.size)} — Melebihi batas maksimal 2 MB`
+                    : formatBytes(file.size));
+        }
+        if (previewTitle) {
+            previewTitle.textContent = (isAllowedType && isAllowedSize)
+                ? 'Berkas siap diunggah'
+                : 'Berkas perlu diperiksa sebelum dikirim';
+        }
 
-        if (file.type.startsWith('image/') && image instanceof HTMLImageElement) {
+        if (file.type.startsWith('image/') && isAllowedType && image instanceof HTMLImageElement) {
             previewObjectUrl = URL.createObjectURL(file);
             image.src = previewObjectUrl;
             image.hidden = false;
@@ -306,15 +332,7 @@ const initPaymentProofPreview = () => {
             const files = e.dataTransfer?.files;
             if (files && files.length > 0) {
                 paymentFileInput.files = files;
-                handleFileChange();
                 paymentFileInput.dispatchEvent(new Event('change', { bubbles: true }));
-            }
-        });
-
-        dropzone.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                paymentFileInput.click();
             }
         });
     }
@@ -323,6 +341,7 @@ const initPaymentProofPreview = () => {
     if (removeBtn) {
         removeBtn.addEventListener('click', () => {
             paymentFileInput.value = '';
+            syncFilledFieldState(paymentFileInput);
             handleFileChange();
             paymentFileInput.click();
         });
@@ -332,24 +351,40 @@ const initPaymentProofPreview = () => {
 const initRefundRequirementToggle = () => {
     const approveCancellation = document.getElementById('decisionApprove');
     const rejectCancellation = document.getElementById('decisionReject');
-    if (!approveCancellation && !rejectCancellation) {
-        return;
+    const statusValid = document.getElementById('statusValid');
+    const statusReject = document.getElementById('statusReject');
+    const adminNotes = document.getElementById('admin_notes');
+
+    if (approveCancellation || rejectCancellation) {
+        const paidRefundFields = ['refund_amount', 'refund_reference', 'refund_proof']
+            .map((id) => document.getElementById(id))
+            .filter((field) => field instanceof HTMLInputElement);
+        const initiallyRequiredNotes = adminNotes instanceof HTMLTextAreaElement && adminNotes.hasAttribute('required');
+
+        const syncRefundRequirement = () => {
+            const isApproved = Boolean(approveCancellation instanceof HTMLInputElement && approveCancellation.checked);
+            const isRejected = Boolean(rejectCancellation instanceof HTMLInputElement && rejectCancellation.checked);
+            paidRefundFields.forEach((field) => {
+                field.required = isApproved;
+            });
+            if (adminNotes instanceof HTMLTextAreaElement) {
+                adminNotes.required = isRejected || initiallyRequiredNotes;
+            }
+        };
+
+        approveCancellation?.addEventListener('change', syncRefundRequirement);
+        rejectCancellation?.addEventListener('change', syncRefundRequirement);
+        syncRefundRequirement();
     }
 
-    const paidRefundFields = ['refund_amount', 'refund_reference', 'refund_proof']
-        .map((id) => document.getElementById(id))
-        .filter((field) => field instanceof HTMLInputElement);
-
-    const syncRefundRequirement = () => {
-        const isApproved = Boolean(approveCancellation instanceof HTMLInputElement && approveCancellation.checked);
-        paidRefundFields.forEach((field) => {
-            field.required = isApproved;
-        });
-    };
-
-    approveCancellation?.addEventListener('change', syncRefundRequirement);
-    rejectCancellation?.addEventListener('change', syncRefundRequirement);
-    syncRefundRequirement();
+    if ((statusValid || statusReject) && adminNotes instanceof HTMLTextAreaElement) {
+        const syncPaymentNotes = () => {
+            adminNotes.required = Boolean(statusReject instanceof HTMLInputElement && statusReject.checked);
+        };
+        statusValid?.addEventListener('change', syncPaymentNotes);
+        statusReject?.addEventListener('change', syncPaymentNotes);
+        syncPaymentNotes();
+    }
 };
 
 const initSmartBackNavigation = () => {
@@ -493,11 +528,22 @@ const initRealTimeCartStepper = () => {
         if (navBadge) navBadge.textContent = String(totalBottles);
     };
 
+    const activeControllers = new WeakMap();
+    let globalSyncSeq = 0;
+
     const syncToServer = async (form, qty) => {
         if (!window.fetch || !csrfToken) {
             form.submit();
             return;
         }
+
+        const previousController = activeControllers.get(form);
+        if (previousController) {
+            previousController.abort();
+        }
+        const controller = new AbortController();
+        activeControllers.set(form, controller);
+        const seq = ++globalSyncSeq;
 
         const payload = new URLSearchParams();
         payload.append('_method', 'PUT');
@@ -507,6 +553,7 @@ const initRealTimeCartStepper = () => {
         try {
             const res = await fetch(form.action, {
                 method: 'POST',
+                signal: controller.signal,
                 headers: {
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': csrfToken,
@@ -515,16 +562,23 @@ const initRealTimeCartStepper = () => {
                 },
                 body: payload.toString(),
             });
+            if (res.status === 419) {
+                window.location.reload();
+                return;
+            }
             if (!res.ok) throw new Error('Update failed');
             const data = await res.json();
-            if (data && data.checkout_token) {
+            if (seq === globalSyncSeq && data && data.checkout_token) {
                 const tokenInput = document.querySelector('input[name="checkout_token"]');
                 if (tokenInput instanceof HTMLInputElement) {
                     tokenInput.value = data.checkout_token;
                 }
             }
-        } catch {
-            form.submit();
+        } catch (err) {
+            if (err instanceof DOMException && err.name === 'AbortError') {
+                return;
+            }
+            // Do not call form.submit() here so customer-entered shipping fields are preserved.
         }
     };
 
@@ -564,7 +618,9 @@ const initRealTimeCartStepper = () => {
 };
 
 const initCopyTextButtons = () => {
-    document.addEventListener('click', async (event) => {
+    let copyBankAccountTimeout = null;
+
+document.addEventListener('click', async (event) => {
         const target = event.target;
         if (!(target instanceof Element)) return;
         const btn = target.closest('[data-copy-text]');
@@ -587,21 +643,41 @@ const initCopyTextButtons = () => {
     });
 };
 
+const setCountdownText = (node, label) => {
+    let textSpan = node.querySelector('[data-countdown-text]');
+    if (!textSpan) {
+        const icon = node.querySelector('i');
+        textSpan = document.createElement('span');
+        textSpan.setAttribute('data-countdown-text', 'true');
+        node.replaceChildren();
+        if (icon) {
+            node.append(icon, document.createTextNode(' '));
+        }
+        node.append(textSpan);
+    }
+    textSpan.textContent = label;
+};
+
 const initPoCountdown = () => {
     const nodes = document.querySelectorAll('[data-po-countdown][data-po-end]');
     if (!nodes.length) return;
 
+    let timerId = null;
+
     const updateAll = () => {
         const now = Date.now();
+        let activeCount = 0;
+
         nodes.forEach((node) => {
             if (!(node instanceof HTMLElement)) return;
             const endTs = Date.parse(node.dataset.poEnd || '');
             if (Number.isNaN(endTs)) return;
             const diff = endTs - now;
             if (diff <= 0) {
-                node.textContent = 'Batas pemesanan telah berakhir';
+                setCountdownText(node, 'Batas pemesanan telah berakhir');
                 return;
             }
+            activeCount++;
             const days = Math.floor(diff / 86400000);
             const hours = Math.floor((diff % 86400000) / 3600000);
             const mins = Math.floor((diff % 3600000) / 60000);
@@ -609,12 +685,17 @@ const initPoCountdown = () => {
             if (days > 0) parts.push(`${days} hari`);
             parts.push(`${hours} jam`);
             if (days === 0) parts.push(`${mins} menit`);
-            node.textContent = `Ditutup dalam ${parts.join(' ')}`;
+            setCountdownText(node, `Ditutup dalam ${parts.join(' ')}`);
         });
+
+        if (activeCount === 0 && timerId !== null) {
+            window.clearInterval(timerId);
+            timerId = null;
+        }
     };
 
     updateAll();
-    window.setInterval(updateAll, 30000);
+    timerId = window.setInterval(updateAll, 30000);
 };
 
 const initPaymentDeadlineCountdown = () => {
@@ -622,9 +703,12 @@ const initPaymentDeadlineCountdown = () => {
     if (!nodes.length) return;
 
     const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
+    let timerId = null;
 
     const updateAll = () => {
         const now = Date.now();
+        let activeCount = 0;
+
         nodes.forEach((node) => {
             if (!(node instanceof HTMLElement)) return;
             const deadlineTs = Date.parse(node.dataset.deadline || '');
@@ -632,23 +716,29 @@ const initPaymentDeadlineCountdown = () => {
 
             const diff = deadlineTs - now;
             if (diff <= 0) {
-                node.textContent = 'Batas pembayaran berakhir';
+                setCountdownText(node, 'Batas pembayaran berakhir');
                 node.classList.add('is-urgent');
                 return;
             }
 
+            activeCount++;
             const totalSeconds = Math.floor(diff / 1000);
             const hours = Math.floor(totalSeconds / 3600);
             const mins = Math.floor((totalSeconds % 3600) / 60);
             const secs = totalSeconds % 60;
 
             node.classList.toggle('is-urgent', diff < 7200000);
-            node.textContent = `Sisa ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+            setCountdownText(node, `Sisa ${pad(hours)}:${pad(mins)}:${pad(secs)}`);
         });
+
+        if (activeCount === 0 && timerId !== null) {
+            window.clearInterval(timerId);
+            timerId = null;
+        }
     };
 
     updateAll();
-    window.setInterval(updateAll, 1000);
+    timerId = window.setInterval(updateAll, 1000);
 };
 
 const initShippingLabelPrint = () => {
@@ -660,12 +750,20 @@ const initShippingLabelPrint = () => {
     };
 
     window.addEventListener('afterprint', cleanup);
+    if (window.matchMedia) {
+        const printQuery = window.matchMedia('print');
+        const handlePrintChange = (e) => {
+            if (!e.matches) cleanup();
+        };
+        if (typeof printQuery.addEventListener === 'function') {
+            printQuery.addEventListener('change', handlePrintChange);
+        }
+    }
 
     buttons.forEach((btn) => {
         btn.addEventListener('click', () => {
             document.body.classList.add('printing-shipping-label');
             window.print();
-            window.setTimeout(cleanup, 1000);
         });
     });
 };
@@ -705,8 +803,12 @@ const initScentFinder = () => {
         categoryBtns.forEach((btn) => {
             btn.addEventListener('click', () => {
                 if (!(btn instanceof HTMLElement)) return;
-                categoryBtns.forEach((b) => b.classList.remove('is-selected'));
+                categoryBtns.forEach((b) => {
+                    b.classList.remove('is-selected');
+                    b.setAttribute('aria-pressed', 'false');
+                });
                 btn.classList.add('is-selected');
+                btn.setAttribute('aria-pressed', 'true');
                 selectedCategory = btn.dataset.scentCategory || '';
                 selectedNote = btn.dataset.scentNote || '';
                 sync();
@@ -716,8 +818,12 @@ const initScentFinder = () => {
         sizeBtns.forEach((btn) => {
             btn.addEventListener('click', () => {
                 if (!(btn instanceof HTMLElement)) return;
-                sizeBtns.forEach((b) => b.classList.remove('is-selected'));
+                sizeBtns.forEach((b) => {
+                    b.classList.remove('is-selected');
+                    b.setAttribute('aria-pressed', 'false');
+                });
                 btn.classList.add('is-selected');
+                btn.setAttribute('aria-pressed', 'true');
                 selectedSize = btn.dataset.scentSize || '';
                 sync();
             });

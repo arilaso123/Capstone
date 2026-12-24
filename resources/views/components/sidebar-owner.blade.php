@@ -43,6 +43,10 @@
                 <i class="bi bi-shield-check" aria-hidden="true"></i>
                 <span>Riwayat Aktivitas</span>
             </a>
+            <a class="sidebar-menu-link {{ request()->routeIs('owner.contact-settings*') ? 'active' : '' }}" href="{{ route('owner.contact-settings.edit') }}" @if(request()->routeIs('owner.contact-settings*')) aria-current="page" @endif>
+                <i class="bi bi-headset" aria-hidden="true"></i>
+                <span>Kontak Admin</span>
+            </a>
         </nav>
     </div>
 

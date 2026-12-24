@@ -17,7 +17,7 @@ class OrderPolicy
         }
 
         if ($user->isCustomer() && $user->customer) {
-            return $order->customer_id === $user->customer->id;
+            return (int) $order->customer_id === (int) $user->customer->id;
         }
 
         return false;
@@ -29,10 +29,9 @@ class OrderPolicy
     public function interact(User $user, Order $order): bool
     {
         if ($user->isCustomer() && $user->customer) {
-            return $order->customer_id === $user->customer->id;
+            return (int) $order->customer_id === (int) $user->customer->id;
         }
 
         return false;
     }
 }
-

@@ -33,11 +33,11 @@ class VerifyPaymentAction
                 return ['error' => 'Pembayaran hanya dapat diverifikasi saat pesanan menunggu pembayaran.'];
             }
 
-            if (!$this->proofExists($payment->proof_file_path)) {
+            if (! $this->proofExists($payment->proof_file_path)) {
                 return ['error' => 'Berkas bukti transfer tidak ditemukan. Minta pelanggan mengunggah ulang.'];
             }
 
-            if (!Money::matches($payment->amount, $order->total_amount)) {
+            if (! Money::matches($payment->amount, $order->total_amount)) {
                 return ['error' => 'Nominal yang dilaporkan berbeda dari total tagihan. Jangan setujui pembayaran sampai selisih diklarifikasi.'];
             }
 
@@ -48,7 +48,7 @@ class VerifyPaymentAction
                 ->lockForUpdate()
                 ->first();
 
-            if (!$attempt) {
+            if (! $attempt) {
                 return ['error' => 'Riwayat unggahan aktif tidak ditemukan. Jangan lanjutkan putusan; minta pelanggan mengunggah ulang bukti.'];
             }
 
@@ -80,17 +80,34 @@ class VerifyPaymentAction
                     'order_id' => $order->id,
                     'previous_status' => Order::STATUS_WAITING_PAYMENT,
                     'new_status' => Order::STATUS_PAYMENT_VERIFIED,
-                    'remarks' => 'Pembayaran BCA Merchant diverifikasi VALID oleh admin: ' . ($adminNotes ?: 'Lunas'),
+                    'remarks' => 'Pembayaran BCA Merchant diverifikasi VALID oleh petugas: '.($adminNotes ?: 'Lunas'),
+                    'changed_by' => $actorId,
+                ]);
+            } elseif ($newVerificationStatus === Payment::STATUS_REJECTED) {
+                $graceHours = max(12, (int) config('jastip.payment_deadline_hours', 24));
+                if (! $order->payment_deadline_at || $order->payment_deadline_at->lt(now()->addHours(12))) {
+                    $order->update(['payment_deadline_at' => now()->addHours($graceHours)]);
+                }
+
+                OrderStatusHistory::create([
+                    'order_id' => $order->id,
+                    'previous_status' => Order::STATUS_WAITING_PAYMENT,
+                    'new_status' => Order::STATUS_WAITING_PAYMENT,
+                    'remarks' => 'Bukti pembayaran ditolak oleh petugas (pelanggan diminta unggah ulang): '.($adminNotes ?: 'Bukti tidak valid'),
                     'changed_by' => $actorId,
                 ]);
             }
 
-            AuditLog::record('payment.verified', $payment, $before, [
+            $auditEvent = $newVerificationStatus === Payment::STATUS_VALID
+                ? 'payment.verified'
+                : 'payment.rejected';
+
+            AuditLog::record($auditEvent, $payment, $before, [
                 'payment_status' => $payment->verification_status,
                 'order_status' => $order->status,
                 'amount' => $payment->amount,
                 'admin_notes' => $adminNotes,
-            ]);
+            ], $actorId);
 
             return ['order_number' => $order->order_number];
         });
@@ -98,11 +115,10 @@ class VerifyPaymentAction
 
     private function proofExists(?string $path): bool
     {
-        if (!$path || str_starts_with($path, 'http')) {
+        if (! $path || str_starts_with($path, 'http')) {
             return false;
         }
 
         return Storage::disk('local')->exists($path) || Storage::disk('public')->exists($path);
     }
 }
-

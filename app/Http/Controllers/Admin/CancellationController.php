@@ -14,12 +14,12 @@ class CancellationController extends Controller
     public function index(Request $request)
     {
         $filters = $request->validate([
-            'status' => ['nullable', 'in:' . implode(',', [CancellationRequest::STATUS_PENDING, CancellationRequest::STATUS_APPROVED, CancellationRequest::STATUS_REJECTED])],
+            'status' => ['nullable', 'in:'.implode(',', [CancellationRequest::STATUS_PENDING, CancellationRequest::STATUS_APPROVED, CancellationRequest::STATUS_REJECTED])],
         ]);
 
-        $query = CancellationRequest::with(['order.customer', 'reviewer']);
+        $query = CancellationRequest::with(['order.customer', 'order.poPeriod', 'reviewer']);
 
-        if (!empty($filters['status'])) {
+        if (! empty($filters['status'])) {
             $query->where('status', $filters['status']);
         }
 
@@ -53,4 +53,3 @@ class CancellationController extends Controller
             ->with('success', "Putusan permohonan pembatalan untuk pesanan #{$result['order_number']} berhasil disimpan ({$decision}).");
     }
 }
-

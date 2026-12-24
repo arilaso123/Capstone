@@ -99,6 +99,13 @@ class RoleAccessAndAuthTest extends TestCase
         $admin = $this->createUser(User::ROLE_ADMIN, 'admin@example.test');
         $owner = $this->createUser(User::ROLE_OWNER, 'owner@example.test');
 
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertDontSee('Isi akun demo')
+            ->assertDontSee('Lingkungan pengujian')
+            ->assertDontSee('auth-demo', false)
+            ->assertSee('data-password-toggle="password"', false);
+
         $this->post(route('login.post'), [
             'email' => $customer->email,
             'password' => 'wrong-password',
@@ -194,8 +201,8 @@ class RoleAccessAndAuthTest extends TestCase
     private function createUser(string $role, ?string $email = null): User
     {
         return User::create([
-            'name' => 'Pengguna ' . $role,
-            'email' => $email ?? ($role . '-' . Str::uuid() . '@example.test'),
+            'name' => 'Pengguna '.$role,
+            'email' => $email ?? ($role.'-'.Str::uuid().'@example.test'),
             'password' => Hash::make('password'),
             'role' => $role,
         ]);

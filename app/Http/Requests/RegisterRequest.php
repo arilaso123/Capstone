@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Support\IndonesianPhone;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class RegisterRequest extends FormRequest
@@ -15,7 +16,10 @@ class RegisterRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['phone_number' => IndonesianPhone::normalize((string) $this->input('phone_number', ''))]);
+        $this->merge([
+            'email' => Str::lower(trim((string) $this->input('email', ''))),
+            'phone_number' => IndonesianPhone::normalize((string) $this->input('phone_number', '')),
+        ]);
     }
 
     public function rules(): array
@@ -27,7 +31,7 @@ class RegisterRequest extends FormRequest
             'city' => ['nullable', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:500'],
             'postal_code' => ['nullable', 'string', 'regex:/^[0-9]{5}$/'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', Password::min(8), 'max:72'],
         ];
     }
 

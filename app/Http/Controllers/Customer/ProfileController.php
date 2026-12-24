@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class ProfileController extends Controller
 {
@@ -30,7 +32,7 @@ class ProfileController extends Controller
                 'string',
                 'max:30',
                 function (string $attribute, mixed $value, \Closure $fail): void {
-                    if (!is_string($value) || !IndonesianPhone::isValid($value)) {
+                    if (! is_string($value) || ! IndonesianPhone::isValid($value)) {
                         $fail('Format nomor WhatsApp tidak valid. Gunakan nomor Indonesia (contoh: 081234567890).');
                     }
                 },
@@ -74,7 +76,7 @@ class ProfileController extends Controller
     {
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
+            'password' => ['required', 'string', 'min:8', 'max:72', 'confirmed', 'different:current_password'],
         ], [
             'current_password.required' => 'Kata sandi saat ini wajib diisi.',
             'current_password.current_password' => 'Kata sandi saat ini tidak sesuai.',
@@ -85,15 +87,23 @@ class ProfileController extends Controller
         ]);
 
         $user = Auth::user();
-        $user->update([
+        $user->forceFill([
             'password' => Hash::make($validated['password']),
-        ]);
+            'remember_token' => Str::random(60),
+        ])->save();
 
         AuditLog::record('user.password_updated', $user, null, [
             'updated_at' => now('Asia/Jakarta')->toIso8601String(),
         ]);
 
-        $request->session()->regenerateToken();
+        $request->session()->regenerate();
+
+        if (config('session.driver') === 'database' && Schema::hasTable((string) config('session.table', 'sessions'))) {
+            DB::table((string) config('session.table', 'sessions'))
+                ->where('user_id', $user->getKey())
+                ->where('id', '!=', $request->session()->getId())
+                ->delete();
+        }
 
         return redirect()->route('customer.profile.edit')
             ->with('success', 'Kata sandi akun Anda berhasil diperbarui.');

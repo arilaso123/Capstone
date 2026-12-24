@@ -28,19 +28,24 @@ class AuditLog extends Model
     public function eventLabel(): string
     {
         return match ($this->event) {
+            'order.created' => 'Pesanan dibuat',
+            'order.status_updated' => 'Status pesanan diubah',
+            'order.expired' => 'Pesanan kedaluwarsa otomatis',
             'product.created' => 'Produk dibuat',
             'product.updated' => 'Produk diperbarui',
             'product.toggled' => 'Status produk diubah',
             'po_period.created' => 'Periode PO dibuat',
             'po_period.updated' => 'Periode PO diperbarui',
             'po_period.toggled' => 'Status PO diubah',
-            'payment.uploaded' => 'Bukti bayar diunggah',
-            'payment.verified' => 'Pembayaran diverifikasi',
+            'payment.uploaded', 'payment.proof_uploaded' => 'Bukti bayar diunggah',
+            'payment.verified' => 'Pembayaran diverifikasi valid',
             'payment.rejected' => 'Pembayaran ditolak',
-            'order.status_updated' => 'Status pesanan diubah',
             'cancellation.requested' => 'Pembatalan diajukan',
+            'cancellation.decided' => 'Keputusan pembatalan dicatat',
             'cancellation.approved' => 'Pembatalan disetujui',
             'cancellation.rejected' => 'Pembatalan ditolak',
+            'contact_settings.updated' => 'Kontak Admin diperbarui',
+            'user.password_updated' => 'Kata sandi diperbarui',
             default => Str::headline(str_replace('.', ' ', (string) $this->event)),
         };
     }
@@ -50,10 +55,10 @@ class AuditLog extends Model
         return class_basename((string) $this->subject_type);
     }
 
-    public static function record(string $event, Model $subject, ?array $before, ?array $after): self
+    public static function record(string $event, Model $subject, ?array $before, ?array $after, ?int $actorId = null): self
     {
         return static::create([
-            'actor_id' => Auth::id(),
+            'actor_id' => $actorId ?? Auth::id(),
             'event' => $event,
             'subject_type' => $subject::class,
             'subject_id' => $subject->getKey(),

@@ -3,20 +3,25 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
     use HasFactory;
 
     public const STATUS_WAITING_PAYMENT = 'Menunggu Pembayaran';
+
     public const STATUS_PAYMENT_VERIFIED = 'Pembayaran Diverifikasi';
+
     public const STATUS_PROCESSING = 'Diproses';
+
     public const STATUS_SHIPPED = 'Barang Dikirim';
+
     public const STATUS_COMPLETED = 'Selesai';
+
     public const STATUS_CANCELLED = 'Dibatalkan';
 
     public static array $statuses = [
@@ -49,6 +54,8 @@ class Order extends Model
     protected function casts(): array
     {
         return [
+            'customer_id' => 'integer',
+            'po_period_id' => 'integer',
             'total_amount' => 'decimal:2',
             'payment_deadline_at' => 'datetime',
             'shipping_cost' => 'decimal:2',
@@ -58,7 +65,7 @@ class Order extends Model
     protected static function booted(): void
     {
         static::creating(function (Order $order): void {
-            if ($order->status === self::STATUS_WAITING_PAYMENT && !$order->payment_deadline_at) {
+            if ($order->status === self::STATUS_WAITING_PAYMENT && ! $order->payment_deadline_at) {
                 $order->payment_deadline_at = now()->addDay();
             }
         });
@@ -121,4 +128,3 @@ class Order extends Model
         };
     }
 }
-

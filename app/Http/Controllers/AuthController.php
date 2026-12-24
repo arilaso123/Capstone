@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Models\Customer;
 use App\Http\Requests\RegisterRequest;
+use App\Models\Customer;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +19,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return $this->redirectBasedOnRole(Auth::user());
         }
+
         return view('auth.login');
     }
 
@@ -33,12 +34,14 @@ class AuthController extends Controller
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
+        $credentials['email'] = Str::lower(trim($credentials['email']));
+
         $remember = $request->boolean('remember');
-        $throttleKey = hash('sha256', Str::transliterate(Str::lower($credentials['email']) . '|' . $request->ip()));
+        $throttleKey = hash('sha256', Str::transliterate($credentials['email'].'|'.$request->ip()));
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             return back()->withErrors([
-                'email' => 'Terlalu banyak percobaan masuk. Coba lagi dalam ' . RateLimiter::availableIn($throttleKey) . ' detik.',
+                'email' => 'Terlalu banyak percobaan masuk. Coba lagi dalam '.RateLimiter::availableIn($throttleKey).' detik.',
             ])->onlyInput('email');
         }
 
@@ -46,7 +49,8 @@ class AuthController extends Controller
             RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
             $user = Auth::user();
-            return $this->redirectBasedOnRole($user)->with('success', 'Selamat datang kembali, ' . $user->name . '!');
+
+            return $this->redirectBasedOnRole($user)->with('success', 'Selamat datang kembali, '.$user->name.'!');
         }
 
         RateLimiter::hit($throttleKey, 60);
@@ -61,6 +65,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return $this->redirectBasedOnRole(Auth::user());
         }
+
         return view('auth.register');
     }
 
@@ -112,4 +117,3 @@ class AuthController extends Controller
         };
     }
 }
-

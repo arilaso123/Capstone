@@ -33,10 +33,18 @@ class PaymentProofController extends Controller
         abort_if(preg_match('/^https?:\/\//i', $proofPath) === 1, 404);
 
         $path = ltrim($proofPath, '/');
+        abort_if(
+            str_contains($path, '..')
+            || str_contains($path, '\\')
+            || str_contains($path, "\0")
+            || (! str_starts_with($path, 'payments/') && ! str_starts_with($path, 'payment_proofs/')),
+            404
+        );
+
         $disk = Storage::disk('local');
 
         // Public disk fallback is limited to authorized users while legacy files are migrated.
-        if (!$disk->exists($path)) {
+        if (! $disk->exists($path)) {
             $disk = Storage::disk('public');
         }
 
@@ -46,7 +54,7 @@ class PaymentProofController extends Controller
             'Cache-Control' => 'private, no-store, no-cache, must-revalidate, max-age=0',
             'Content-Security-Policy' => "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox",
             'X-Content-Type-Options' => 'nosniff',
-            'Referrer-Policy' => 'no-referrer',
+            'X-Download-Options' => 'noopen',
         ]);
     }
 }

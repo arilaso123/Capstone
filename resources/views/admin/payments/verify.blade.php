@@ -182,7 +182,7 @@
 
                         <div class="admin-review-notes-field">
                             <label for="admin_notes">Catatan Admin</label>
-                            <textarea class="form-control @error('admin_notes') is-invalid @enderror" id="admin_notes" name="admin_notes" rows="4" maxlength="1000" placeholder="Catat hasil pencocokan atau alasan penolakan." aria-invalid="{{ $errors->has('admin_notes') ? 'true' : 'false' }}" @if($errors->has('admin_notes')) aria-describedby="admin-notes-error" @endif>{{ old('admin_notes', $payment->admin_notes) }}</textarea>
+                            <textarea class="form-control @error('admin_notes') is-invalid @enderror" id="admin_notes" name="admin_notes" rows="4" maxlength="500" placeholder="Catat hasil pencocokan atau alasan penolakan." aria-invalid="{{ $errors->has('admin_notes') ? 'true' : 'false' }}" @if($errors->has('admin_notes')) aria-describedby="admin-notes-error" @endif>{{ old('admin_notes', $payment->admin_notes) }}</textarea>
                             <span>Alasan wajib dicatat jika bukti ditolak.</span>
                             @error('admin_notes')<p class="admin-review-error" id="admin-notes-error" role="alert">{{ $message }}</p>@enderror
                         </div>

@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
+use App\Models\CancellationRequest;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PaymentAttempt;
 use App\Models\PoPeriod;
-use App\Models\CancellationRequest;
-use App\Models\AuditLog;
 use App\Support\Money;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,17 +22,17 @@ class OrderController extends Controller
     public function index(Request $request)
     {
         $filters = $request->validate([
-            'status' => ['nullable', 'in:' . implode(',', Order::$statuses)],
+            'status' => ['nullable', 'in:'.implode(',', Order::$statuses)],
         ]);
 
         $customer = Auth::user()->customer;
-        if (!$customer) {
+        if (! $customer) {
             return redirect()->route('home')->with('error', 'Profil pelanggan tidak ditemukan.');
         }
 
         $query = $customer->orders()->with(['poPeriod', 'payment']);
 
-        if (!empty($filters['status'])) {
+        if (! empty($filters['status'])) {
             $query->where('status', $filters['status']);
         }
 
@@ -56,16 +56,16 @@ class OrderController extends Controller
     public function reorder($id)
     {
         $order = Order::with('orderDetails.product.variants')->findOrFail($id);
-        $this->authorize('view', $order);
+        $this->authorize('interact', $order);
 
         $activePo = PoPeriod::active()->first();
-        if (!$activePo || !$activePo->isOrderableNow()) {
+        if (! $activePo || ! $activePo->isOrderableNow()) {
             return redirect()->route('customer.orders.show', $order->id)
                 ->with('error', 'Pesan ulang belum tersedia karena periode Pre-Order sedang DITUTUP.');
         }
 
         $cart = session()->get('cart', []);
-        if (!is_array($cart)) {
+        if (! is_array($cart)) {
             $cart = [];
         }
 
@@ -74,18 +74,20 @@ class OrderController extends Controller
 
         foreach ($order->orderDetails as $detail) {
             $product = $detail->product;
-            if (!$product || !$product->is_active) {
+            if (! $product || ! $product->is_active) {
                 $skippedItems[] = $detail->product_name;
+
                 continue;
             }
 
             $variant = $product->variantForSize((int) $detail->size_ml);
-            if (!$variant) {
-                $skippedItems[] = $detail->product_name . ' (' . $detail->size_ml . ' ml)';
+            if (! $variant) {
+                $skippedItems[] = $detail->product_name.' ('.$detail->size_ml.' ml)';
+
                 continue;
             }
 
-            $cartKey = $product->id . '_' . $variant->size_ml;
+            $cartKey = $product->id.'_'.$variant->size_ml;
             $qtyToAdd = max(1, min(50, (int) $detail->quantity));
 
             if (isset($cart[$cartKey])) {
@@ -115,8 +117,8 @@ class OrderController extends Controller
         session()->put('checkout_token', (string) Str::uuid());
 
         $message = "{$addedCount} varian parfum dari pesanan #{$order->order_number} berhasil dimasukkan ke keranjang.";
-        if (!empty($skippedItems)) {
-            $message .= ' Beberapa item tidak tersedia dan dilewati: ' . implode(', ', array_unique($skippedItems)) . '.';
+        if (! empty($skippedItems)) {
+            $message .= ' Beberapa item tidak tersedia dan dilewati: '.implode(', ', array_unique($skippedItems)).'.';
         }
 
         return redirect()->route('customer.cart')->with('success', $message);
@@ -124,12 +126,17 @@ class OrderController extends Controller
 
     public function payment($id)
     {
-        $order = Order::with('payment.attempts')->findOrFail($id);
+        $order = Order::with(['payment.attempts', 'cancellationRequest'])->findOrFail($id);
         $this->authorize('interact', $order);
 
         if ($order->status !== Order::STATUS_WAITING_PAYMENT) {
             return redirect()->route('customer.orders.show', $order->id)
                 ->with('error', 'Pembayaran hanya dapat diunggah saat pesanan menunggu pembayaran.');
+        }
+
+        if ($order->cancellationRequest?->isPending()) {
+            return redirect()->route('customer.orders.show', $order->id)
+                ->with('warning', 'Permohonan pembatalan untuk pesanan ini sedang menunggu peninjauan Admin. Tunggu keputusan pembatalan sebelum mengunggah bukti pembayaran.');
         }
 
         if ($order->payment?->isValid()) {
@@ -147,13 +154,18 @@ class OrderController extends Controller
 
     public function uploadPayment(Request $request, $id)
     {
-        $order = Order::with('payment')->findOrFail($id);
+        $order = Order::with(['payment', 'cancellationRequest'])->findOrFail($id);
         $this->authorize('interact', $order);
         $customer = Auth::user()->customer;
 
         if ($order->status !== Order::STATUS_WAITING_PAYMENT) {
             return redirect()->route('customer.orders.show', $order->id)
                 ->with('error', 'Pembayaran hanya dapat diunggah saat pesanan menunggu pembayaran.');
+        }
+
+        if ($order->cancellationRequest?->isPending()) {
+            return redirect()->route('customer.orders.show', $order->id)
+                ->with('warning', 'Permohonan pembatalan untuk pesanan ini sedang menunggu peninjauan Admin. Tunggu keputusan pembatalan sebelum mengunggah bukti pembayaran.');
         }
 
         if ($order->payment?->isValid()) {
@@ -176,19 +188,19 @@ class OrderController extends Controller
             'proof_file.max' => 'Ukuran berkas maksimal 2 MB.',
         ]);
 
-        if (!Money::matches($validated['amount'], $order->total_amount)) {
+        if (! Money::matches($validated['amount'], $order->total_amount)) {
             return back()->withErrors([
-                'amount' => 'Nominal transfer harus sama dengan total tagihan Rp ' . number_format((float)$order->total_amount, 0, ',', '.') . '.',
+                'amount' => 'Nominal transfer harus sama dengan total tagihan Rp '.number_format((float) $order->total_amount, 0, ',', '.').'.',
             ])->withInput();
         }
 
-        if (!$order->payment) {
+        if (! $order->payment) {
             return redirect()->route('customer.orders.show', $order->id)
                 ->with('error', 'Data pembayaran pesanan ini tidak ditemukan. Silakan hubungi Admin.');
         }
 
         $path = $request->file('proof_file')->store('payments', 'local');
-        if (!$path) {
+        if (! $path) {
             return back()->with('error', 'Berkas bukti pembayaran gagal disimpan. Silakan coba kembali.');
         }
 
@@ -198,8 +210,16 @@ class OrderController extends Controller
                 if ($lockedOrder->paymentDeadlinePassed()) {
                     return ['error' => 'Batas pembayaran telah lewat. Unggahan baru tidak dapat diterima.'];
                 }
-                if ($lockedOrder->customer_id !== $customer->id || $lockedOrder->status !== Order::STATUS_WAITING_PAYMENT) {
+                if ((int) $lockedOrder->customer_id !== (int) $customer->id || $lockedOrder->status !== Order::STATUS_WAITING_PAYMENT) {
                     return ['error' => 'Status pesanan berubah. Bukti pembayaran tidak dapat diperbarui.'];
+                }
+
+                if (CancellationRequest::query()
+                    ->where('order_id', $lockedOrder->id)
+                    ->where('status', CancellationRequest::STATUS_PENDING)
+                    ->lockForUpdate()
+                    ->exists()) {
+                    return ['error' => 'Permohonan pembatalan sedang menunggu peninjauan Admin. Unggahan bukti baru ditahan.'];
                 }
 
                 $payment = Payment::query()
@@ -258,11 +278,12 @@ class OrderController extends Controller
 
         if (isset($result['error'])) {
             Storage::disk('local')->delete($path);
+
             return redirect()->route('customer.orders.show', $order->id)->with('error', $result['error']);
         }
 
         return redirect()->route('customer.orders.show', $order->id)
-            ->with('success', 'Bukti pembayaran percobaan #' . $result['attempt_number'] . ' berhasil diunggah. Bukti dan keputusan sebelumnya disimpan untuk riwayat; staf Admin akan memverifikasi unggahan terbaru.');
+            ->with('success', 'Bukti pembayaran percobaan #'.$result['attempt_number'].' berhasil diunggah. Bukti dan keputusan sebelumnya disimpan untuk riwayat; staf Admin akan memverifikasi unggahan terbaru.');
     }
 
     public function cancellation($id)
@@ -282,7 +303,7 @@ class OrderController extends Controller
             }
         }
 
-        if (!$order->canBeCancelled()) {
+        if (! $order->canBeCancelled()) {
             return redirect()->route('customer.orders.show', $order->id)
                 ->with('error', 'Pesanan ini tidak dapat dibatalkan melalui sistem karena sudah masuk tahap proses pengadaan atau pengiriman.');
         }
@@ -293,7 +314,7 @@ class OrderController extends Controller
     public function submitCancellation(Request $request, $id)
     {
         $customer = Auth::user()->customer;
-        if (!$customer) {
+        if (! $customer) {
             return redirect()->route('home')->with('error', 'Profil pelanggan tidak ditemukan.');
         }
 
@@ -304,7 +325,7 @@ class OrderController extends Controller
             'reason.min' => 'Alasan pembatalan minimal 5 karakter.',
         ]);
 
-        $result = DB::transaction(function () use ($id, $customer, $validated) {
+        $result = DB::transaction(function () use ($id, $validated) {
             $order = Order::query()->whereKey($id)->lockForUpdate()->firstOrFail();
             $this->authorize('interact', $order);
 
@@ -322,14 +343,20 @@ class OrderController extends Controller
                 return 'pending';
             }
 
-            if (!$order->canBeCancelled()) {
+            if (! $order->canBeCancelled()) {
                 return 'not_cancellable';
             }
 
-            CancellationRequest::create([
+            $cancellation = CancellationRequest::create([
                 'order_id' => $order->id,
                 'reason' => $validated['reason'],
                 'status' => CancellationRequest::STATUS_PENDING,
+            ]);
+
+            AuditLog::record('cancellation.requested', $cancellation, null, [
+                'order_id' => $order->id,
+                'order_number' => $order->order_number,
+                'reason' => $cancellation->reason,
             ]);
 
             return 'submitted';
@@ -342,6 +369,7 @@ class OrderController extends Controller
                 'not_cancellable' => ['error', 'Pesanan ini tidak dapat dibatalkan pada tahap saat ini.'],
             ];
             [$level, $message] = $messages[$result];
+
             return redirect()->route('customer.orders.show', $id)->with($level, $message);
         }
 
@@ -358,4 +386,3 @@ class OrderController extends Controller
         return 'Batas pembayaran telah lewat. Pesanan ini tidak dapat menerima unggahan baru dan akan dibatalkan otomatis.';
     }
 }
-

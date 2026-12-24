@@ -2,13 +2,19 @@
 /node_modules
 /vendor
 
-# Environment & Secrets (Never commit .env)
-.env
-.env.backup
-.env.production
-.env.*.local
+# Environment, Secrets & Keys (Never commit .env or private keys)
+.env*
+!.env.example
+*.pem
+*.key
 /storage/*.key
 /auth.json
+
+# Database Dumps & Backups
+*.sql
+*.sql.gz
+*.dump
+/storage/app/backups/
 
 # Local Testing, Scratch & Fixtures
 /scratch/
@@ -21,15 +27,22 @@
 test.png
 __pycache__/
 *.pyc
+.venv/
+venv/
+.pytest_cache/
 
 # Local Skill Workspaces & AI Artefacts
 /.agents
 /skills
 /.scroll-craft-src/
 /scrollcraft/
+/.cursor/
+/.claude/
+/.gemini/
 
 # User Uploads & Private Storage
 /storage/app/private/*
+!/storage/app/private/.gitignore
 /storage/app/payment_proofs/*
 /storage/app/refunds/*
 !/storage/app/.gitignore
@@ -41,8 +54,9 @@ __pycache__/
 /public/build
 /public/hot
 /public/storage
-npm-debug.log
-yarn-error.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
 # IDE & OS Junk
 /.fleet

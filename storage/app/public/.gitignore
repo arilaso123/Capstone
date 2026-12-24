@@ -1,4 +1,4 @@
 *
 !.gitignore
 !products/
-!products/**
+!products/perfume_*

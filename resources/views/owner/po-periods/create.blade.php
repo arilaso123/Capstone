@@ -40,7 +40,7 @@
                 <div class="owner-form-field">
                     <label for="end_date">Tanggal akhir <span aria-hidden="true">*</span></label>
                     <input type="date" id="end_date" name="end_date" value="{{ old('end_date', date('Y-m-d', strtotime('+7 days'))) }}" required class="form-control @error('end_date') is-invalid @enderror" aria-invalid="{{ $errors->has('end_date') ? 'true' : 'false' }}" aria-describedby="{{ $errors->has('end_date') ? 'poDateHint end-date-error' : 'poDateHint' }}">
-                    <span class="owner-form-hint" id="poDateHint">Pesanan hanya dapat dibuat dalam rentang tanggal ini menurut waktu WIB.</span>
+                    <span class="owner-form-hint" id="poDateHint">Pesanan hanya dapat dibuat dalam rentang tanggal ini menurut waktu WIB. Periode dengan tanggal mulai mendatang otomatis tampil sebagai Jadwal PO Berikutnya di halaman Informasi PO pelanggan.</span>
                     @error('end_date')<div class="invalid-feedback" id="end-date-error">{{ $message }}</div>@enderror
                 </div>
             </div>

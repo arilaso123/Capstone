@@ -4,6 +4,7 @@
     $class = match($status) {
         'Dibuka' => 'badge-po-open',
         'Ditutup' => 'badge-po-closed',
+        'Terjadwal' => 'badge-status-waiting',
         'Menunggu Pembayaran' => 'badge-status-waiting',
         'Pembayaran Diverifikasi' => 'badge-status-verified',
         'Diproses' => 'badge-status-processing',
@@ -21,6 +22,7 @@
     $icon = match($status) {
         'Dibuka' => 'bi-unlock-fill',
         'Ditutup' => 'bi-lock-fill',
+        'Terjadwal' => 'bi-calendar-event',
         'Menunggu Pembayaran' => 'bi-clock-history',
         'Pembayaran Diverifikasi' => 'bi-check2-circle',
         'Diproses' => 'bi-box-seam',

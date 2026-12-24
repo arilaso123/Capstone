@@ -1970,7 +1970,7 @@ button:disabled, input[type="submit"]:disabled { cursor: not-allowed; }
 
 .po-information-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, .8fr); align-items: start; gap: 1.35rem; }
 .po-information-main, .po-information-aside { display: grid; gap: 1.35rem; min-width: 0; }
-.po-period-panel, .po-faq-section, .po-aside-panel {
+.po-period-panel, .po-schedule-section, .po-faq-section, .po-aside-panel {
     min-width: 0;
     padding: clamp(1.25rem, 2.2vw, 1.75rem);
     background: var(--color-surface);
@@ -1978,6 +1978,38 @@ button:disabled, input[type="submit"]:disabled { cursor: not-allowed; }
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
 }
+.po-period-countdown-row { display: flex; flex-wrap: wrap; gap: .5rem; margin: -.35rem 0 1rem; }
+.po-upcoming-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .32rem .75rem;
+    border-radius: var(--radius-badge);
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-line-strong);
+    color: var(--color-soot);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-semibold);
+}
+.po-schedule-header { margin-bottom: 1rem; padding-bottom: .85rem; border-bottom: 1px solid var(--color-line); }
+.po-schedule-header h2 { margin: 0; color: var(--color-soot); font-size: var(--text-subsection); font-weight: var(--font-weight-semibold); }
+.po-schedule-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .85rem; }
+.po-schedule-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .75rem 1rem;
+    padding: .9rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-button);
+    background: var(--color-surface-subtle);
+}
+.po-schedule-item-main { display: grid; gap: .3rem; min-width: 0; }
+.po-schedule-item-main strong { color: var(--color-soot); font-size: var(--text-body-sm); font-weight: var(--font-weight-semibold); }
+.po-schedule-dates { display: inline-flex; align-items: center; gap: .4rem; color: var(--color-muted); font-size: var(--text-caption); }
+.po-schedule-note { margin: .2rem 0 0; color: var(--color-muted); font-size: var(--text-meta); line-height: 1.5; }
+.po-schedule-item-meta { flex-shrink: 0; }
 .po-period-panel { border-top: 3px solid var(--color-soot); }
 .po-period-panel-header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 1rem; padding-bottom: 1.05rem; border-bottom: 1px solid var(--color-line); }
 .po-period-panel-header h2 { margin: 0; color: var(--color-soot); font-size: var(--text-subsection); font-weight: var(--font-weight-semibold); }

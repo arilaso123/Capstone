@@ -6,7 +6,6 @@ use App\Models\Order;
 use App\Policies\OrderPolicy;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -24,10 +23,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if ($this->app->isProduction()) {
-            URL::forceScheme('https');
-        }
-
         Gate::policy(Order::class, OrderPolicy::class);
         Paginator::defaultView('components.pagination-uyuy');
     }

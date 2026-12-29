@@ -25,7 +25,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        if (app()->environment('production')) {
+        if (app()->environment('production') && ! filter_var(env('ALLOW_DEMO_SEED', false), FILTER_VALIDATE_BOOLEAN)) {
             throw new LogicException('DatabaseSeeder berisi akun dan data demo. Seeder ini tidak boleh dijalankan di production.');
         }
 

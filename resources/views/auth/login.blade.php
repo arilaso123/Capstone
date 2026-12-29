@@ -7,7 +7,7 @@
     <div class="auth-card-column">
         <section class="auth-card" aria-labelledby="login-heading">
             <header class="auth-card-header">
-                <img src="{{ asset('images/logo-emblem.png') }}" alt="Uyuy Jastip" class="auth-brand-mark">
+                <img src="{{ asset('images/logo-emblem.png') }}" alt="Uyuy Jastip" width="56" height="56" class="auth-brand-mark">
                 <p class="home-eyebrow">Masuk akun</p>
                 <h1 id="login-heading">Selamat datang kembali</h1>
                 <p>Masuk untuk melihat pesanan, memantau status pre-order, dan mengelola akun Anda.</p>
@@ -22,6 +22,7 @@
                     icon="bi bi-envelope"
                     placeholder="nama@email.com"
                     autocomplete="email"
+                    spellcheck="false"
                     required
                     autofocus
                 />

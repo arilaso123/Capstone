@@ -1,0 +1,165 @@
+/* ==========================================================================
+   Uyuy Jastip — Editorial Stone v2.1 Design Tokens
+   Elevated Warm Mineral Stone Design System (Consolidated Foundation)
+   ========================================================================== */
+
+:root {
+    /* Multi-level warm mineral surface stack */
+    --color-canvas: #e5e3dc;
+    --color-workspace-canvas: #dfdbd2;
+    --color-surface: #faf9f6;
+    --color-workspace-surface: #ffffff;
+    --color-surface-subtle: #f1efe9;
+    --color-surface-tint: #ebe8e0;
+    --color-workspace-sidebar: #f5f3ec;
+    --color-workspace-head: #eae6dc;
+    --color-workspace-row-alt: #f7f5ef;
+    --color-workspace-row-hover: #f0ece2;
+
+    /* Mineral ink & hairline hierarchy */
+    --color-soot: #1e1e1a;
+    --color-workspace-ink: #141411;
+    --color-graphite: #2f2f2a;
+    --color-muted: #4a4943;
+    --color-workspace-muted: #3d3c36;
+    --color-line: rgba(30, 30, 26, .13);
+    --color-line-strong: rgba(30, 30, 26, .28);
+    --color-workspace-border: rgba(20, 20, 16, .22);
+    --color-workspace-border-strong: rgba(20, 20, 16, .38);
+
+    /* Controlled mineral semantic accents (distinct: never flattened to graphite) */
+    --color-accent-warm: #8b5e34;
+    --color-accent-warm-ink: #6d4623;
+    --color-accent-warm-bg: #f8f2e8;
+    --color-accent-warm-border: #ddc6ad;
+
+    --color-accent-sage: #2e523c;
+    --color-accent-sage-ink: #1d3c29;
+    --color-accent-sage-bg: #ebf2ed;
+    --color-accent-sage-border: #b6ccbe;
+
+    --color-accent-clay: #8c2d19;
+    --color-accent-clay-hover: #702212;
+    --color-accent-clay-bg: #fdf1ee;
+    --color-accent-clay-border: #e4b8ae;
+
+    /* Typography hierarchy (400 / 500 / 600 — zero external network dependency) */
+    --font-gp: 'Inter', 'Segoe UI Variable', 'Segoe UI', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-ui: var(--font-gp);
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+
+    --text-micro: 0.75rem;                                    /* 12px: uppercase table headings, eyebrows & micro pills */
+    --text-table-head: var(--text-micro);                     /* 12px: structured table column headings */
+    --text-meta: 0.8125rem;                                   /* 13px: timestamps, breadcrumbs, helper notes, legal bar */
+    --text-label: 0.875rem;                                   /* 14px: labels, nav links, table cells, standard buttons */
+    --text-caption: var(--text-label);                        /* 14px: card copy, filters, supporting descriptions */
+    --text-nav-workspace: 0.90625rem;                         /* 14.5px: sidebar navigation items */
+    --text-body-sm: 0.9375rem;                                /* 15px: inputs, dense dashboard subtitles & primary rows */
+    --text-body: 1rem;                                        /* 16px: editorial storefront body copy & detail pages */
+    --text-card-title: clamp(1.0625rem, 1.25vw, 1.125rem);    /* 17px – 18px: card & panel titles */
+    --text-subsection: clamp(1.3125rem, 1.65vw, 1.625rem);    /* 21px – 26px: section titles */
+    --text-subheading: clamp(1.45rem, 1.9vw, 1.75rem);        /* 23px – 28px: major section H2 */
+    --text-page-heading: clamp(2rem, 2.55vw, 2.375rem);       /* 32px – 38px: Admin/Owner/Customer page H1 */
+    --text-kpi: clamp(2rem, 2.5vw, 2.375rem);                 /* 32px – 38px: dashboard KPI numbers */
+    --text-heading: clamp(2.75rem, 4.4vw, 3.625rem);          /* 44px – 58px: storefront Hero H1 */
+
+    --leading-caption: 1.55;
+    --leading-body-sm: 1.6;
+    --leading-subheading: 1.22;
+    --leading-heading: 1.08;
+    --line-body: var(--leading-body-sm);
+    --line-subheading: var(--leading-subheading);
+    --line-heading: var(--leading-heading);
+
+    --tracking-micro: .075em;
+    --tracking-body: 0;
+    --tracking-subheading: -.012em;
+    --tracking-heading: -.022em;
+
+    /* Spacing & Layout Geometry (Blueprint Section 6) */
+    --spacing-12: 12px;
+    --spacing-16: 16px;
+    --section-gap: clamp(3rem, 5vw, 4.75rem);
+    --card-padding: clamp(1.15rem, 1.8vw, 1.5rem);
+
+    --container-focused: 880px;
+    --container-content: 1280px;
+    --container-wide: 1280px;
+    --container-workspace: 1360px;
+    --sidebar-width: 256px;
+    --topbar-height: 68px;
+    --navbar-height: 76px;
+
+    /* Borders, Radii, Elevation, Z-Index & Transitions */
+    --border-width-focus: 2px;
+    --radius-badge: 4px;
+    --radius-inputs: 5px;
+    --radius-control: var(--radius-inputs);
+    --radius-buttons: 5px;
+    --radius-button: var(--radius-buttons);
+    --radius-cards: 6px;
+    --radius-card: var(--radius-cards);
+    --radius-images: 4px;
+    --ratio-product: 1 / 1;
+
+    --shadow-card: 0 1px 2px rgba(30, 30, 26, .04), 0 6px 18px rgba(30, 30, 26, .035);
+    --shadow-elevated: 0 2px 6px rgba(30, 30, 26, .06), 0 14px 32px rgba(30, 30, 26, .06);
+    --shadow-workspace: 0 2px 6px rgba(20, 20, 16, .06), 0 8px 22px rgba(20, 20, 16, .05);
+
+    --z-sticky: 1020;
+    --z-topbar: 1030;
+    --z-dropdown: 1040;
+    --z-modal: 1055;
+
+    --duration-state: 160ms;
+    --loading-opacity: .78;
+
+    /* Bootstrap 5.3.3 Native Variable Sync (eliminates utility !important overrides) */
+    --bs-body-font-family: var(--font-ui);
+    --bs-body-color: var(--color-soot);
+    --bs-body-color-rgb: 30, 30, 26;
+    --bs-body-bg: var(--color-canvas);
+    --bs-body-bg-rgb: 229, 227, 220;
+    --bs-body-font-size: var(--text-body-sm);
+    --bs-body-line-height: var(--line-body);
+    --bs-emphasis-color: var(--color-soot);
+    --bs-emphasis-color-rgb: 30, 30, 26;
+    --bs-secondary-color: var(--color-muted);
+    --bs-secondary-color-rgb: 74, 73, 67;
+    --bs-tertiary-bg: var(--color-surface-subtle);
+    --bs-border-color: var(--color-line);
+    --bs-link-color: var(--color-soot);
+    --bs-link-color-rgb: 30, 30, 26;
+    --bs-link-hover-color: var(--color-graphite);
+    --bs-link-hover-color-rgb: 47, 47, 42;
+
+    --bs-light: var(--color-surface-subtle);
+    --bs-light-rgb: 241, 239, 233;
+    --bs-white: var(--color-surface);
+    --bs-white-rgb: 250, 249, 246;
+    --bs-dark: var(--color-soot);
+    --bs-dark-rgb: 30, 30, 26;
+    --bs-primary: var(--color-graphite);
+    --bs-primary-rgb: 47, 47, 42;
+    --bs-secondary: var(--color-muted);
+    --bs-secondary-rgb: 74, 73, 67;
+    --bs-success: var(--color-accent-sage);
+    --bs-success-rgb: 46, 82, 60;
+    --bs-warning: var(--color-accent-warm);
+    --bs-warning-rgb: 139, 94, 52;
+    --bs-danger: var(--color-accent-clay);
+    --bs-danger-rgb: 140, 45, 25;
+    --bs-info: var(--color-graphite);
+    --bs-info-rgb: 47, 47, 42;
+
+    --bs-border-radius: var(--radius-control);
+    --bs-border-radius-sm: var(--radius-badge);
+    --bs-border-radius-lg: var(--radius-card);
+    --bs-form-invalid-color: var(--color-accent-clay);
+    --bs-form-invalid-border-color: var(--color-accent-clay);
+    --bs-form-valid-color: var(--color-accent-sage);
+    --bs-form-valid-border-color: var(--color-accent-sage);
+    --bs-focus-ring-color: rgba(30, 30, 26, .16);
+}

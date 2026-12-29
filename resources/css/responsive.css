@@ -1,0 +1,566 @@
+/* ==========================================================================
+   Uyuy Jastip — Responsive Breakpoints, Touch Ergonomics & Reduced Motion
+   Deduplicated single source of truth across 1920/1440/1366/768/390/360px
+   ========================================================================== */
+
+/* Large & Ultra-Wide Desktop Monitors (>= 1600px) */
+@media (min-width: 1600px) {
+    .container {
+        max-width: 1360px;
+    }
+}
+
+/* Mid-size Laptops (768px – 1399px): balanced 2x2 KPI metric grids */
+@media (max-width: 1399.98px) and (min-width: 768px) {
+    body.role-owner .owner-dashboard-metrics,
+    body.role-admin .admin-dashboard-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Tablet Landscape & Compact Laptop (<= 1199.98px) */
+@media (max-width: 1199.98px) {
+    .catalog-results-grid,
+    .home-products-section .product-grid,
+    .related-products-section .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .admin-dashboard-metrics,
+    .owner-dashboard-metrics,
+    .customer-dashboard-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-dashboard-table,
+    .admin-orders-table,
+    .customer-orders-table {
+        min-width: 820px;
+    }
+}
+
+/* Tablet Portrait & Mobile Navigation Collapse (<= 991.98px) */
+@media (max-width: 991.98px) {
+    .navbar-uyuy .navbar-collapse {
+        padding-top: .85rem;
+    }
+
+    .navbar-uyuy .navbar-nav {
+        align-items: stretch !important;
+    }
+
+    .role-topbar .navbar-nav {
+        align-items: flex-start !important;
+        gap: .55rem !important;
+        padding-block: .65rem;
+    }
+
+    /* Compact single-row horizontal role navigation bar on tablet & mobile (VR-DEFECT-01 & 08) */
+    body:is(.role-admin, .role-owner) .role-shell.container-fluid > .row > .role-sidebar {
+        position: relative;
+        top: auto;
+        height: auto;
+        overflow: hidden;
+        flex: 0 0 100%;
+        width: 100%;
+        border-right: 0;
+        border-bottom: 1px solid var(--color-workspace-border-strong);
+    }
+
+    /* Right-side fade-edge scroll affordance when mobile sidebar overflows horizontally */
+    body:is(.role-admin, .role-owner) .role-shell.container-fluid > .row > .role-sidebar::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 44px;
+        pointer-events: none;
+        background: linear-gradient(to left, var(--color-workspace-sidebar) 18%, rgba(245, 243, 236, 0));
+        transition: opacity var(--duration-state) ease;
+        z-index: 2;
+    }
+
+    body:is(.role-admin, .role-owner) .role-shell.container-fluid > .row > .role-sidebar[data-sidebar-scroll-end="true"]::after {
+        opacity: 0;
+    }
+
+    .dashboard-sidebar {
+        min-height: auto;
+        padding: .6rem 2.75rem .6rem clamp(1rem, 2.5vw, 2rem);
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: flex-start;
+        gap: .65rem;
+        overflow-x: auto;
+        scrollbar-width: thin;
+    }
+
+    .dashboard-sidebar > .sidebar-profile-card,
+    .sidebar-heading,
+    .sidebar-access-note {
+        display: none;
+    }
+
+    .sidebar-nav-section {
+        margin: 0;
+        flex: 0 0 auto;
+    }
+
+    .dashboard-sidebar .nav {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: .45rem;
+    }
+
+    .dashboard-sidebar .sidebar-menu-link {
+        flex: 0 0 auto;
+        min-height: 44px;
+        margin: 0;
+        padding: .5rem .85rem;
+        background: var(--color-workspace-surface);
+        border: 1px solid var(--color-workspace-border);
+        font-size: var(--text-meta);
+        white-space: nowrap;
+    }
+
+    .dashboard-sidebar .sidebar-menu-link.active {
+        color: var(--color-workspace-surface);
+        background: var(--color-workspace-ink);
+        border-color: var(--color-workspace-ink);
+    }
+
+    .sidebar-footer {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: 0;
+        flex: 0 0 auto;
+    }
+
+    .dashboard-sidebar .sidebar-logout-btn {
+        min-height: 44px;
+        padding-inline: .95rem;
+        white-space: nowrap;
+    }
+
+    .navbar-uyuy .navbar-toggler,
+    .role-topbar .navbar-toggler {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    body:is(.role-admin, .role-owner) .role-shell.container-fluid > .row > .role-main {
+        flex: 0 0 100%;
+        width: 100%;
+    }
+
+    .home-hero-grid,
+    .home-about-inner,
+    .po-information-layout,
+    .customer-checkout-layout,
+    .customer-order-detail-layout,
+    .customer-payment-layout,
+    .admin-review-grid,
+    .owner-analytics-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .product-detail-gallery,
+    .owner-contact-preview {
+        position: static;
+    }
+
+    .home-order-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.65rem 2rem;
+    }
+
+    .catalog-po-status > p {
+        text-align: left;
+        flex-basis: 100%;
+    }
+
+    .admin-orders-filters form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-orders-filter-actions {
+        grid-column: 1 / -1;
+    }
+
+    .owner-recap-filter-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .owner-recap-period-summary {
+        min-height: auto;
+        padding: .8rem 0 0;
+        border-left: 0;
+        border-top: 1px solid var(--color-line);
+    }
+
+    /* Prevent iOS Safari forced auto-zoom when focusing inputs (< 16px) */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+    select,
+    textarea,
+    .form-control,
+    .form-select {
+        font-size: 16px !important;
+    }
+}
+
+/* Mobile Landscape & Large Phones (<= 767.98px — consolidated single block) */
+@media (max-width: 767.98px) {
+    .catalog-results-grid,
+    .home-products-section .product-grid,
+    .related-products-section .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .product-tile-image img {
+        padding: .75rem;
+    }
+
+    .product-tile-content {
+        min-height: 0;
+        padding: .95rem;
+    }
+
+    .product-tile-content h3 {
+        min-height: 0;
+        font-size: 1rem;
+    }
+
+    .product-tile-footer {
+        flex-wrap: wrap;
+        gap: .45rem;
+    }
+
+    /* Vertical connected order tracking stepper on mobile */
+    .order-stepper {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .9rem;
+    }
+
+    .order-stepper::before {
+        top: 20px;
+        bottom: 20px;
+        left: 20px;
+        right: auto;
+        width: 2px;
+        height: auto;
+    }
+
+    .stepper-item {
+        flex-direction: row;
+        align-items: center;
+        text-align: left;
+        gap: .9rem;
+    }
+
+    .stepper-copy {
+        align-items: flex-start;
+    }
+
+    .stepper-circle {
+        flex: 0 0 42px;
+    }
+
+    .customer-cancellation-layout,
+    .auth-register-grid,
+    .admin-orders-filters form,
+    .owner-dashboard-sections,
+    .product-size-guide-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .catalog-filter-actions,
+    .owner-recap-actions,
+    .customer-order-header-actions,
+    .owner-audit-filter-actions {
+        width: 100%;
+    }
+
+    .owner-audit-filter-actions .btn {
+        flex: 1 1 auto;
+    }
+
+    .editorial-pagination-wrapper {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .admin-dashboard-hours {
+        white-space: normal;
+        line-height: 1.4;
+    }
+
+    .owner-products-table,
+    .owner-periods-table,
+    .admin-payments-table,
+    .admin-cancellations-table,
+    .owner-audit-table {
+        min-width: 720px;
+    }
+}
+
+/* Standard Mobile Phones (<= 575.98px, e.g. 390px) */
+@media (max-width: 575.98px) {
+    .home-hero {
+        padding-block: 1.75rem 2.25rem;
+    }
+
+    .home-hero-copy h1 {
+        max-width: none;
+        font-size: clamp(2.1rem, 8.8vw, 2.75rem);
+    }
+
+    .home-order-steps,
+    .admin-dashboard-metrics,
+    .owner-dashboard-metrics,
+    .customer-dashboard-metrics {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .footer-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+    }
+
+    .catalog-filter-form > div,
+    .catalog-filter-form > .catalog-filter-search {
+        flex: 1 1 100%;
+    }
+
+    .catalog-filter-actions .btn {
+        flex: 1 1 auto;
+    }
+
+    .product-variant-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .product-detail-actions {
+        flex-direction: column;
+    }
+
+    .product-detail-submit,
+    .product-detail-cart-link {
+        width: 100%;
+        flex: 0 0 auto;
+    }
+
+    .po-period-details,
+    .customer-order-shipping-details,
+    .customer-payment-account {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .customer-cart-item {
+        grid-template-columns: 76px minmax(0, 1fr);
+        gap: .8rem;
+    }
+
+    .customer-cart-item-image {
+        width: 76px;
+    }
+
+    .customer-cart-item-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .customer-cart-item-price {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding-top: .55rem;
+        border-top: 1px dashed var(--color-line);
+        text-align: left;
+    }
+
+    .customer-dashboard-metrics article,
+    .admin-dashboard-metric {
+        min-height: 136px;
+        padding: 1.05rem;
+    }
+
+    .customer-portal-nav {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    .customer-profile-card {
+        padding: 1.15rem;
+    }
+
+    .admin-review-status-options {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .owner-recap-actions > *,
+    .admin-proof-actions > * {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+
+    body:is(.role-admin, .role-owner) .role-shell.container-fluid > .row > .role-main {
+        padding: 1rem;
+    }
+
+    .role-main .table th,
+    .role-main .table td {
+        padding: .75rem .7rem;
+    }
+
+    .role-topbar .navbar-brand {
+        font-size: 1rem;
+        gap: .4rem;
+    }
+
+    .role-topbar .role-topbar-badge {
+        font-size: .68rem;
+        padding: .2rem .5rem;
+    }
+}
+
+/* Narrow Mobile Viewports (<= 379.98px, e.g. 360px & 320px) */
+@media (max-width: 379.98px) {
+    .role-topbar {
+        padding: .45rem .25rem;
+    }
+
+    .role-topbar > .container-fluid {
+        flex-wrap: nowrap;
+        gap: .35rem;
+    }
+
+    .role-topbar .navbar-brand {
+        gap: .4rem;
+        margin-right: 0;
+        font-size: .92rem;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .role-topbar .navbar-brand img {
+        width: 24px;
+        height: 24px;
+        flex: 0 0 auto;
+    }
+
+    .role-topbar .role-topbar-badge {
+        font-size: .62rem;
+        padding: .16rem .38rem;
+        letter-spacing: .03em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 112px;
+    }
+
+    .catalog-results-grid,
+    .home-products-section .product-grid,
+    .related-products-section .product-grid,
+    .product-variant-grid,
+    .customer-cart-item {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .customer-cart-item-image {
+        width: 100%;
+        max-width: 140px;
+        margin-inline: auto;
+    }
+}
+
+/* Safe-area support for iOS Dynamic Island / Notch / Home Indicator */
+@supports (padding: env(safe-area-inset-bottom)) {
+    .navbar-uyuy,
+    .role-topbar,
+    .editorial-back-bar {
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+    }
+
+    .footer-uyuy {
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+        padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+}
+
+/* Comfortable touch targets (>= 44px Apple HIG & Material 3) on touch pointers */
+@media (pointer: coarse) {
+    .editorial-back-btn,
+    .editorial-page-btn,
+    .customer-cart-stepper-btn,
+    .customer-cart-stepper .customer-cart-stepper-input,
+    .catalog-quick-filters a,
+    .editorial-copy-btn,
+    .scent-finder-chip,
+    .admin-wa-chip,
+    .navbar-toggler,
+    .customer-portal-nav a,
+    .sidebar-menu-link,
+    .sidebar-logout-btn,
+    .btn-sm,
+    .btn-close {
+        min-height: 44px;
+    }
+
+    .navbar-toggler,
+    .btn-close {
+        min-width: 44px;
+    }
+
+    .editorial-page-btn.editorial-page-icon {
+        width: 44px;
+    }
+
+    .customer-cart-stepper-btn {
+        width: 42px;
+        height: 44px;
+    }
+
+    .customer-cart-stepper .customer-cart-stepper-input {
+        height: 44px;
+    }
+}
+
+/* Reduced Motion Support (Wave 1A preserved & expanded to cover hover lifts) */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+
+    .product-tile:hover,
+    .product-tile:hover .product-tile-image img,
+    .admin-dashboard-metric:hover,
+    .editorial-back-btn:hover,
+    .customer-payment-dropzone.dragover {
+        transform: none;
+    }
+
+    .ui-submit-is-loading::after {
+        animation: none;
+        border-right-color: currentColor;
+    }
+
+    .word-reveal__word {
+        opacity: 1 !important;
+        transform: none !important;
+        will-change: auto !important;
+    }
+}

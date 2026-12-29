@@ -1,0 +1,187 @@
+/* ==========================================================================
+   Uyuy Jastip — Consolidated Print Stylesheets
+   Owner Recap & Directory, Customer Order Invoice, Admin Shipping Label
+   ========================================================================== */
+
+@media print {
+    /* Shared Print Canvas & Chrome Suppression */
+    body,
+    body.role-owner,
+    body.role-admin {
+        background: #ffffff !important;
+    }
+
+    .skip-link,
+    .navbar-uyuy,
+    .editorial-back-bar,
+    .editorial-back-inline,
+    .customer-checkout-breadcrumb,
+    .workspace-breadcrumb,
+    .customer-portal-nav,
+    .footer-uyuy,
+    .no-print,
+    body.role-owner .role-topbar,
+    body.role-owner .role-sidebar,
+    .owner-recap-print,
+    .owner-recap-filter,
+    .owner-customer-page .owner-customer-search,
+    .owner-customer-page .owner-customer-pagination,
+    body.printing-shipping-label .role-topbar,
+    body.printing-shipping-label .role-sidebar,
+    body.printing-shipping-label .editorial-back-wrapper,
+    body.printing-shipping-label .admin-order-screen-content {
+        display: none !important;
+    }
+
+    /* Full-width Print Workspace Canvas */
+    body.role-owner .role-shell.container-fluid > .row > .role-main,
+    body.printing-shipping-label .role-shell.container-fluid > .row > .role-main {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+        padding: 0 !important;
+    }
+
+    /* Owner Procurement Recap & Customer Directory */
+    .owner-recap-metric,
+    .owner-recap-table-section {
+        background: #ffffff !important;
+        box-shadow: none !important;
+    }
+
+    .owner-recap-table-wrap,
+    .owner-customer-table-wrap,
+    .customer-order-panel .table-responsive {
+        overflow: visible !important;
+    }
+
+    .owner-recap-table,
+    .owner-customer-table,
+    .customer-order-items-table {
+        min-width: 0 !important;
+        width: 100%;
+    }
+
+    .owner-recap-table th,
+    .owner-recap-table td,
+    .customer-order-items-table th,
+    .customer-order-items-table td {
+        padding: .35rem .45rem !important;
+        white-space: normal;
+    }
+
+    .customer-order-items-table .customer-order-amount {
+        white-space: nowrap;
+    }
+
+    /* Customer Order Invoice */
+    .customer-order-detail-page {
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    .customer-order-panel,
+    .customer-order-progress {
+        box-shadow: none;
+        border: 1px solid #d4d2cc;
+        break-inside: avoid;
+    }
+
+    /* Admin Shipping Label */
+    body.printing-shipping-label .admin-shipping-label-sheet {
+        display: block !important;
+        margin: 0 auto;
+        max-width: 680px;
+    }
+
+    .shipping-label-card {
+        border: 2px solid #1e1e1a;
+        padding: 1.5rem;
+        background: #ffffff;
+        color: #111111;
+    }
+
+    .shipping-label-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1.5px solid #1e1e1a;
+        margin-bottom: 1rem;
+    }
+
+    .shipping-label-eyebrow,
+    .shipping-label-caption {
+        display: block;
+        font-size: .7rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: #444444;
+        margin-bottom: .25rem;
+    }
+
+    .shipping-label-order {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin: 0 0 .2rem;
+    }
+
+    .shipping-label-meta {
+        font-size: .85rem;
+        color: #333333;
+    }
+
+    .shipping-label-fragile {
+        border: 2px solid #1e1e1a;
+        padding: .45rem .75rem;
+        text-align: center;
+    }
+
+    .shipping-label-fragile strong {
+        display: block;
+        font-size: 1rem;
+        letter-spacing: .12em;
+    }
+
+    .shipping-label-fragile span {
+        display: block;
+        font-size: .65rem;
+        letter-spacing: .04em;
+    }
+
+    .shipping-label-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.35fr;
+        gap: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px dashed #666666;
+        margin-bottom: 1rem;
+    }
+
+    .shipping-label-block p {
+        margin: 0;
+        font-size: .88rem;
+        line-height: 1.45;
+    }
+
+    .shipping-label-items ul {
+        list-style: none;
+        padding: 0;
+        margin: .35rem 0 0;
+    }
+
+    .shipping-label-items li {
+        display: flex;
+        justify-content: space-between;
+        padding: .3rem 0;
+        border-bottom: 1px solid #e5e5e5;
+        font-size: .9rem;
+    }
+
+    .shipping-label-notes {
+        margin: .75rem 0 0;
+        font-size: .82rem;
+    }
+}

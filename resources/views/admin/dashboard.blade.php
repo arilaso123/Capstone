@@ -4,11 +4,10 @@
 
 @section('content')
 <section class="admin-dashboard-page" aria-labelledby="adminDashboardTitle">
-    <nav class="workspace-breadcrumb" aria-label="Breadcrumb">
-        <span>Admin</span>
-        <span aria-hidden="true">/</span>
-        <span>Ringkasan Operasional</span>
-    </nav>
+    <x-breadcrumb variant="workspace" :items="[
+        ['label' => 'Admin'],
+        ['label' => 'Ringkasan Operasional'],
+    ]" />
 
     <header class="admin-dashboard-header">
         <div>
@@ -111,15 +110,6 @@
                 </thead>
                 <tbody>
                     @forelse($recentOrders as $order)
-                        @php
-                            $proofStatus = $order->payment?->proof_file_path ? $order->payment->verification_status : null;
-                            $proofClass = match($proofStatus) {
-                                \App\Models\Payment::STATUS_VALID => 'is-valid',
-                                \App\Models\Payment::STATUS_PENDING => 'is-pending',
-                                \App\Models\Payment::STATUS_REJECTED => 'is-rejected',
-                                default => 'is-empty',
-                            };
-                        @endphp
                         <tr>
                             <td>
                                 <a href="{{ route('admin.orders.show', $order->id) }}" class="admin-dashboard-order-number" title="{{ $order->order_number }}">{{ $order->order_number }}</a>
@@ -129,9 +119,7 @@
                             <td class="admin-table-phone">{{ $order->recipient_phone }}</td>
                             <td class="text-end admin-table-amount">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</td>
                             <td><x-status-badge :status="$order->status" /></td>
-                            <td>
-                                <span class="admin-payment-status {{ $proofClass }}">{{ $proofStatus ?? 'Bukti belum diunggah' }}</span>
-                            </td>
+                            <td><x-proof-status-badge :payment="$order->payment" variant="admin" empty-label="Bukti belum diunggah" /></td>
                             <td class="text-end">
                                 <div class="admin-dashboard-row-actions">
                                     <a href="{{ route('admin.orders.show', $order->id) }}" class="btn btn-sm btn-outline-secondary">Detail</a>

@@ -4,11 +4,10 @@
 
 @section('content')
 <div class="owner-form-page owner-contact-settings-page">
-    <nav class="owner-form-breadcrumb" aria-label="Breadcrumb">
-        <a href="{{ route('owner.dashboard') }}">Dashboard</a>
-        <span aria-hidden="true">/</span>
-        <span>Kontak Admin</span>
-    </nav>
+    <x-breadcrumb variant="form" :items="[
+        ['label' => 'Dashboard', 'url' => route('owner.dashboard')],
+        ['label' => 'Kontak Admin'],
+    ]" />
 
     <header class="workspace-page-header">
         <div>

@@ -30,6 +30,7 @@
     };
 @endphp
 <body data-nav-root="{{ $isPublicRoot ? 'true' : 'false' }}" data-nav-auth="{{ auth()->check() ? 'true' : 'false' }}">
+    <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
 
     <!-- Main Navigation Bar -->
     @include('components.navbar')
@@ -45,12 +46,14 @@
     <x-flash-messages wrapper-class="container mt-3" />
 
     <!-- Main Content -->
-    <main class="main-content">
+    <main id="main-content" class="main-content" tabindex="-1">
         @yield('content')
     </main>
 
     <!-- Footer -->
     @include('components.footer')
+
+    <x-confirm-modal />
 
     @stack('scripts')
 </body>

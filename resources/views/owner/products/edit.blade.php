@@ -4,13 +4,11 @@
 
 @section('content')
 <div class="owner-form-page owner-product-edit">
-<nav class="owner-form-breadcrumb" aria-label="Breadcrumb">
-    <a href="{{ route('owner.dashboard') }}">Dashboard</a>
-    <span aria-hidden="true">/</span>
-    <a href="{{ route('owner.products.index') }}">Produk</a>
-    <span aria-hidden="true">/</span>
-    <span>Edit produk #{{ $product->id }}</span>
-</nav>
+<x-breadcrumb variant="form" :items="[
+    ['label' => 'Dashboard', 'url' => route('owner.dashboard')],
+    ['label' => 'Produk', 'url' => route('owner.products.index')],
+    ['label' => 'Edit produk #' . $product->id],
+]" />
 
 <header class="workspace-page-header">
     <div>
@@ -62,13 +60,20 @@
                                 @endphp
                                 <div class="col-md-4">
                                     <div class="owner-product-variant h-100" role="group" aria-label="Harga {{ $size }} ml">
-                                        <div class="fw-bold mb-2">{{ $size }} ml</div>
-                                        <label for="price_{{ $size }}" class="form-label small">Harga jual (Rp)</label>
-                                        <input type="number" class="form-control mb-2 @error('variants.'.$size.'.price') is-invalid @enderror" id="price_{{ $size }}" name="variants[{{ $size }}][price]" value="{{ old('variants.'.$size.'.price', $variant?->price !== null ? (int) round((float) $variant->price) : null) }}" min="1" max="99999999" step="1" placeholder="Kosongkan jika tidak tersedia" aria-invalid="{{ $errors->has('variants.'.$size.'.price') ? 'true' : 'false' }}" @if($errors->has('variants.'.$size.'.price')) aria-describedby="price-{{ $size }}-error" @endif>
+                                        <div class="owner-product-variant-head">
+                                            <strong>{{ $size }} ml</strong>
+                                            @if($size === 60)
+                                                <span class="owner-variant-tag">Favorit</span>
+                                            @endif
+                                        </div>
+                                        <label for="price_{{ $size }}" class="form-label small fw-semibold">Harga jual (Rp)</label>
+                                        <input type="number" inputmode="numeric" class="form-control mb-2 @error('variants.'.$size.'.price') is-invalid @enderror" id="price_{{ $size }}" name="variants[{{ $size }}][price]" value="{{ old('variants.'.$size.'.price', $variant?->price !== null ? (int) round((float) $variant->price) : null) }}" min="1" max="99999999" step="1" placeholder="Kosongkan jika tidak tersedia" aria-invalid="{{ $errors->has('variants.'.$size.'.price') ? 'true' : 'false' }}" @if($errors->has('variants.'.$size.'.price')) aria-describedby="price-{{ $size }}-error" @endif>
                                         @error('variants.'.$size.'.price')<div class="invalid-feedback" id="price-{{ $size }}-error">{{ $message }}</div>@enderror
-                                        <label for="cost_{{ $size }}" class="form-label small">Harga modal (Rp, opsional)</label>
-                                        <input type="number" class="form-control @error('variants.'.$size.'.cost_price') is-invalid @enderror" id="cost_{{ $size }}" name="variants[{{ $size }}][cost_price]" value="{{ old('variants.'.$size.'.cost_price', $variant?->cost_price !== null ? (int) round((float) $variant->cost_price) : null) }}" min="0" max="99999999" step="1" aria-invalid="{{ $errors->has('variants.'.$size.'.cost_price') ? 'true' : 'false' }}" @if($errors->has('variants.'.$size.'.cost_price')) aria-describedby="cost-{{ $size }}-error" @endif>
-                                        @error('variants.'.$size.'.cost_price')<div class="invalid-feedback" id="cost-{{ $size }}-error">{{ $message }}</div>@enderror
+                                        <div class="owner-product-cost-group">
+                                            <label for="cost_{{ $size }}" class="form-label small text-muted">Harga modal (Rp, opsional)</label>
+                                            <input type="number" inputmode="numeric" class="form-control @error('variants.'.$size.'.cost_price') is-invalid @enderror" id="cost_{{ $size }}" name="variants[{{ $size }}][cost_price]" value="{{ old('variants.'.$size.'.cost_price', $variant?->cost_price !== null ? (int) round((float) $variant->cost_price) : null) }}" min="0" max="99999999" step="1" placeholder="Modal vendor In Parfume" aria-invalid="{{ $errors->has('variants.'.$size.'.cost_price') ? 'true' : 'false' }}" @if($errors->has('variants.'.$size.'.cost_price')) aria-describedby="cost-{{ $size }}-error" @endif>
+                                            @error('variants.'.$size.'.cost_price')<div class="invalid-feedback" id="cost-{{ $size }}-error">{{ $message }}</div>@enderror
+                                        </div>
                                     </div>
                                 </div>
                             @endforeach
@@ -88,7 +93,7 @@
                         <label for="image" class="form-label small fw-semibold">Ganti Foto Produk (Opsional)</label>
                         @if($product->image_path)
                             <div class="mb-2">
-                                <img src="{{ str_starts_with($product->image_path, 'http') ? $product->image_path : asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}" class="owner-product-current-image">
+                                <img src="{{ str_starts_with($product->image_path, 'http') ? $product->image_path : asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}" width="64" height="64" class="owner-product-current-image">
                                 <span class="small text-muted ms-2">Foto saat ini</span>
                             </div>
                         @endif

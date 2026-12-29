@@ -18,7 +18,7 @@
     <!-- Navigation Menu -->
     <div class="sidebar-nav-section">
         <div class="sidebar-heading">Menu Manajemen Utama</div>
-        <nav class="nav flex-column" aria-label="Navigasi Owner">
+        <nav class="nav flex-row flex-lg-column" aria-label="Navigasi Owner">
             <a class="sidebar-menu-link {{ request()->routeIs('owner.dashboard') ? 'active' : '' }}" href="{{ route('owner.dashboard') }}" @if(request()->routeIs('owner.dashboard')) aria-current="page" @endif>
                 <i class="bi bi-speedometer2" aria-hidden="true"></i>
                 <span>Dashboard Eksekutif</span>

@@ -4,13 +4,11 @@
 
 @section('content')
 <div class="container py-5 customer-orders-page">
-    <nav aria-label="Breadcrumb" class="customer-checkout-breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('customer.dashboard') }}">Dashboard</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Pesanan Saya</li>
-        </ol>
-    </nav>
+    <x-breadcrumb variant="customer" :items="[
+        ['label' => 'Beranda', 'url' => route('home')],
+        ['label' => 'Dashboard', 'url' => route('customer.dashboard')],
+        ['label' => 'Pesanan Saya'],
+    ]" />
 
     <x-customer-portal-nav />
 
@@ -51,24 +49,13 @@
                     </thead>
                     <tbody>
                         @foreach($orders as $order)
-                            @php
-                                $proofStatus = $order->payment?->proof_file_path ? $order->payment->verification_status : null;
-                                $proofClass = match($proofStatus) {
-                                    \App\Models\Payment::STATUS_VALID => 'is-valid',
-                                    \App\Models\Payment::STATUS_PENDING => 'is-pending',
-                                    \App\Models\Payment::STATUS_REJECTED => 'is-rejected',
-                                    default => 'customer-proof-status-empty is-empty',
-                                };
-                            @endphp
                             <tr>
                                 <td><a href="{{ route('customer.orders.show', $order->id) }}" class="customer-order-number" title="{{ $order->order_number }}">{{ $order->order_number }}</a></td>
                                 <td>{{ $order->poPeriod?->name ?? '—' }}</td>
                                 <td>{{ $order->created_at->copy()->timezone('Asia/Jakarta')->format('d M Y') }} WIB</td>
                                 <td class="customer-order-amount">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</td>
                                 <td><x-status-badge :status="$order->status" /></td>
-                                <td>
-                                    <span class="customer-proof-status {{ $proofClass }}">{{ $proofStatus ?? 'Belum diunggah' }}</span>
-                                </td>
+                                <td><x-proof-status-badge :payment="$order->payment" /></td>
                                 <td class="text-end">
                                     <div class="customer-order-actions">
                                         <a href="{{ route('customer.orders.show', $order->id) }}">Detail</a>
@@ -97,7 +84,7 @@
     </section>
 
     @if($orders->hasPages())
-        <nav class="customer-orders-pagination" aria-label="Navigasi halaman pesanan">{{ $orders->withQueryString()->links() }}</nav>
+        <div class="customer-orders-pagination">{{ $orders->withQueryString()->links() }}</div>
     @endif
 </div>
 @endsection

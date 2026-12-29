@@ -11,7 +11,7 @@
     </a>
     <a href="{{ route('customer.cart') }}" @class(['active' => request()->routeIs('customer.cart')]) @if(request()->routeIs('customer.cart')) aria-current="page" @endif>
         <i class="bi bi-bag" aria-hidden="true"></i>
-        <span>Keranjang (<span data-cart-total-bottles>{{ $cartCount }}</span>)</span>
+        <span>Keranjang (<span data-cart-total-bottles aria-live="polite" aria-atomic="true">{{ $cartCount }}</span>)</span>
     </a>
     <a href="{{ route('customer.profile.edit') }}" @class(['active' => request()->routeIs('customer.profile*')]) @if(request()->routeIs('customer.profile*')) aria-current="page" @endif>
         <i class="bi bi-person" aria-hidden="true"></i>

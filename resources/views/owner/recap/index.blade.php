@@ -4,6 +4,11 @@
 
 @section('content')
 <section class="owner-recap-page" aria-labelledby="ownerRecapTitle">
+    <x-breadcrumb variant="workspace" :items="[
+        ['label' => 'Owner', 'url' => route('owner.dashboard')],
+        ['label' => 'Rekapitulasi PO'],
+    ]" />
+
     <header class="owner-recap-header">
         <div>
             <p class="owner-recap-eyebrow">OWNER / LAPORAN OPERASIONAL</p>
@@ -90,7 +95,7 @@
                 <div>
                     <p class="owner-recap-eyebrow">PENGADAAN PRODUK</p>
                     <h2 id="ownerRecapTableTitle">Rincian varian parfum</h2>
-                    <p>Jumlah kebutuhan dan nilai pesanan dihitung dari item pada pesanan terverifikasi.</p>
+                    <p>Jumlah kebutuhan dan nilai pesanan pengadaan ke vendor <strong>In Parfume Fragrance</strong> dari pesanan terverifikasi.</p>
                 </div>
                 <span class="owner-recap-variant-count">{{ number_format($recapData->count(), 0, ',', '.') }} varian</span>
             </header>

@@ -36,6 +36,147 @@ document.addEventListener('reset', (event) => {
 
 let copyBankAccountTimeout = null;
 
+const createConfirmController = () => {
+    let pendingAction = null;
+    let triggerToRestore = null;
+    let confirmedThisSession = false;
+
+    const resolveVariant = (sourceEl, message) => {
+        const explicit = sourceEl?.dataset?.confirmVariant;
+        if (explicit === 'danger' || explicit === 'success' || explicit === 'primary') {
+            return explicit;
+        }
+        if (sourceEl?.classList?.contains('btn-danger') || sourceEl?.classList?.contains('btn-outline-danger')) {
+            return 'danger';
+        }
+        if (sourceEl?.classList?.contains('btn-success') || sourceEl?.classList?.contains('btn-outline-success')) {
+            return 'success';
+        }
+        if (/^(hapus|tutup|nonaktifkan|tolak|batalkan)/i.test((message || '').trim())) {
+            return 'danger';
+        }
+        return 'primary';
+    };
+
+    const getModalParts = () => {
+        const modalEl = document.getElementById('uyuyConfirmModal');
+        const ModalCtor = window.bootstrap?.Modal;
+        if (!(modalEl instanceof HTMLElement) || typeof ModalCtor !== 'function') {
+            return null;
+        }
+        return {
+            modalEl,
+            instance: ModalCtor.getOrCreateInstance(modalEl, { backdrop: true, keyboard: true }),
+            titleEl: modalEl.querySelector('[data-confirm-title]'),
+            messageEl: modalEl.querySelector('[data-confirm-message]'),
+            iconEl: modalEl.querySelector('[data-confirm-icon] i'),
+            cancelBtn: modalEl.querySelector('[data-confirm-cancel]'),
+            acceptBtn: modalEl.querySelector('[data-confirm-accept]'),
+        };
+    };
+
+    const bindOnce = (parts) => {
+        if (parts.modalEl.dataset.confirmBound === 'true') {
+            return;
+        }
+        parts.modalEl.dataset.confirmBound = 'true';
+
+        parts.acceptBtn?.addEventListener('click', () => {
+            const action = pendingAction;
+            pendingAction = null;
+            confirmedThisSession = true;
+            parts.instance.hide();
+            if (typeof action === 'function') {
+                action();
+            }
+        });
+
+        parts.modalEl.addEventListener('shown.bs.modal', () => {
+            const focusTarget = parts.modalEl.dataset.variant === 'danger'
+                ? parts.cancelBtn
+                : parts.acceptBtn;
+            if (focusTarget instanceof HTMLElement) {
+                focusTarget.focus();
+            }
+        });
+
+        parts.modalEl.addEventListener('hidden.bs.modal', () => {
+            const shouldRestore = !confirmedThisSession;
+            confirmedThisSession = false;
+            pendingAction = null;
+            const restoreEl = triggerToRestore;
+            triggerToRestore = null;
+            if (shouldRestore && restoreEl instanceof HTMLElement && restoreEl.isConnected) {
+                restoreEl.focus();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && parts.modalEl.classList.contains('show')) {
+                event.preventDefault();
+                parts.instance.hide();
+            }
+        });
+    };
+
+    const open = ({ sourceEl, triggerEl, message, onConfirm }) => {
+        const parts = getModalParts();
+        if (!parts) {
+            if (window.confirm(message)) {
+                onConfirm();
+            }
+            return;
+        }
+
+        bindOnce(parts);
+
+        const variant = resolveVariant(sourceEl, message);
+        const title = sourceEl?.dataset?.confirmTitle
+            || (variant === 'danger'
+                ? 'Konfirmasi tindakan'
+                : (variant === 'success' ? 'Konfirmasi aktivasi' : 'Konfirmasi penyimpanan'));
+        const confirmLabel = sourceEl?.dataset?.confirmLabel
+            || (variant === 'danger' ? 'Ya, lanjutkan' : 'Konfirmasi');
+
+        parts.modalEl.dataset.variant = variant;
+        if (parts.titleEl) parts.titleEl.textContent = title;
+        if (parts.messageEl) parts.messageEl.textContent = message;
+        if (parts.iconEl) {
+            parts.iconEl.className = variant === 'danger'
+                ? 'bi bi-exclamation-triangle'
+                : (variant === 'success' ? 'bi bi-check2-circle' : 'bi bi-question-circle');
+        }
+        if (parts.acceptBtn instanceof HTMLButtonElement) {
+            parts.acceptBtn.textContent = confirmLabel;
+            parts.acceptBtn.className = variant === 'danger'
+                ? 'btn btn-danger'
+                : (variant === 'success' ? 'btn btn-success' : 'btn btn-dark');
+        }
+
+        pendingAction = onConfirm;
+        triggerToRestore = triggerEl instanceof HTMLElement ? triggerEl : null;
+        confirmedThisSession = false;
+        parts.instance.show();
+    };
+
+    return { open };
+};
+
+const confirmController = createConfirmController();
+
+const submitConfirmedForm = (form, submitter) => {
+    form.dataset.confirmApproved = 'true';
+    if (typeof form.requestSubmit === 'function') {
+        if (submitter instanceof HTMLElement && form.contains(submitter)) {
+            form.requestSubmit(submitter);
+        } else {
+            form.requestSubmit();
+        }
+    } else {
+        form.submit();
+    }
+};
+
 document.addEventListener('click', async (event) => {
     const target = event.target;
     if (!(target instanceof Element)) {
@@ -44,10 +185,42 @@ document.addEventListener('click', async (event) => {
 
     const confirmControl = target.closest('[data-confirm]:not(form)');
     if (confirmControl instanceof HTMLElement && confirmControl.dataset.confirm) {
-        if (!window.confirm(confirmControl.dataset.confirm)) {
+        const ownerForm = confirmControl.closest('form');
+        const isFormSubmitter = ownerForm instanceof HTMLFormElement
+            && confirmControl.matches('button:not([type]), button[type="submit"], input[type="submit"], input[type="image"]');
+
+        if (isFormSubmitter) {
+            if (ownerForm.dataset.confirmApproved === 'true') {
+                return;
+            }
             event.preventDefault();
+            if (typeof ownerForm.reportValidity === 'function' && !ownerForm.hasAttribute('novalidate') && !ownerForm.reportValidity()) {
+                return;
+            }
+            confirmController.open({
+                sourceEl: confirmControl,
+                triggerEl: confirmControl,
+                message: confirmControl.dataset.confirm,
+                onConfirm: () => submitConfirmedForm(ownerForm, confirmControl),
+            });
             return;
         }
+
+        if (confirmControl.dataset.confirmApproved === 'true') {
+            delete confirmControl.dataset.confirmApproved;
+            return;
+        }
+        event.preventDefault();
+        confirmController.open({
+            sourceEl: confirmControl,
+            triggerEl: confirmControl,
+            message: confirmControl.dataset.confirm,
+            onConfirm: () => {
+                confirmControl.dataset.confirmApproved = 'true';
+                confirmControl.click();
+            },
+        });
+        return;
     }
 
     const printButton = target.closest('[data-print-trigger]');
@@ -109,8 +282,20 @@ document.addEventListener('submit', (event) => {
         return;
     }
 
-    if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
+    if (form.dataset.confirmApproved === 'true') {
+        delete form.dataset.confirmApproved;
+    } else if (form.dataset.confirm) {
         event.preventDefault();
+        const activeElement = document.activeElement;
+        const submitter = event.submitter instanceof HTMLElement
+            ? event.submitter
+            : (activeElement instanceof HTMLElement && form.contains(activeElement) ? activeElement : null);
+        confirmController.open({
+            sourceEl: form,
+            triggerEl: submitter || form,
+            message: form.dataset.confirm,
+            onConfirm: () => submitConfirmedForm(form, submitter),
+        });
         return;
     }
 
@@ -247,6 +432,8 @@ const initPaymentProofPreview = () => {
     const allowedProofMimes = new Set(['image/jpeg', 'image/png', 'application/pdf']);
     const maxProofBytes = 2 * 1024 * 1024;
 
+    const emptyPreviewPlaceholder = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
     const handleFileChange = () => {
         const file = paymentFileInput.files?.[0];
         const preview = document.getElementById('customerPaymentPreview');
@@ -265,7 +452,7 @@ const initPaymentProofPreview = () => {
                 preview.hidden = true;
             }
             if (image instanceof HTMLImageElement) {
-                image.removeAttribute('src');
+                image.src = emptyPreviewPlaceholder;
                 image.hidden = true;
             }
             if (pdfIcon) {
@@ -301,7 +488,7 @@ const initPaymentProofPreview = () => {
             if (pdfIcon) pdfIcon.hidden = true;
         } else {
             if (image instanceof HTMLImageElement) {
-                image.removeAttribute('src');
+                image.src = emptyPreviewPlaceholder;
                 image.hidden = true;
             }
             if (pdfIcon) pdfIcon.hidden = false;
@@ -493,7 +680,35 @@ const initRealTimeCartStepper = () => {
     if (!forms.length) return;
 
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const syncAlert = document.getElementById('cartSyncAlert');
+    const syncAlertMessage = syncAlert?.querySelector('[data-cart-sync-message]');
+    const syncStatus = document.getElementById('cartSyncStatus');
     const formatIdr = (amount) => 'Rp ' + Number(amount).toLocaleString('id-ID');
+
+    const showSyncError = (message) => {
+        if (syncAlert instanceof HTMLElement && syncAlertMessage) {
+            syncAlertMessage.textContent = message;
+            syncAlert.hidden = false;
+        }
+        if (syncStatus) {
+            syncStatus.textContent = message;
+        }
+    };
+
+    const clearSyncError = () => {
+        if (syncAlert instanceof HTMLElement) {
+            syncAlert.hidden = true;
+        }
+        if (syncAlertMessage) {
+            syncAlertMessage.textContent = '';
+        }
+    };
+
+    const announceStatus = (message) => {
+        if (syncStatus) {
+            syncStatus.textContent = message;
+        }
+    };
 
     const recalcUI = () => {
         let grandTotal = 0;
@@ -526,12 +741,16 @@ const initRealTimeCartStepper = () => {
         });
         const navBadge = document.getElementById('navbarCartBadge');
         if (navBadge) navBadge.textContent = String(totalBottles);
+        const navLink = document.getElementById('navbarCartLink');
+        if (navLink) navLink.setAttribute('aria-label', `Keranjang Belanja, ${totalBottles} botol`);
+
+        return { grandTotal, totalBottles };
     };
 
     const activeControllers = new WeakMap();
     let globalSyncSeq = 0;
 
-    const syncToServer = async (form, qty) => {
+    const syncToServer = async (form, input, qty) => {
         if (!window.fetch || !csrfToken) {
             form.submit();
             return;
@@ -544,6 +763,11 @@ const initRealTimeCartStepper = () => {
         const controller = new AbortController();
         activeControllers.set(form, controller);
         const seq = ++globalSyncSeq;
+        const confirmedQty = Math.max(1, Math.min(50, parseInt(input.dataset.confirmedQty || input.defaultValue || '1', 10) || 1));
+
+        clearSyncError();
+        form.classList.add('is-syncing');
+        form.setAttribute('aria-busy', 'true');
 
         const payload = new URLSearchParams();
         payload.append('_method', 'PUT');
@@ -566,19 +790,46 @@ const initRealTimeCartStepper = () => {
                 window.location.reload();
                 return;
             }
-            if (!res.ok) throw new Error('Update failed');
-            const data = await res.json();
-            if (seq === globalSyncSeq && data && data.checkout_token) {
+
+            let data = null;
+            try {
+                data = await res.json();
+            } catch {
+                data = null;
+            }
+
+            if (!res.ok || !data || data.success !== true) {
+                throw new Error(data?.message || 'Gagal menyimpan perubahan jumlah ke server.');
+            }
+
+            const confirmedFromServer = Math.max(1, Math.min(50, parseInt(String(data.quantity ?? qty), 10) || qty));
+            input.value = String(confirmedFromServer);
+            input.dataset.confirmedQty = String(confirmedFromServer);
+
+            if (seq === globalSyncSeq && data.checkout_token) {
                 const tokenInput = document.querySelector('input[name="checkout_token"]');
                 if (tokenInput instanceof HTMLInputElement) {
                     tokenInput.value = data.checkout_token;
                 }
             }
+
+            const { grandTotal, totalBottles } = recalcUI();
+            announceStatus(`Jumlah keranjang diperbarui. Total ${formatIdr(grandTotal)} untuk ${totalBottles} botol.`);
         } catch (err) {
             if (err instanceof DOMException && err.name === 'AbortError') {
                 return;
             }
-            // Do not call form.submit() here so customer-entered shipping fields are preserved.
+            // Roll back optimistic UI quantity to last server-confirmed value while preserving shipping fields.
+            input.value = String(confirmedQty);
+            recalcUI();
+            const rawReason = err instanceof Error && err.message ? err.message.trim() : 'Gagal menyimpan perubahan jumlah ke server.';
+            const reason = /[.!?]$/.test(rawReason) ? rawReason : `${rawReason}.`;
+            showSyncError(`${reason} Jumlah dikembalikan ke ${confirmedQty} botol. Periksa koneksi Anda lalu coba lagi.`);
+        } finally {
+            if (activeControllers.get(form) === controller) {
+                form.classList.remove('is-syncing');
+                form.removeAttribute('aria-busy');
+            }
         }
     };
 
@@ -589,12 +840,16 @@ const initRealTimeCartStepper = () => {
         const plus = form.querySelector('[data-cart-step="plus"]');
         if (!(input instanceof HTMLInputElement)) return;
 
+        if (!input.dataset.confirmedQty) {
+            input.dataset.confirmedQty = String(Math.max(1, Math.min(50, parseInt(input.value, 10) || 1)));
+        }
+
         minus?.addEventListener('click', () => {
             const current = parseInt(input.value, 10) || 1;
             if (current > 1) {
                 input.value = String(current - 1);
                 recalcUI();
-                syncToServer(form, current - 1);
+                syncToServer(form, input, current - 1);
             }
         });
 
@@ -603,7 +858,7 @@ const initRealTimeCartStepper = () => {
             if (current < 50) {
                 input.value = String(current + 1);
                 recalcUI();
-                syncToServer(form, current + 1);
+                syncToServer(form, input, current + 1);
             }
         });
 
@@ -612,15 +867,30 @@ const initRealTimeCartStepper = () => {
             const clamped = Math.max(1, Math.min(50, parseInt(input.value, 10) || 1));
             input.value = String(clamped);
             recalcUI();
-            syncToServer(form, clamped);
+            syncToServer(form, input, clamped);
         });
     });
 };
 
 const initCopyTextButtons = () => {
-    let copyBankAccountTimeout = null;
+    const announceCopy = (message) => {
+        let liveRegion = document.getElementById('uyuyClipboardStatus');
+        if (!(liveRegion instanceof HTMLElement)) {
+            liveRegion = document.createElement('span');
+            liveRegion.id = 'uyuyClipboardStatus';
+            liveRegion.className = 'visually-hidden';
+            liveRegion.setAttribute('role', 'status');
+            liveRegion.setAttribute('aria-live', 'polite');
+            liveRegion.setAttribute('aria-atomic', 'true');
+            document.body.append(liveRegion);
+        }
+        liveRegion.textContent = '';
+        queueMicrotask(() => {
+            liveRegion.textContent = message;
+        });
+    };
 
-document.addEventListener('click', async (event) => {
+    document.addEventListener('click', async (event) => {
         const target = event.target;
         if (!(target instanceof Element)) return;
         const btn = target.closest('[data-copy-text]');
@@ -635,11 +905,14 @@ document.addEventListener('click', async (event) => {
             btn.dataset.originalLabel = original;
             btn.classList.add('copied');
             btn.textContent = 'Tersalin ✓';
+            announceCopy('Teks berhasil disalin ke papan klip.');
             setTimeout(() => {
                 btn.classList.remove('copied');
                 btn.textContent = original;
             }, 2000);
-        } catch {}
+        } catch {
+            announceCopy('Teks tidak dapat disalin otomatis. Silakan salin secara manual.');
+        }
     });
 };
 
@@ -833,6 +1106,33 @@ const initScentFinder = () => {
     });
 };
 
+const initSidebarFadeEdge = () => {
+    const scroller = document.querySelector('.dashboard-sidebar');
+    const wrapper = scroller?.closest('.role-sidebar');
+    if (!(scroller instanceof HTMLElement) || !(wrapper instanceof HTMLElement)) {
+        return;
+    }
+
+    const syncFade = () => {
+        const atEnd = scroller.scrollWidth <= scroller.clientWidth + 2
+            || scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 2;
+        wrapper.dataset.sidebarScrollEnd = atEnd ? 'true' : 'false';
+    };
+
+    scroller.addEventListener('scroll', syncFade, { passive: true });
+    window.addEventListener('resize', syncFade, { passive: true });
+    syncFade();
+};
+
+const initFocusFirstValidationError = () => {
+    const firstInvalid = document.querySelector(
+        'form :is(input, select, textarea)[aria-invalid="true"]:not([type="hidden"]):not(:disabled), form :is(input, select, textarea).is-invalid:not([type="hidden"]):not(:disabled)'
+    );
+    if (firstInvalid instanceof HTMLElement) {
+        firstInvalid.focus({ preventScroll: false });
+    }
+};
+
 const initPageBehaviors = () => {
     document.querySelectorAll(filledFieldSelector).forEach(syncFilledFieldState);
     initProductDetailPricing();
@@ -845,7 +1145,9 @@ const initPageBehaviors = () => {
     initPaymentDeadlineCountdown();
     initShippingLabelPrint();
     initScentFinder();
+    initSidebarFadeEdge();
     initWordReveal();
+    initFocusFirstValidationError();
 };
 
 if (document.readyState === 'loading') {

@@ -4,15 +4,13 @@
 
 @section('content')
 <div class="container py-5 customer-payment-page">
-    <nav aria-label="Breadcrumb" class="customer-checkout-breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('customer.dashboard') }}">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('customer.orders.index') }}">Pesanan Saya</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('customer.orders.show', $order->id) }}">{{ $order->order_number }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Pembayaran</li>
-        </ol>
-    </nav>
+    <x-breadcrumb variant="customer" :items="[
+        ['label' => 'Beranda', 'url' => route('home')],
+        ['label' => 'Dashboard', 'url' => route('customer.dashboard')],
+        ['label' => 'Pesanan Saya', 'url' => route('customer.orders.index')],
+        ['label' => $order->order_number, 'url' => route('customer.orders.show', $order->id)],
+        ['label' => 'Pembayaran'],
+    ]" />
 
     <x-customer-portal-nav />
 
@@ -35,12 +33,12 @@
                     <div class="customer-payment-account">
                         <div>
                             <span>Bank</span>
-                            <strong>BCA</strong>
+                            <strong translate="no">BCA</strong>
                         </div>
                         <div>
                             <span>Nomor rekening</span>
                             <div class="customer-payment-account-number">
-                                <strong id="customerBankAccount">{{ config('jastip.bca_account') }}</strong>
+                                <strong id="customerBankAccount" translate="no">{{ config('jastip.bca_account') }}</strong>
                                 <button type="button" id="copyBankAccount" data-copy-account="{{ preg_replace('/[^0-9]/', '', (string) config('jastip.bca_account')) }}" aria-label="Salin nomor rekening BCA"><i class="bi bi-copy me-1" id="copyIcon" aria-hidden="true"></i><span id="copyButtonText">Salin</span></button>
                             </div>
                         </div>
@@ -55,7 +53,7 @@
                 @endif
 
                 <div class="customer-payment-amount">
-                    <div><span>Nomor pesanan</span><strong>{{ $order->order_number }}</strong></div>
+                    <div><span>Nomor pesanan</span><strong translate="no">{{ $order->order_number }}</strong></div>
                     <div><span>Jumlah tagihan</span><strong>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong></div>
                 </div>
 
@@ -114,13 +112,22 @@
 
                 <div class="customer-checkout-field">
                     <label for="amount_display">Jumlah yang ditransfer <span aria-hidden="true">*</span></label>
-                    <div class="customer-payment-amount-box">
-                        <span class="customer-payment-currency-tag" aria-hidden="true">IDR</span>
-                        <input type="text" id="amount_display" class="customer-payment-amount-input" value="Rp {{ number_format($order->total_amount, 0, ',', '.') }}" readonly aria-label="Jumlah yang ditransfer dalam Rupiah">
+                    <div class="customer-payment-amount-box @error('amount') is-invalid-box @enderror">
+                        <span class="customer-payment-currency-tag" translate="no" aria-hidden="true">IDR</span>
+                        <input
+                            type="text"
+                            id="amount_display"
+                            class="customer-payment-amount-input"
+                            value="Rp {{ number_format($order->total_amount, 0, ',', '.') }}"
+                            readonly
+                            aria-label="Jumlah yang ditransfer dalam Rupiah"
+                            aria-invalid="{{ $errors->has('amount') ? 'true' : 'false' }}"
+                            aria-describedby="{{ $errors->has('amount') ? 'amount-hint amount-error' : 'amount-hint' }}"
+                        >
                     </div>
                     <input type="hidden" id="amount" name="amount" value="{{ number_format((float) $order->total_amount, 2, '.', '') }}">
-                    <small class="customer-payment-amount-hint">Nominal transfer harus tepat sesuai tagihan pesanan.</small>
-                    @error('amount')<p class="customer-checkout-error" id="amount-error">{{ $message }}</p>@enderror
+                    <small class="customer-payment-amount-hint" id="amount-hint">Nominal transfer harus tepat sesuai tagihan pesanan.</small>
+                    @error('amount')<p class="customer-checkout-error" id="amount-error" role="alert"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $message }}</p>@enderror
                 </div>
 
                 <div class="customer-checkout-field">
@@ -136,7 +143,7 @@
                         <span class="customer-payment-dropzone-meta" id="proof-file-help">Format JPG, PNG, atau PDF. Maksimal 2 MB.</span>
                         <input type="file" id="proof_file" name="proof_file" accept="image/jpeg,image/png,image/jpg,application/pdf" class="customer-payment-file-input" required aria-invalid="{{ $errors->has('proof_file') ? 'true' : 'false' }}" aria-describedby="{{ $errors->has('proof_file') ? 'proof-file-help proof-file-error' : 'proof-file-help' }}">
                     </div>
-                    @error('proof_file')<p class="customer-checkout-error" id="proof-file-error">{{ $message }}</p>@enderror
+                    @error('proof_file')<p class="customer-checkout-error" id="proof-file-error" role="alert"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $message }}</p>@enderror
                 </div>
 
                 <div class="customer-payment-preview-card" id="customerPaymentPreview" hidden aria-live="polite">
@@ -150,7 +157,7 @@
                     </div>
                     <div class="customer-payment-preview-body">
                         <div class="customer-payment-preview-thumb-box">
-                            <img id="customerPaymentPreviewImage" alt="Pratinjau bukti pembayaran" class="customer-payment-preview-img" hidden>
+                            <img id="customerPaymentPreviewImage" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Pratinjau bukti pembayaran" width="88" height="88" class="customer-payment-preview-img" hidden>
                             <div id="customerPaymentPreviewPdf" class="customer-payment-preview-pdf" hidden aria-hidden="true">
                                 <i class="bi bi-file-earmark-pdf-fill"></i>
                             </div>

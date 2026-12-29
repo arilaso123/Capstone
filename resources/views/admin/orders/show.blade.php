@@ -22,13 +22,11 @@
 <div class="admin-order-detail">
 <header class="workspace-page-header no-print">
     <div>
-        <nav aria-label="Breadcrumb">
-            <ol class="breadcrumb mb-1 small">
-                <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('admin.orders.index') }}">Pesanan</a></li>
-                <li class="breadcrumb-item active" aria-current="page">{{ $order->order_number }}</li>
-            </ol>
-        </nav>
+        <x-breadcrumb variant="workspace" :items="[
+            ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+            ['label' => 'Pesanan', 'url' => route('admin.orders.index')],
+            ['label' => $order->order_number],
+        ]" />
         <h1>Detail pesanan #{{ $order->order_number }}</h1>
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2">
@@ -95,16 +93,16 @@
     <div class="col-lg-8">
         <!-- Order Fulfillment Stepper -->
         <div class="card card-uyuy p-4 mb-4">
-            <h6 class="small text-muted mb-2">Perjalanan status pesanan</h6>
-            <x-order-timeline :status="$order->status" />
+            <h2 class="h6 small text-muted mb-2">Perjalanan status pesanan</h2>
+            <x-order-timeline :status="$order->status" :histories="$order->statusHistories" />
         </div>
 
         <!-- Status Transition Controller for Admin -->
         <div class="card card-uyuy admin-order-transition p-4 mb-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold font-heading mb-0 text-dark">
-                    <i class="bi bi-arrow-repeat me-1 text-mocha"></i> Perbarui Status Pesanan
-                </h5>
+                <h2 class="h5 fw-bold font-heading mb-0 text-dark">
+                    <i class="bi bi-arrow-repeat me-1 text-mocha" aria-hidden="true"></i> Perbarui Status Pesanan
+                </h2>
                 <x-status-badge :status="$order->status" />
             </div>
 
@@ -168,7 +166,7 @@
 
         <!-- Ordered Items -->
         <div class="card card-uyuy p-4 mb-4">
-            <h5 class="fw-bold font-heading mb-3">Item Parfum yang Dipesan</h5>
+            <h2 class="h5 fw-bold font-heading mb-3">Item Parfum yang Dipesan</h2>
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
                     <thead class="table-light small">
@@ -209,7 +207,7 @@
 
         <!-- Order Status Histories -->
         <div class="card card-uyuy p-4">
-            <h5 class="fw-bold font-heading mb-3"><i class="bi bi-clock-history me-2 text-mocha"></i> Riwayat Perubahan Status (Audit Trail)</h5>
+            <h2 class="h5 fw-bold font-heading mb-3"><i class="bi bi-clock-history me-2 text-mocha" aria-hidden="true"></i> Riwayat Perubahan Status (Audit Trail)</h2>
             <div class="table-responsive">
                 <table class="table table-sm align-middle mb-0 small">
                     <thead class="table-light">
@@ -245,7 +243,7 @@
     <div class="col-lg-4">
         <!-- Customer Details -->
         <div class="card card-uyuy p-4 mb-4">
-            <h6 class="fw-bold font-heading mb-3"><i class="bi bi-person-lines-fill me-2 text-mocha"></i> Data Pemesan</h6>
+            <h2 class="h6 fw-bold font-heading mb-3"><i class="bi bi-person-lines-fill me-2 text-mocha" aria-hidden="true"></i> Data Pemesan</h2>
             <div class="small">
                 <div class="mb-2">
                     <span class="text-muted d-block">Nama Lengkap:</span>
@@ -307,11 +305,7 @@
                 </div>
                 <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
                     <span class="text-muted">Status Bukti</span>
-                    @if($order->payment && $order->payment->proof_file_path)
-                        <x-status-badge :status="$order->payment->verification_status" />
-                    @else
-                        <x-status-badge status="Belum Diunggah" />
-                    @endif
+                    <x-proof-status-badge :payment="$order->payment" variant="admin" />
                 </div>
                 @if($order->payment?->uploaded_at)
                     <div class="d-flex justify-content-between gap-2 mb-0">

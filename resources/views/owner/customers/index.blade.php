@@ -4,6 +4,11 @@
 
 @section('content')
 <section class="owner-customer-page" aria-labelledby="ownerCustomerTitle">
+    <x-breadcrumb variant="workspace" :items="[
+        ['label' => 'Owner', 'url' => route('owner.dashboard')],
+        ['label' => 'Data Pelanggan'],
+    ]" />
+
     <header class="owner-customer-header">
         <div>
             <p class="owner-recap-eyebrow">OWNER / PELANGGAN</p>
@@ -74,7 +79,7 @@
                             </td>
                             <td>{{ $customer->user?->email ?? '—' }}</td>
                             <td>{{ $customer->city ?: '—' }}</td>
-                            <td class="text-end">{{ number_format($customer->orders_count, 0, ',', '.') }}</td>
+                            <td class="text-end admin-table-amount">{{ number_format($customer->orders_count, 0, ',', '.') }}</td>
                             <td>{{ $customer->created_at->format('d M Y') }}</td>
                         </tr>
                     @empty

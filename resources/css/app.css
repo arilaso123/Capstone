@@ -1,4 +1,17 @@
+/* ==========================================================================
+   Uyuy Jastip — Vite CSS Entry Point (Editorial Stone v2.1)
+   Strict deterministic cascade: Vendor -> Tokens -> Base -> Components ->
+   Storefront -> Customer -> Workspace -> Responsive -> Print
+   ========================================================================== */
+
 @import 'bootstrap/dist/css/bootstrap.min.css';
 @import 'bootstrap-icons/font/bootstrap-icons.css';
-@import './uyuy-theme.css';
 
+@import './tokens.css';
+@import './base.css';
+@import './components.css';
+@import './storefront.css';
+@import './customer.css';
+@import './workspace.css';
+@import './responsive.css';
+@import './print.css';

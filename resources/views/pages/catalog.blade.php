@@ -6,11 +6,10 @@
 @php($canOrder = $activePo && $activePo->isOrderableNow())
 
 <div class="container catalog-page py-4">
-    <nav class="product-breadcrumb" aria-label="Breadcrumb">
-        <a href="{{ route('home') }}">Beranda</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Katalog parfum</span>
-    </nav>
+    <x-breadcrumb variant="public" :items="[
+        ['label' => 'Beranda', 'url' => route('home')],
+        ['label' => 'Katalog parfum'],
+    ]" />
 
     <header class="catalog-header">
         <div>
@@ -21,7 +20,7 @@
         <a href="{{ route('po.info') }}" class="catalog-po-link">Cara kerja pre-order <span aria-hidden="true">→</span></a>
     </header>
 
-    <section class="catalog-po-status" aria-label="Status pemesanan pre-order">
+    <section @class(['catalog-po-status', 'is-open' => $canOrder]) aria-label="Status pemesanan pre-order">
         <div>
             <p class="home-eyebrow">STATUS CHECKOUT</p>
             @if($canOrder)
@@ -153,9 +152,9 @@
             @endforeach
         </div>
         @if($products->hasPages())
-            <nav class="catalog-pagination" aria-label="Navigasi halaman katalog">
+            <div class="catalog-pagination">
                 {{ $products->links() }}
-            </nav>
+            </div>
         @endif
     @else
         <div class="home-empty-state catalog-empty-state">

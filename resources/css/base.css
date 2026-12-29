@@ -1,0 +1,209 @@
+/* ==========================================================================
+   Uyuy Jastip — Base Foundation, Typography, Accessibility & Utility Sync
+   ========================================================================== */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    color-scheme: light;
+    max-width: 100%;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+    scroll-padding-top: 92px;
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow-x: clip;
+    background-color: var(--color-canvas);
+    color: var(--color-soot);
+    font: var(--font-weight-regular) var(--text-body-sm)/var(--line-body) var(--font-ui);
+    letter-spacing: var(--tracking-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+main.main-content {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    scroll-margin-top: 92px;
+}
+
+main#main-content:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* Accessible Skip Link (WCAG 2.2 AA — visible on keyboard focus) */
+.skip-link {
+    position: fixed;
+    top: .75rem;
+    left: .75rem;
+    z-index: 1200;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: .55rem 1.05rem;
+    border-radius: var(--radius-button);
+    border: 2px solid var(--color-surface);
+    background: var(--color-soot);
+    color: var(--color-surface);
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    box-shadow: var(--shadow-elevated);
+    transform: translateY(-220%);
+    transition: transform var(--duration-state) ease;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+    color: var(--color-surface);
+    text-decoration: none;
+    transform: translateY(0);
+    outline: var(--border-width-focus) solid var(--color-soot);
+    outline-offset: 2px;
+}
+
+/* Typography Hierarchy */
+h1, h2, h3, h4, h5, h6, .font-heading {
+    color: var(--color-soot);
+    font-family: var(--font-ui);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-subheading);
+    line-height: var(--line-subheading);
+    text-wrap: balance;
+    scroll-margin-top: 92px;
+}
+
+h1, .display-1, .display-2, .display-3, .display-4, .display-5, .display-6 {
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--line-heading);
+}
+
+strong, b, .fw-bold {
+    font-weight: var(--font-weight-semibold);
+}
+
+.fw-semibold, .fw-medium {
+    font-weight: var(--font-weight-medium);
+}
+
+p {
+    color: inherit;
+}
+
+a {
+    color: var(--color-soot);
+    text-underline-offset: .22em;
+}
+
+a:hover {
+    color: var(--color-graphite);
+    text-decoration: underline;
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+/* Native select/option legibility across Windows & macOS dark/light chrome */
+select,
+select option {
+    background-color: var(--color-workspace-surface);
+    color: var(--color-soot);
+}
+
+/* Global Keyboard Accessibility Focus Ring (Wave 1A preserved) */
+:focus-visible {
+    outline: var(--border-width-focus) solid var(--color-soot);
+    outline-offset: 2px;
+}
+
+::selection {
+    color: var(--color-surface);
+    background: var(--color-graphite);
+}
+
+/* Cross-device touch ergonomics & momentum scroll */
+a, button, input, select, textarea, label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.table-responsive {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.table-responsive,
+.dashboard-sidebar,
+.customer-portal-nav {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+}
+
+/* Container Geometry */
+.container {
+    max-width: var(--container-wide);
+    padding-inline: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+/* Bootstrap Helper & Semantic Text Harmonization (driven by --bs-* tokens, zero !important spam) */
+.small {
+    font-size: var(--text-caption);
+}
+
+.form-text {
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+    line-height: 1.5;
+}
+
+.invalid-feedback {
+    color: var(--color-accent-clay);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-medium);
+}
+
+.valid-feedback {
+    color: var(--color-accent-sage);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-medium);
+}
+
+.text-white-50 {
+    color: rgba(250, 249, 246, .82);
+}
+
+.text-warning {
+    color: var(--color-accent-warm-ink);
+}
+
+.dropdown-divider,
+hr {
+    border-color: var(--color-line);
+}
+
+/* Bootstrap modal scroll containment & z-index token alignment */
+.modal {
+    z-index: var(--z-modal);
+    overscroll-behavior: contain;
+}
+
+.modal-body {
+    overscroll-behavior: contain;
+}

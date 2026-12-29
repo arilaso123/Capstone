@@ -4,11 +4,10 @@
 
 @section('content')
 <section class="owner-dashboard-page" aria-labelledby="ownerDashboardTitle">
-    <nav class="workspace-breadcrumb" aria-label="Breadcrumb">
-        <span>Owner</span>
-        <span aria-hidden="true">/</span>
-        <span>Dashboard Eksekutif</span>
-    </nav>
+    <x-breadcrumb variant="workspace" :items="[
+        ['label' => 'Owner'],
+        ['label' => 'Dashboard Eksekutif'],
+    ]" />
 
     <header class="owner-dashboard-header">
         <div>
@@ -43,7 +42,7 @@
                 <x-status-badge :status="$activePo->status" />
                 <form action="{{ route('owner.po-periods.status.toggle', $activePo->id) }}" method="POST">
                     @csrf
-                    <button type="submit" class="btn btn-outline-secondary" data-confirm="Tutup periode PO ini? Pelanggan tidak akan dapat membuat pesanan baru setelah periode ditutup.">
+                    <button type="submit" class="btn btn-outline-danger" data-confirm="Tutup periode PO ini? Pelanggan tidak akan dapat membuat pesanan baru setelah periode ditutup." data-confirm-title="Tutup periode pre-order" data-confirm-label="Ya, tutup periode" data-confirm-variant="danger">
                         <i class="bi bi-lock" aria-hidden="true"></i> Tutup periode
                     </button>
                 </form>

@@ -17,9 +17,9 @@
 
         <div class="home-hero-visual">
             <div class="home-hero-media">
-                <img src="{{ asset('images/hero-perfume.jpg') }}" alt="Pilihan parfum yang tersedia melalui Uyuy Jastip" class="home-hero-image" fetchpriority="high">
+                <img src="{{ asset('images/hero-perfume.jpg') }}" alt="Pilihan parfum yang tersedia melalui Uyuy Jastip" width="960" height="600" class="home-hero-image" fetchpriority="high" decoding="async">
             </div>
-            <aside class="home-period-card" aria-label="Informasi periode pre-order">
+            <aside @class(['home-period-card', 'is-open' => $activePo && $activePo->isOrderableNow()]) aria-label="Informasi periode pre-order">
                 <p class="home-eyebrow">PERIODE PRE-ORDER</p>
                 @if($activePo)
                     <div class="home-period-heading">

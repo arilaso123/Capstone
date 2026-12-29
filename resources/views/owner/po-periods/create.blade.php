@@ -4,13 +4,11 @@
 
 @section('content')
 <section class="owner-form-page" aria-labelledby="poCreateTitle">
-    <nav class="owner-form-breadcrumb" aria-label="Breadcrumb">
-        <a href="{{ route('owner.dashboard') }}">Dashboard</a>
-        <span aria-hidden="true">/</span>
-        <a href="{{ route('owner.po-periods.index') }}">Periode PO</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Buat periode</span>
-    </nav>
+    <x-breadcrumb variant="form" :items="[
+        ['label' => 'Dashboard', 'url' => route('owner.dashboard')],
+        ['label' => 'Periode PO', 'url' => route('owner.po-periods.index')],
+        ['label' => 'Buat periode'],
+    ]" />
 
     <header class="owner-form-header">
         <div>

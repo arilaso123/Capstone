@@ -7,7 +7,7 @@
     <div class="auth-card-column auth-card-column-wide">
         <section class="auth-card" aria-labelledby="register-heading">
             <header class="auth-card-header">
-                <img src="{{ asset('images/logo-emblem.png') }}" alt="Uyuy Jastip" class="auth-brand-mark">
+                <img src="{{ asset('images/logo-emblem.png') }}" alt="Uyuy Jastip" width="56" height="56" class="auth-brand-mark">
                 <p class="home-eyebrow">Pendaftaran</p>
                 <h1 id="register-heading">Buat akun pelanggan</h1>
                 <p>Daftar untuk membuat pesanan pre-order dan memantau perkembangannya.</p>
@@ -16,46 +16,75 @@
             <form action="{{ route('register.post') }}" method="POST" class="auth-form auth-register-form">
                 @csrf
                 <div class="auth-register-grid">
-                    <div class="customer-checkout-field">
-                        <label for="name">Nama lengkap <span aria-hidden="true">*</span></label>
-                        <input type="text" id="name" name="name" value="{{ old('name') }}" autocomplete="name" required placeholder="Nama lengkap Anda" aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}" @if($errors->has('name')) aria-describedby="name-error" @endif>
-                        @error('name')<p class="customer-checkout-error" id="name-error">{{ $message }}</p>@enderror
-                    </div>
-                    <div class="customer-checkout-field">
-                        <label for="email">Alamat email <span aria-hidden="true">*</span></label>
-                        <input type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="email" required placeholder="nama@email.com" aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" @if($errors->has('email')) aria-describedby="email-error" @endif>
-                        @error('email')<p class="customer-checkout-error" id="email-error">{{ $message }}</p>@enderror
-                    </div>
-                    <div class="customer-checkout-field">
-                        <label for="phone_number">Nomor WhatsApp <span aria-hidden="true">*</span></label>
-                        <input type="tel" id="phone_number" name="phone_number" value="{{ old('phone_number') }}" autocomplete="tel" required placeholder="08123456789" aria-invalid="{{ $errors->has('phone_number') ? 'true' : 'false' }}" aria-describedby="{{ $errors->has('phone_number') ? 'phone-help phone-error' : 'phone-help' }}">
-                        <small id="phone-help">Gunakan nomor aktif untuk konfirmasi pesanan dan pengiriman.</small>
-                        @error('phone_number')<p class="customer-checkout-error" id="phone-error">{{ $message }}</p>@enderror
-                    </div>
-                    <div class="customer-checkout-field">
-                        <label for="city">Kota atau kabupaten</label>
-                        <input type="text" id="city" name="city" value="{{ old('city') }}" autocomplete="address-level2" placeholder="Contoh: Bandung" aria-invalid="{{ $errors->has('city') ? 'true' : 'false' }}" @if($errors->has('city')) aria-describedby="city-error" @endif>
-                        @error('city')<p class="customer-checkout-error" id="city-error">{{ $message }}</p>@enderror
-                    </div>
-                    <div class="customer-checkout-field">
-                        <label for="postal_code">Kode pos <span class="customer-checkout-optional">Opsional</span></label>
-                        <input type="text" id="postal_code" name="postal_code" value="{{ old('postal_code') }}" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" autocomplete="postal-code" placeholder="40123" aria-invalid="{{ $errors->has('postal_code') ? 'true' : 'false' }}" @if($errors->has('postal_code')) aria-describedby="postal-code-error" @endif>
-                        @error('postal_code')<p class="customer-checkout-error" id="postal-code-error">{{ $message }}</p>@enderror
-                    </div>
+                    <x-input
+                        variant="editorial"
+                        name="name"
+                        label="Nama lengkap"
+                        autocomplete="name"
+                        placeholder="Nama lengkap Anda"
+                        required
+                    />
+                    <x-input
+                        variant="editorial"
+                        name="email"
+                        label="Alamat email"
+                        type="email"
+                        autocomplete="email"
+                        spellcheck="false"
+                        placeholder="nama@email.com"
+                        required
+                    />
+                    <x-input
+                        variant="editorial"
+                        name="phone_number"
+                        label="Nomor WhatsApp"
+                        type="tel"
+                        autocomplete="tel"
+                        placeholder="08123456789"
+                        hint="Gunakan nomor aktif untuk konfirmasi pesanan dan pengiriman."
+                        required
+                    />
+                    <x-input
+                        variant="editorial"
+                        name="city"
+                        label="Kota atau kabupaten"
+                        autocomplete="address-level2"
+                        placeholder="Contoh: Bandung"
+                    />
+                    <x-input
+                        variant="editorial"
+                        name="postal_code"
+                        label="Kode pos"
+                        inputmode="numeric"
+                        maxlength="5"
+                        pattern="[0-9]{5}"
+                        autocomplete="postal-code"
+                        placeholder="40123"
+                        optional
+                    />
                     <div class="customer-checkout-field auth-register-address">
                         <label for="address">Alamat pengiriman <span class="customer-checkout-optional">Opsional</span></label>
-                        <textarea id="address" name="address" rows="3" autocomplete="street-address" placeholder="Jalan, nomor rumah, RT/RW, kelurahan, dan kecamatan" aria-invalid="{{ $errors->has('address') ? 'true' : 'false' }}" @if($errors->has('address')) aria-describedby="address-error" @endif>{{ old('address') }}</textarea>
-                        @error('address')<p class="customer-checkout-error" id="address-error">{{ $message }}</p>@enderror
+                        <textarea id="address" name="address" rows="3" autocomplete="street-address" placeholder="Jalan, nomor rumah, RT/RW, kelurahan, dan kecamatan" aria-invalid="{{ $errors->has('address') ? 'true' : 'false' }}" @if($errors->has('address')) aria-describedby="address-error" @endif @class(['is-invalid' => $errors->has('address')])>{{ old('address') }}</textarea>
+                        @error('address')<div class="customer-checkout-error" id="address-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ $message }}</span></div>@enderror
                     </div>
-                    <div class="customer-checkout-field">
-                        <label for="password">Kata sandi <span aria-hidden="true">*</span></label>
-                        <input type="password" id="password" name="password" autocomplete="new-password" required placeholder="Minimal 8 karakter" aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}" @if($errors->has('password')) aria-describedby="password-error" @endif>
-                        @error('password')<p class="customer-checkout-error" id="password-error">{{ $message }}</p>@enderror
-                    </div>
-                    <div class="customer-checkout-field">
-                        <label for="password_confirmation">Konfirmasi kata sandi <span aria-hidden="true">*</span></label>
-                        <input type="password" id="password_confirmation" name="password_confirmation" autocomplete="new-password" required placeholder="Ulangi kata sandi">
-                    </div>
+                    <x-input
+                        variant="editorial"
+                        name="password"
+                        label="Kata sandi"
+                        type="password"
+                        autocomplete="new-password"
+                        placeholder="Minimal 8 karakter"
+                        required
+                    />
+                    <x-input
+                        variant="editorial"
+                        name="password_confirmation"
+                        label="Konfirmasi kata sandi"
+                        type="password"
+                        autocomplete="new-password"
+                        placeholder="Ulangi kata sandi"
+                        required
+                    />
                 </div>
 
                 <label class="auth-terms"><input type="checkbox" id="terms" required><span>Saya memahami bahwa pembayaran diverifikasi secara manual oleh Admin dan persetujuan akun tunduk pada ketentuan layanan.</span></label>

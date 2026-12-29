@@ -15,13 +15,11 @@
 @endphp
 
 <div class="container product-detail-page py-4" aria-labelledby="productTitle">
-    <nav class="product-breadcrumb" aria-label="Breadcrumb">
-        <a href="{{ route('home') }}">Beranda</a>
-        <span aria-hidden="true">/</span>
-        <a href="{{ route('catalog') }}">Katalog Parfum</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{{ $product->name }}</span>
-    </nav>
+    <x-breadcrumb variant="public" :items="[
+        ['label' => 'Beranda', 'url' => route('home')],
+        ['label' => 'Katalog Parfum', 'url' => route('catalog')],
+        ['label' => $product->name],
+    ]" />
 
     <div class="row g-4 g-xl-5 align-items-start">
         <div class="col-lg-5">
@@ -33,7 +31,7 @@
                                 ? $product->image_path
                                 : asset('storage/' . $product->image_path);
                         @endphp
-                        <img src="{{ $imgSrc }}" alt="{{ $product->name }}" class="product-detail-image">
+                        <img src="{{ $imgSrc }}" alt="{{ $product->name }} — {{ $product->brand ?? 'In Parfume' }}" width="640" height="640" class="product-detail-image" fetchpriority="high" decoding="async">
                     @else
                         <div class="product-detail-image-placeholder">
                             <i class="bi bi-droplet" aria-hidden="true"></i>
@@ -100,7 +98,10 @@
                                             >
                                             <label class="product-size-card" for="size{{ $variant->size_ml }}">
                                                 <span class="product-size-card-head">
-                                                    <span class="product-size-name">{{ $variant->size_ml }} ml</span>
+                                                    <span class="product-size-name">
+                                                        <i class="bi bi-check-circle-fill product-size-check" aria-hidden="true"></i>
+                                                        {{ $variant->size_ml }} ml
+                                                    </span>
                                                     @if((int) $variant->size_ml === 60)
                                                         <span class="product-size-tag">Favorit</span>
                                                     @endif
@@ -160,7 +161,10 @@
                                             >
                                             <label class="product-size-card" for="size{{ $variant->size_ml }}">
                                                 <span class="product-size-card-head">
-                                                    <span class="product-size-name">{{ $variant->size_ml }} ml</span>
+                                                    <span class="product-size-name">
+                                                        <i class="bi bi-check-circle-fill product-size-check" aria-hidden="true"></i>
+                                                        {{ $variant->size_ml }} ml
+                                                    </span>
                                                     @if((int) $variant->size_ml === 60)
                                                         <span class="product-size-tag">Favorit</span>
                                                     @endif

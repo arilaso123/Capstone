@@ -21,7 +21,7 @@ const DEFAULT_CONFIG = {
     ease: 'power3.out',
     y: 26,
     start: 'top 85%',
-    toggleActions: 'play none none reverse'
+    toggleActions: 'play none none none'
 };
 
 /**
@@ -187,14 +187,17 @@ const initHeading = (heading) => {
         y: config.y
     });
 
-    // Create trigger-based timeline
+    // Create trigger-based timeline (reveal once — never reverse-hide on upward scroll)
     const timeline = gsap.timeline({
         scrollTrigger: {
             trigger: heading,
             start: config.start,
             toggleActions: config.toggleActions,
-            fastScrollEnd: true,
+            once: true,
             invalidateOnRefresh: true
+        },
+        onComplete: () => {
+            timeline.scrollTrigger?.kill();
         }
     });
 
@@ -204,7 +207,7 @@ const initHeading = (heading) => {
         duration: config.duration,
         stagger: config.stagger,
         ease: config.ease,
-        clearProps: 'willChange'
+        clearProps: 'opacity,transform,willChange'
     });
 
     // Record in WeakMap registry for safe lifecycle management

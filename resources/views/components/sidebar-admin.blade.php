@@ -20,7 +20,7 @@
     <!-- Navigation Menu -->
     <div class="sidebar-nav-section">
         <div class="sidebar-heading">Menu Operasional</div>
-        <nav class="nav flex-column" aria-label="Navigasi Admin">
+        <nav class="nav flex-row flex-lg-column" aria-label="Navigasi Admin">
             <a class="sidebar-menu-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>
                 <i class="bi bi-speedometer2" aria-hidden="true"></i>
                 <span>Dashboard Operasional</span>

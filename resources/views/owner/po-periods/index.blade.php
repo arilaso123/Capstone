@@ -4,11 +4,16 @@
 
 @section('content')
 <section class="owner-dashboard-page" aria-labelledby="ownerPeriodsTitle">
+<x-breadcrumb variant="workspace" :items="[
+    ['label' => 'Owner', 'url' => route('owner.dashboard')],
+    ['label' => 'Periode PO'],
+]" />
+
 <header class="workspace-page-header">
     <div>
         <p class="owner-recap-eyebrow">OWNER / PERIODE PRE-ORDER</p>
         <h1 id="ownerPeriodsTitle">Manajemen periode pre-order</h1>
-        <p>Wewenang khusus Owner untuk membuat, membuka, dan menutup periode siklus pesanan (FR-04).</p>
+        <p>Buat jadwal mingguan, buka, atau tutup periode siklus pesanan pre-order pelanggan.</p>
     </div>
     <div class="d-flex gap-2">
         <a href="{{ route('owner.po-periods.create') }}" class="btn btn-dark">
@@ -33,7 +38,7 @@
             </thead>
             <tbody>
                 @forelse($poPeriods as $period)
-                    <tr>
+                    <tr @class(['owner-period-row-active' => $period->isOrderableNow()])>
                         <td>
                             <strong>{{ $period->name }}</strong>
                             <div class="text-muted small">ID #{{ $period->id }} · {{ $period->orders_count }} Pesanan Masuk</div>
@@ -48,8 +53,8 @@
                                 <div class="small text-muted mt-1">Di luar rentang tanggal WIB</div>
                             @endif
                         </td>
-                        <td class="small text-muted">{{ $period->notes ?? '-' }}</td>
-                        <td><span class="badge-uyuy badge-po-closed">{{ $period->creator?->name ?? 'Owner' }}</span></td>
+                        <td class="small text-muted owner-period-notes-cell">{{ $period->notes ?? '-' }}</td>
+                        <td><span class="badge-uyuy badge-po-closed owner-creator-pill" title="{{ $period->creator?->name ?? 'Owner' }}">{{ $period->creator?->name ?? 'Owner' }}</span></td>
                         <td class="text-end">
                             <div class="d-inline-flex flex-wrap justify-content-end gap-1 align-items-center">
                                 <a href="{{ route('owner.po-periods.edit', $period->id) }}" class="btn btn-sm btn-outline-secondary" title="Edit periode">
@@ -61,11 +66,11 @@
                                 <form action="{{ route('owner.po-periods.status.toggle', $period->id) }}" method="POST" class="d-inline">
                                     @csrf
                                     @if($period->isOpen())
-                                        <button type="submit" class="btn btn-sm btn-outline-secondary" data-confirm="Tutup periode {{ $period->name }}? Pelanggan tidak akan bisa checkout lagi di batch ini.">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Tutup periode {{ $period->name }}? Pelanggan tidak akan bisa checkout lagi di batch ini." data-confirm-title="Tutup periode pre-order" data-confirm-label="Ya, tutup PO" data-confirm-variant="danger">
                                             <i class="bi bi-lock me-1" aria-hidden="true"></i> Tutup PO
                                         </button>
                                     @else
-                                        <button type="submit" class="btn btn-sm btn-dark" data-confirm="Buka periode {{ $period->name }}? Periode PO yang sedang buka lainnya akan otomatis ditutup.">
+                                        <button type="submit" class="btn btn-sm btn-success" data-confirm="Buka periode {{ $period->name }}? Periode PO yang sedang buka lainnya akan otomatis ditutup." data-confirm-title="Buka periode pre-order" data-confirm-label="Ya, buka PO" data-confirm-variant="success">
                                             <i class="bi bi-unlock me-1" aria-hidden="true"></i> Buka PO
                                         </button>
                                     @endif

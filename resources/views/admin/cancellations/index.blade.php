@@ -4,6 +4,11 @@
 
 @section('content')
 <div class="admin-cancellations-page">
+    <x-breadcrumb variant="workspace" :items="[
+        ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+        ['label' => 'Pembatalan'],
+    ]" />
+
     <header class="admin-cancellations-header">
         <div>
             <p class="home-eyebrow">Tugas operasional</p>
@@ -32,7 +37,7 @@
                                 <td>{{ $cancellation->order?->customer?->full_name ?? $cancellation->order?->recipient_name ?? '—' }}</td>
                                 <td><span class="admin-cancellation-reason" title="{{ $cancellation->reason }}">{{ $cancellation->reason }}</span></td>
                                 <td>{{ $cancellation->created_at->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</td>
-                                <td><span class="admin-cancellation-status">{{ $cancellation->status }}</span></td>
+                                <td><x-status-badge :status="$cancellation->status" /></td>
                                 <td class="text-end"><a class="admin-cancellation-action" href="{{ route('admin.cancellations.show', $cancellation->id) }}">{{ $cancellation->isPending() ? 'Tinjau permohonan' : 'Lihat detail' }} <span aria-hidden="true">→</span></a></td>
                             </tr>
                         @endforeach
@@ -45,7 +50,7 @@
     </section>
 
     @if($cancellations->hasPages())
-        <nav class="admin-cancellations-pagination" aria-label="Navigasi halaman permohonan">{{ $cancellations->withQueryString()->links() }}</nav>
+        <div class="admin-cancellations-pagination">{{ $cancellations->withQueryString()->links() }}</div>
     @endif
 </div>
 @endsection

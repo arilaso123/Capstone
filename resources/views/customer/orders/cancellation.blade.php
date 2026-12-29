@@ -4,15 +4,13 @@
 
 @section('content')
 <div class="container py-5 customer-cancellation-page">
-    <nav aria-label="Breadcrumb" class="customer-checkout-breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('customer.dashboard') }}">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('customer.orders.index') }}">Pesanan Saya</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('customer.orders.show', $order->id) }}">{{ $order->order_number }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Pembatalan</li>
-        </ol>
-    </nav>
+    <x-breadcrumb variant="customer" :items="[
+        ['label' => 'Beranda', 'url' => route('home')],
+        ['label' => 'Dashboard', 'url' => route('customer.dashboard')],
+        ['label' => 'Pesanan Saya', 'url' => route('customer.orders.index')],
+        ['label' => $order->order_number, 'url' => route('customer.orders.show', $order->id)],
+        ['label' => 'Pembatalan'],
+    ]" />
 
     <x-customer-portal-nav />
 

@@ -6,13 +6,11 @@
 <div class="admin-cancellation-detail">
 <header class="workspace-page-header">
     <div>
-        <nav aria-label="Breadcrumb">
-            <ol class="breadcrumb mb-1 small">
-                <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('admin.cancellations.index') }}">Pembatalan</a></li>
-                <li class="breadcrumb-item active" aria-current="page">{{ $cancellation->order?->order_number ?? '' }}</li>
-            </ol>
-        </nav>
+        <x-breadcrumb variant="workspace" :items="[
+            ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+            ['label' => 'Pembatalan', 'url' => route('admin.cancellations.index')],
+            ['label' => $cancellation->order?->order_number ?? 'Detail'],
+        ]" />
         <h1>Tinjau permohonan pembatalan</h1>
     </div>
     <a href="{{ route('admin.cancellations.index') }}" class="workspace-back-link">
@@ -91,7 +89,7 @@
                     Bukti transfer sebelumnya ditolak. Pastikan mutasi bank sudah direkonsiliasi dan isi catatan keputusan sebelum menyetujui pembatalan.
                 </div>
             @endif
-            <form action="{{ route('admin.cancellations.decide.post', $cancellation->id) }}" method="POST" enctype="multipart/form-data">
+            <form action="{{ route('admin.cancellations.decide.post', $cancellation->id) }}" method="POST" enctype="multipart/form-data" data-confirm="Simpan dan kirim keputusan pembatalan ini? Keputusan yang disimpan bersifat final." data-confirm-title="Simpan keputusan pembatalan" data-confirm-label="Ya, simpan keputusan" data-confirm-variant="danger">
                 @csrf
 
                 <div class="mb-3">
@@ -115,27 +113,27 @@
                         </div>
                     </div>
                     @error('status')
-                        <div class="text-danger small mt-1" id="cancellation-status-error">{{ $message }}</div>
+                        <div class="text-danger small mt-1" id="cancellation-status-error" role="alert"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $message }}</div>
                     @enderror
                 </div>
 
                 @if($isPaidOrder)
                     <div class="row g-3 mb-4 p-3 rounded bg-light border">
                         <div class="col-md-6">
-                            <label for="refund_amount" class="form-label small fw-semibold">Nominal refund (Rp) <span class="text-danger">*</span></label>
+                            <label for="refund_amount" class="form-label small fw-semibold">Nominal refund (Rp) <span class="text-danger" aria-hidden="true">*</span></label>
                             <input type="number" id="refund_amount" name="refund_amount" class="form-control @error('refund_amount') is-invalid @enderror" min="0.01" step="0.01" value="{{ old('refund_amount', $cancellation->order->payment?->amount) }}" aria-invalid="{{ $errors->has('refund_amount') ? 'true' : 'false' }}" @if($errors->has('refund_amount')) aria-describedby="refund-amount-error" @endif>
-                            @error('refund_amount')<div class="invalid-feedback" id="refund-amount-error">{{ $message }}</div>@enderror
+                            @error('refund_amount')<div class="invalid-feedback" id="refund-amount-error" role="alert"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-6">
-                            <label for="refund_reference" class="form-label small fw-semibold">Referensi transfer refund <span class="text-danger">*</span></label>
+                            <label for="refund_reference" class="form-label small fw-semibold">Referensi transfer refund <span class="text-danger" aria-hidden="true">*</span></label>
                             <input type="text" id="refund_reference" name="refund_reference" class="form-control @error('refund_reference') is-invalid @enderror" maxlength="100" value="{{ old('refund_reference') }}" aria-invalid="{{ $errors->has('refund_reference') ? 'true' : 'false' }}" @if($errors->has('refund_reference')) aria-describedby="refund-reference-error" @endif>
-                            @error('refund_reference')<div class="invalid-feedback" id="refund-reference-error">{{ $message }}</div>@enderror
+                            @error('refund_reference')<div class="invalid-feedback" id="refund-reference-error" role="alert"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $message }}</div>@enderror
                         </div>
                         <div class="col-12">
-                            <label for="refund_proof" class="form-label small fw-semibold">Bukti transfer refund <span class="text-danger">*</span></label>
+                            <label for="refund_proof" class="form-label small fw-semibold">Bukti transfer refund <span class="text-danger" aria-hidden="true">*</span></label>
                             <input type="file" id="refund_proof" name="refund_proof" class="form-control @error('refund_proof') is-invalid @enderror" accept="image/jpeg,image/png,image/webp" aria-invalid="{{ $errors->has('refund_proof') ? 'true' : 'false' }}" aria-describedby="{{ $errors->has('refund_proof') ? 'refund-proof-help refund-proof-error' : 'refund-proof-help' }}">
                             <div class="form-text" id="refund-proof-help">JPG, PNG, atau WEBP. Maksimal 2 MB. Berkas disimpan privat.</div>
-                            @error('refund_proof')<div class="invalid-feedback" id="refund-proof-error">{{ $message }}</div>@enderror
+                            @error('refund_proof')<div class="invalid-feedback" id="refund-proof-error" role="alert"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $message }}</div>@enderror
                         </div>
                     </div>
                 @endif
@@ -143,17 +141,17 @@
                 <div class="mb-4">
                     @php($reconciliationNoteRequired = $cancellation->order?->payment?->isRejected() && $cancellation->order?->payment?->proof_file_path)
                     <label for="admin_notes" class="form-label small fw-semibold">Catatan Keputusan Admin untuk Pelanggan <span class="text-danger">(wajib jika ditolak{{ $reconciliationNoteRequired ? ' atau menyetujui setelah bukti ditolak' : '' }})</span></label>
-                    <textarea class="form-control" id="admin_notes" name="admin_notes" rows="3" maxlength="500" {{ $reconciliationNoteRequired ? 'required' : '' }} placeholder="Tuliskan hasil pemeriksaan mutasi atau alasan keputusan..." aria-invalid="{{ $errors->has('admin_notes') ? 'true' : 'false' }}" aria-describedby="{{ $errors->has('admin_notes') ? 'admin-notes-help admin-notes-error' : 'admin-notes-help' }}">{{ old('admin_notes', $cancellation->admin_notes) }}</textarea>
+                    <textarea class="form-control @error('admin_notes') is-invalid @enderror" id="admin_notes" name="admin_notes" rows="3" maxlength="500" {{ $reconciliationNoteRequired ? 'required' : '' }} placeholder="Tuliskan hasil pemeriksaan mutasi atau alasan keputusan..." aria-invalid="{{ $errors->has('admin_notes') ? 'true' : 'false' }}" aria-describedby="{{ $errors->has('admin_notes') ? 'admin-notes-help admin-notes-error' : 'admin-notes-help' }}">{{ old('admin_notes', $cancellation->admin_notes) }}</textarea>
                     <div class="form-text small" id="admin-notes-help">Catatan ini akan dapat dilihat oleh pelanggan di riwayat pesanannya.</div>
                     @error('admin_notes')
-                        <div class="text-danger small mt-1" id="admin-notes-error">{{ $message }}</div>
+                        <div class="text-danger small mt-1" id="admin-notes-error" role="alert"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $message }}</div>
                     @enderror
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center">
                     <a href="{{ route('admin.cancellations.index') }}" class="btn btn-outline-secondary">Kembali</a>
                     <button type="submit" class="btn btn-mocha px-4">
-                        <i class="bi bi-send-check me-1"></i> Simpan & Kirim Keputusan
+                        <i class="bi bi-send-check me-1" aria-hidden="true"></i> Simpan & Kirim Keputusan
                     </button>
                 </div>
             </form>

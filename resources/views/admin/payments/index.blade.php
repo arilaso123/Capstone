@@ -4,6 +4,11 @@
 
 @section('content')
 <div class="admin-payments-page">
+<x-breadcrumb variant="workspace" :items="[
+    ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+    ['label' => 'Pembayaran'],
+]" />
+
 <header class="workspace-page-header">
     <div>
         <p class="home-eyebrow">ADMIN / PEMBAYARAN</p>
@@ -66,7 +71,7 @@
                         <td>Rp {{ number_format($payment->amount, 0, ',', '.') }}</td>
                         <td>{{ $payment->uploaded_at?->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i') ?? '-' }}</td>
                         <td>
-                            <x-status-badge :status="$payment->verification_status" />
+                            <x-proof-status-badge :payment="$payment" variant="admin" />
                         </td>
                         <td class="text-end">
                             <a href="{{ route('admin.payments.verify', $payment->id) }}" class="btn btn-sm {{ $payment->isPending() ? 'btn-mocha' : 'btn-outline-secondary' }}">

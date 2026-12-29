@@ -4,13 +4,11 @@
 
 @section('content')
 <div class="container py-5 customer-checkout-page">
-    <nav aria-label="Breadcrumb" class="customer-checkout-breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('catalog') }}">Katalog Parfum</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Keranjang</li>
-        </ol>
-    </nav>
+    <x-breadcrumb variant="customer" :items="[
+        ['label' => 'Beranda', 'url' => route('home')],
+        ['label' => 'Katalog Parfum', 'url' => route('catalog')],
+        ['label' => 'Keranjang'],
+    ]" />
 
     @auth
         @if(auth()->user()->role === 'customer')
@@ -65,12 +63,18 @@
                     <span>{{ count($cart) }} varian</span>
                 </header>
 
+                <div id="cartSyncAlert" class="customer-cart-sync-alert" role="alert" aria-live="assertive" hidden>
+                    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                    <span data-cart-sync-message></span>
+                </div>
+                <p id="cartSyncStatus" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+
                 <div class="customer-cart-items">
                     @foreach($cart as $key => $item)
                         <article class="customer-cart-item" data-unit-price="{{ (int) $item['price'] }}">
                             <div class="customer-cart-item-image" aria-hidden="true">
                                 @if(!empty($item['image_path']))
-                                    <img src="{{ str_starts_with($item['image_path'], 'http') ? $item['image_path'] : asset('storage/' . $item['image_path']) }}" alt="" loading="lazy">
+                                    <img src="{{ str_starts_with($item['image_path'], 'http') ? $item['image_path'] : asset('storage/' . $item['image_path']) }}" alt="" width="64" height="64" loading="lazy">
                                 @else
                                     <span>{{ strtoupper(mb_substr($item['name'], 0, 1)) }}</span>
                                 @endif
@@ -85,13 +89,13 @@
                                         @method('PUT')
                                         <label for="quantity-{{ $loop->index }}">Jumlah</label>
                                         <div class="customer-cart-stepper">
-                                            <button type="button" class="customer-cart-stepper-btn" data-cart-step="minus" {{ $item['quantity'] <= 1 ? 'disabled' : '' }} aria-label="Kurangi jumlah {{ $item['name'] }}">−</button>
-                                            <input id="quantity-{{ $loop->index }}" class="customer-cart-stepper-input" type="number" name="quantity" value="{{ $item['quantity'] }}" min="1" max="50" inputmode="numeric" aria-label="Jumlah {{ $item['name'] }} ukuran {{ $item['size_ml'] }} ml">
-                                            <button type="button" class="customer-cart-stepper-btn" data-cart-step="plus" {{ $item['quantity'] >= 50 ? 'disabled' : '' }} aria-label="Tambah jumlah {{ $item['name'] }}">+</button>
+                                            <button type="button" class="customer-cart-stepper-btn" data-cart-step="minus" {{ $item['quantity'] <= 1 ? 'disabled' : '' }} aria-label="Kurangi jumlah {{ $item['name'] }} ukuran {{ $item['size_ml'] }} ml">−</button>
+                                            <input id="quantity-{{ $loop->index }}" class="customer-cart-stepper-input" type="number" name="quantity" value="{{ $item['quantity'] }}" data-confirmed-qty="{{ $item['quantity'] }}" min="1" max="50" inputmode="numeric" aria-label="Jumlah {{ $item['name'] }} ukuran {{ $item['size_ml'] }} ml">
+                                            <button type="button" class="customer-cart-stepper-btn" data-cart-step="plus" {{ $item['quantity'] >= 50 ? 'disabled' : '' }} aria-label="Tambah jumlah {{ $item['name'] }} ukuran {{ $item['size_ml'] }} ml">+</button>
                                         </div>
                                         <noscript><button type="submit" class="customer-cart-update">Perbarui</button></noscript>
                                     </form>
-                                    <form action="{{ route('customer.cart.remove', $key) }}" method="POST" data-confirm="Hapus varian ini dari keranjang?">
+                                    <form action="{{ route('customer.cart.remove', $key) }}" method="POST" data-confirm="Hapus {{ $item['name'] }} ({{ $item['size_ml'] }} ml) dari keranjang?" data-confirm-title="Hapus item dari keranjang" data-confirm-label="Ya, hapus item" data-confirm-variant="danger">
                                         @csrf
                                         <button type="submit" class="customer-cart-remove"><span aria-hidden="true">×</span> Hapus</button>
                                     </form>
@@ -99,7 +103,7 @@
                             </div>
                             <div class="customer-cart-item-price">
                                 <span>Rp {{ number_format($item['price'], 0, ',', '.') }} / botol</span>
-                                <strong data-cart-item-subtotal>Rp {{ number_format($item['price'] * $item['quantity'], 0, ',', '.') }}</strong>
+                                <strong data-cart-item-subtotal aria-live="polite" aria-atomic="true">Rp {{ number_format($item['price'] * $item['quantity'], 0, ',', '.') }}</strong>
                             </div>
                         </article>
                     @endforeach
@@ -107,7 +111,7 @@
 
                 <footer class="customer-cart-total">
                     <span>Subtotal parfum</span>
-                    <strong data-cart-grand-total>Rp {{ number_format($total, 0, ',', '.') }}</strong>
+                    <strong data-cart-grand-total aria-live="polite" aria-atomic="true">Rp {{ number_format($total, 0, ',', '.') }}</strong>
                 </footer>
             </section>
 
@@ -125,38 +129,38 @@
                     <div class="customer-checkout-field">
                         <label for="recipient_name">Nama penerima <span aria-hidden="true">*</span></label>
                         <input id="recipient_name" type="text" name="recipient_name" value="{{ old('recipient_name', auth()->user()->name) }}" autocomplete="name" required aria-invalid="{{ $errors->has('recipient_name') ? 'true' : 'false' }}" @if($errors->has('recipient_name')) aria-describedby="recipient-name-error" @endif>
-                        @error('recipient_name')<p class="customer-checkout-error" id="recipient-name-error">{{ $message }}</p>@enderror
+                        @error('recipient_name')<p class="customer-checkout-error" id="recipient-name-error" role="alert"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $message }}</p>@enderror
                     </div>
 
                     <div class="customer-checkout-field">
                         <label for="recipient_phone">Nomor WhatsApp <span aria-hidden="true">*</span></label>
                         <input id="recipient_phone" type="tel" name="recipient_phone" value="{{ old('recipient_phone', $customer?->phone_number ?? '') }}" autocomplete="tel" required aria-invalid="{{ $errors->has('recipient_phone') ? 'true' : 'false' }}" aria-describedby="{{ $errors->has('recipient_phone') ? 'recipient-phone-help recipient-phone-error' : 'recipient-phone-help' }}">
                         <small id="recipient-phone-help">Gunakan nomor yang dapat dihubungi untuk konfirmasi pesanan.</small>
-                        @error('recipient_phone')<p class="customer-checkout-error" id="recipient-phone-error">{{ $message }}</p>@enderror
+                        @error('recipient_phone')<p class="customer-checkout-error" id="recipient-phone-error" role="alert"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $message }}</p>@enderror
                     </div>
 
                     <div class="customer-checkout-field">
                         <label for="shipping_address">Alamat lengkap <span aria-hidden="true">*</span></label>
                         <textarea id="shipping_address" name="shipping_address" rows="4" autocomplete="street-address" placeholder="Jalan, nomor rumah, RT/RW, kelurahan, kecamatan, dan kota" required aria-invalid="{{ $errors->has('shipping_address') ? 'true' : 'false' }}" @if($errors->has('shipping_address')) aria-describedby="shipping-address-error" @endif>{{ old('shipping_address', trim(($customer?->default_address ?? '') . ($customer?->city ? ', ' . $customer->city : ''), ', ')) }}</textarea>
-                        @error('shipping_address')<p class="customer-checkout-error" id="shipping-address-error">{{ $message }}</p>@enderror
+                        @error('shipping_address')<p class="customer-checkout-error" id="shipping-address-error" role="alert"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $message }}</p>@enderror
                     </div>
 
                     <div class="customer-checkout-field">
                         <label for="shipping_postal_code">Kode pos <span class="customer-checkout-optional">Opsional</span></label>
                         <input id="shipping_postal_code" type="text" name="shipping_postal_code" value="{{ old('shipping_postal_code', $customer?->postal_code ?? '') }}" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" autocomplete="postal-code" aria-invalid="{{ $errors->has('shipping_postal_code') ? 'true' : 'false' }}" aria-describedby="{{ $errors->has('shipping_postal_code') ? 'postal-code-help postal-code-error' : 'postal-code-help' }}">
                         <small id="postal-code-help">Masukkan 5 digit kode pos jika tersedia.</small>
-                        @error('shipping_postal_code')<p class="customer-checkout-error" id="postal-code-error">{{ $message }}</p>@enderror
+                        @error('shipping_postal_code')<p class="customer-checkout-error" id="postal-code-error" role="alert"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $message }}</p>@enderror
                     </div>
 
                     <div class="customer-checkout-field">
                         <label for="customer_notes">Catatan <span class="customer-checkout-optional">Opsional</span></label>
                         <textarea id="customer_notes" name="customer_notes" rows="3" placeholder="Catatan untuk pesanan atau pengiriman" aria-invalid="{{ $errors->has('customer_notes') ? 'true' : 'false' }}" @if($errors->has('customer_notes')) aria-describedby="customer-notes-error" @endif>{{ old('customer_notes') }}</textarea>
-                        @error('customer_notes')<p class="customer-checkout-error" id="customer-notes-error">{{ $message }}</p>@enderror
+                        @error('customer_notes')<p class="customer-checkout-error" id="customer-notes-error" role="alert"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $message }}</p>@enderror
                     </div>
                 </section>
 
                 <section class="customer-checkout-summary" aria-label="Ringkasan tagihan">
-                    <div><span>Subtotal (<span data-cart-total-bottles>{{ array_sum(array_column($cart, 'quantity')) }}</span> botol)</span><strong data-cart-grand-total>Rp {{ number_format($total, 0, ',', '.') }}</strong></div>
+                    <div><span>Subtotal (<span data-cart-total-bottles aria-live="polite" aria-atomic="true">{{ array_sum(array_column($cart, 'quantity')) }}</span> botol)</span><strong data-cart-grand-total aria-live="polite" aria-atomic="true">Rp {{ number_format($total, 0, ',', '.') }}</strong></div>
                     <div><span>Ongkos kirim</span><span>Dihitung dan dikonfirmasi terpisah</span></div>
                     <p>Jumlah di atas adalah subtotal parfum. Ongkos kirim belum termasuk dan akan dikonfirmasi saat pemrosesan pesanan.</p>
                 </section>

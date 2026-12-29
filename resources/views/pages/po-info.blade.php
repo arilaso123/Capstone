@@ -4,11 +4,10 @@
 
 @section('content')
 <div class="container po-information-page py-4">
-    <nav class="product-breadcrumb" aria-label="Breadcrumb">
-        <a href="{{ route('home') }}">Beranda</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Informasi PO</span>
-    </nav>
+    <x-breadcrumb variant="public" :items="[
+        ['label' => 'Beranda', 'url' => route('home')],
+        ['label' => 'Informasi PO'],
+    ]" />
 
     <header class="po-information-header">
         <p class="home-eyebrow">JADWAL DAN PANDUAN</p>
@@ -27,7 +26,11 @@
                     : $upcomingPoPeriods->skip(1);
             @endphp
 
-            <section class="po-period-panel" aria-labelledby="poPeriodTitle">
+            <section @class([
+                'po-period-panel',
+                'is-open' => $activePo && $activePo->isOrderableNow(),
+                'is-upcoming' => !$activePo && (bool) $nextPo,
+            ]) aria-labelledby="poPeriodTitle">
                 @if($activePo)
                     <header class="po-period-panel-header">
                         <div>

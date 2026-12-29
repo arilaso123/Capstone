@@ -1,0 +1,1737 @@
+/* ==========================================================================
+   Uyuy Jastip — Customer Portal Styles (Editorial Stone v2.1)
+   Dashboard, Orders, Cart, Checkout, Order Detail, Payment Upload, Cancellation, Profile
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Customer Page Containers, Breadcrumb & Portal Sub-Navigation
+   -------------------------------------------------------------------------- */
+.customer-checkout-page,
+.customer-dashboard-page,
+.customer-orders-page,
+.customer-order-detail-page,
+.customer-payment-page,
+.customer-cancellation-page {
+    width: 100%;
+    max-width: min(var(--container-wide), 100%);
+    min-width: 0;
+}
+
+.customer-checkout-breadcrumb .breadcrumb {
+    margin-bottom: 1.15rem;
+    font-size: var(--text-meta);
+}
+
+.customer-checkout-breadcrumb a {
+    color: var(--color-muted);
+    text-decoration: none;
+    font-weight: var(--font-weight-medium);
+}
+
+.customer-checkout-breadcrumb a:hover {
+    color: var(--color-soot);
+    text-decoration: underline;
+}
+
+.customer-checkout-breadcrumb .active {
+    color: var(--color-soot);
+    font-weight: var(--font-weight-medium);
+}
+
+.customer-portal-nav {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    margin-bottom: 1.5rem;
+    padding: .35rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.customer-payment-attention-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    padding: 1.15rem 1.35rem;
+    background: var(--color-accent-warm-bg);
+    border: 1px solid var(--color-accent-warm-border);
+    border-left: 3px solid var(--color-accent-warm);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.customer-payment-attention-body {
+    display: flex;
+    align-items: flex-start;
+    gap: .9rem;
+    min-width: 0;
+    flex: 1 1 320px;
+}
+
+.customer-payment-attention-icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    border-radius: var(--radius-button);
+    background: var(--color-surface);
+    border: 1px solid var(--color-accent-warm-border);
+    color: var(--color-accent-warm-ink);
+    font-size: 1.1rem;
+}
+
+.customer-payment-attention-title {
+    color: var(--color-soot);
+    font-size: var(--text-body-sm);
+    font-weight: var(--font-weight-semibold);
+}
+
+.customer-payment-attention-desc {
+    margin-top: .2rem;
+    color: var(--color-muted);
+    font-size: var(--text-caption);
+    line-height: 1.5;
+}
+
+.customer-payment-attention-banner .btn {
+    white-space: nowrap;
+}
+
+.customer-portal-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 42px;
+    padding: .5rem 1.05rem;
+    color: var(--color-muted);
+    border-radius: var(--radius-button);
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--duration-state) ease, color var(--duration-state) ease;
+}
+
+.customer-portal-nav a:hover,
+.customer-portal-nav a:focus-visible {
+    color: var(--color-soot);
+    background: var(--color-surface-subtle);
+    text-decoration: none;
+}
+
+.customer-portal-nav a.active {
+    color: var(--color-surface);
+    background: var(--color-graphite);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* --------------------------------------------------------------------------
+   Shared Customer Headers, Period Banner & Dashboard KPI Row
+   -------------------------------------------------------------------------- */
+.customer-dashboard-header,
+.customer-orders-header,
+.customer-checkout-header,
+.customer-order-detail-header,
+.customer-payment-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid var(--color-line-strong);
+}
+
+.customer-dashboard-header h1,
+.customer-orders-header h1,
+.customer-checkout-header h1,
+.customer-order-detail-header h1,
+.customer-payment-header h1,
+.customer-cancellation-header h1 {
+    margin: 0;
+    color: var(--color-soot);
+    font-size: var(--text-page-heading);
+    font-weight: var(--font-weight-semibold);
+}
+
+.customer-dashboard-header > div:first-child > p:last-child,
+.customer-orders-header > div:first-child > p:last-child,
+.customer-checkout-header > div > p:last-child,
+.customer-order-detail-header > div > p:last-child,
+.customer-payment-header > div > p:last-child,
+.customer-cancellation-header > p:last-child {
+    margin: .45rem 0 0;
+    color: var(--color-muted);
+    font-size: var(--text-body-sm);
+}
+
+.customer-dashboard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .9rem;
+}
+
+.customer-dashboard-actions a,
+.customer-orders-new-link,
+.customer-checkout-back {
+    color: var(--color-soot);
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-medium);
+    text-decoration: underline;
+}
+
+.customer-dashboard-actions .customer-dashboard-primary {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .6rem 1.25rem;
+    border-radius: var(--radius-button);
+    color: var(--color-surface);
+    background: var(--color-graphite);
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    transition: background-color var(--duration-state) ease;
+}
+
+.customer-dashboard-actions .customer-dashboard-primary:hover {
+    background: var(--color-soot);
+}
+
+.customer-dashboard-period,
+.customer-checkout-period {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding: 1.25rem 1.4rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-left: 4px solid var(--color-accent-sage);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.customer-dashboard-period > div {
+    flex: 1 1 450px;
+}
+
+.customer-dashboard-period .home-eyebrow,
+.customer-checkout-period .home-eyebrow {
+    margin: 0 0 .25rem;
+}
+
+.customer-dashboard-period h2 {
+    margin: 0;
+    color: var(--color-soot);
+    font-size: clamp(1.1875rem, 1.5vw, 1.375rem);
+    font-weight: var(--font-weight-semibold);
+}
+
+.customer-dashboard-period > div > p:last-child,
+.customer-checkout-period > div > p:last-child {
+    margin: .4rem 0 0;
+    color: var(--color-muted);
+    font-size: var(--text-caption);
+    line-height: 1.55;
+}
+
+.customer-dashboard-period > a {
+    margin-left: auto;
+    color: var(--color-soot);
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-medium);
+    text-decoration: underline;
+}
+
+.customer-dashboard-period-closed {
+    border-left-color: var(--color-muted);
+}
+
+.customer-dashboard-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.customer-dashboard-metrics article {
+    display: flex;
+    flex-direction: column;
+    min-height: 162px;
+    padding: 1.3rem 1.35rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-top: 3px solid var(--color-graphite);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.customer-dashboard-metrics article.is-attention {
+    background: #fdfbf7;
+    border-color: var(--color-accent-warm-border);
+    border-top-color: var(--color-accent-warm);
+}
+
+.customer-metric-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .6rem;
+}
+
+.customer-metric-head > span {
+    color: var(--color-muted);
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-medium);
+}
+
+.customer-dashboard-metrics article > strong {
+    margin: .7rem 0 .25rem;
+    color: var(--color-soot);
+    font-size: var(--text-kpi);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+}
+
+.customer-dashboard-metrics article > small {
+    margin-top: auto;
+    padding-top: .65rem;
+    border-top: 1px solid var(--color-line);
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+}
+
+/* --------------------------------------------------------------------------
+   Shared Customer Panels & Orders Table
+   -------------------------------------------------------------------------- */
+.customer-dashboard-orders,
+.customer-orders-table-panel,
+.customer-cart-panel,
+.customer-checkout-form-panel,
+.customer-checkout-summary,
+.customer-order-progress,
+.customer-order-panel,
+.customer-payment-panel {
+    min-width: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.customer-dashboard-orders,
+.customer-orders-table-panel {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.customer-dashboard-orders > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.4rem;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.customer-dashboard-orders > header h2 {
+    margin: 0;
+    color: var(--color-soot);
+    font-size: var(--text-subsection);
+    font-weight: var(--font-weight-semibold);
+}
+
+.customer-dashboard-orders > header p:last-child {
+    margin: .35rem 0 0;
+    color: var(--color-muted);
+    font-size: var(--text-caption);
+}
+
+.customer-dashboard-orders > header > a {
+    color: var(--color-soot);
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-medium);
+    text-decoration: underline;
+}
+
+.customer-dashboard-orders .table-responsive,
+.customer-orders-table-panel .table-responsive {
+    width: 100%;
+    max-width: 100%;
+    border: 0;
+    border-radius: 0;
+    overflow-x: auto;
+}
+
+.customer-orders-table {
+    width: 100%;
+    min-width: 0;
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--color-line);
+}
+
+.customer-orders-table thead th {
+    padding: .85rem 1rem;
+    color: var(--color-muted);
+    background: var(--color-surface-subtle);
+    border-bottom: 1px solid var(--color-line-strong);
+    font-size: var(--text-table-head);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: .055em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.customer-orders-table tbody td {
+    padding: .95rem 1rem;
+    color: var(--color-muted);
+    border-bottom: 1px solid var(--color-line);
+    font-size: var(--text-caption);
+    vertical-align: middle;
+}
+
+.customer-orders-table tbody tr:hover {
+    background: #f6f4ef;
+}
+
+.customer-orders-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.customer-order-number {
+    display: inline-block;
+    max-width: 195px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+    color: var(--color-soot);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+}
+
+.customer-order-number:hover {
+    text-decoration: underline;
+}
+
+.customer-orders-table .customer-order-amount {
+    color: var(--color-soot);
+    white-space: nowrap;
+    font-size: var(--text-body-sm);
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.customer-order-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    white-space: nowrap;
+}
+
+.customer-order-actions a {
+    color: var(--color-soot);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-medium);
+    text-decoration: underline;
+}
+
+.customer-order-actions .customer-order-pay-link {
+    padding: .42rem .8rem;
+    border-radius: var(--radius-button);
+    color: var(--color-surface);
+    background: var(--color-graphite);
+    text-decoration: none;
+}
+
+.customer-orders-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem;
+    margin-bottom: 1.15rem;
+    padding: .75rem 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.customer-orders-filters > span {
+    margin: 0 .35rem 0 0;
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-medium);
+}
+
+.customer-orders-filters a {
+    padding: .42rem .8rem;
+    border-radius: var(--radius-button);
+    color: var(--color-soot);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+}
+
+.customer-orders-filters a:hover {
+    background: var(--color-surface-subtle);
+}
+
+.customer-orders-filters a.active {
+    color: var(--color-surface);
+    background: var(--color-graphite);
+}
+
+.customer-orders-empty {
+    display: grid;
+    min-height: 260px;
+    align-content: center;
+    justify-items: center;
+    padding: 2.25rem;
+    text-align: center;
+}
+
+.customer-orders-empty h2,
+.customer-orders-empty h3 {
+    margin: 0;
+    color: var(--color-soot);
+    font-size: var(--text-subsection);
+}
+
+.customer-orders-empty p:not(.home-eyebrow) {
+    max-width: 54ch;
+    margin: .5rem 0 .95rem;
+    color: var(--color-muted);
+    font-size: var(--text-body-sm);
+}
+
+.customer-orders-pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 1.35rem;
+}
+
+/* --------------------------------------------------------------------------
+   Cart, Real-Time Stepper, Sync Error Banner & Checkout Form
+   -------------------------------------------------------------------------- */
+.customer-checkout-period-mark {
+    display: grid;
+    width: 2.4rem;
+    height: 2.4rem;
+    flex: 0 0 auto;
+    place-items: center;
+    color: var(--color-soot);
+    background: var(--color-surface-subtle);
+    border-radius: var(--radius-badge);
+    font-size: var(--text-body-sm);
+    font-weight: var(--font-weight-semibold);
+}
+
+.customer-cart-empty {
+    display: grid;
+    min-height: 360px;
+    align-content: center;
+    justify-items: center;
+    padding: 2.25rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    text-align: center;
+}
+
+.customer-checkout-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(380px, .8fr);
+    align-items: start;
+    gap: 1.35rem;
+}
+
+.customer-cart-panel-header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.15rem 1.35rem;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.customer-cart-panel-header h2,
+.customer-checkout-form-panel h2 {
+    margin: 0;
+    color: var(--color-soot);
+    font-size: var(--text-subsection);
+    font-weight: var(--font-weight-semibold);
+}
+
+.customer-cart-sync-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    margin: .9rem 1.25rem 0;
+    padding: .8rem .95rem;
+    background: var(--color-accent-clay-bg);
+    border: 1px solid var(--color-accent-clay-border);
+    border-left: 3px solid var(--color-accent-clay);
+    border-radius: var(--radius-badge);
+    color: var(--color-accent-clay);
+    font-size: var(--text-caption);
+    line-height: 1.5;
+}
+
+.customer-cart-sync-alert[hidden] {
+    display: none !important;
+}
+
+.customer-cart-stepper-form.is-syncing .customer-cart-stepper {
+    opacity: .78;
+}
+
+.customer-cart-items {
+    padding: 0 1.35rem;
+}
+
+.customer-cart-item {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 1.15rem 0;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.customer-cart-item-image {
+    position: relative;
+    display: flex;
+    width: 96px;
+    aspect-ratio: 1;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--color-workspace-surface);
+    border-radius: var(--radius-badge);
+    border: 1px solid var(--color-line);
+}
+
+.customer-cart-item-image img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    padding: .35rem;
+    background: var(--color-workspace-surface);
+}
+
+.customer-cart-item-main h3 {
+    margin: 0;
+    color: var(--color-soot);
+    font-size: var(--text-card-title);
+    font-weight: var(--font-weight-semibold);
+}
+
+.customer-cart-brand {
+    margin: 0 0 .25rem;
+    color: var(--color-muted);
+    font-size: var(--text-micro);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+}
+
+.customer-cart-size {
+    margin: .28rem 0 .7rem;
+    color: var(--color-muted);
+    font-size: var(--text-caption);
+}
+
+.customer-cart-item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .8rem;
+}
+
+.customer-cart-quantity-form {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+}
+
+.customer-cart-quantity-form input {
+    width: 64px;
+    min-height: 38px;
+    padding: .35rem;
+    color: var(--color-soot);
+    background: var(--color-workspace-surface);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-control);
+    text-align: center;
+    font-weight: var(--font-weight-medium);
+}
+
+.customer-cart-stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-button);
+    background: var(--color-surface);
+    overflow: hidden;
+}
+
+.customer-cart-stepper-btn {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: var(--color-soot);
+    font-size: 1rem;
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.customer-cart-stepper-btn:hover:not(:disabled) {
+    background: var(--color-surface-subtle);
+}
+
+.customer-cart-stepper-btn:disabled {
+    opacity: .38;
+    cursor: not-allowed;
+}
+
+.customer-cart-stepper .customer-cart-stepper-input {
+    width: 46px;
+    min-height: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--color-line);
+    border-right: 1px solid var(--color-line);
+    border-radius: 0;
+    background: transparent;
+    text-align: center;
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-soot);
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.customer-cart-stepper-input::-webkit-outer-spin-button,
+.customer-cart-stepper-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.customer-cart-update,
+.customer-cart-remove {
+    padding: .3rem .45rem;
+    color: var(--color-soot);
+    background: transparent;
+    border: 0;
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-medium);
+    text-decoration: underline;
+}
+
+.customer-cart-remove {
+    color: var(--color-muted);
+}
+
+.customer-cart-remove:hover {
+    color: var(--color-accent-clay);
+}
+
+.customer-cart-item-price {
+    display: grid;
+    justify-items: end;
+    gap: .3rem;
+    text-align: right;
+}
+
+.customer-cart-item-price span {
+    color: var(--color-muted);
+    font-size: var(--text-caption);
+    white-space: nowrap;
+}
+
+.customer-cart-item-price strong {
+    color: var(--color-soot);
+    font-size: 1.0625rem;
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.customer-cart-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 1.15rem 1.35rem;
+    background: var(--color-surface-subtle);
+    font-size: var(--text-body-sm);
+}
+
+.customer-cart-total strong {
+    color: var(--color-soot);
+    font-size: 1.3rem;
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.customer-checkout-form {
+    display: grid;
+    gap: .95rem;
+}
+
+.customer-checkout-form-panel {
+    padding: 1.35rem;
+}
+
+.customer-checkout-form-panel > header {
+    margin-bottom: 1rem;
+    padding-bottom: .85rem;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.customer-checkout-field {
+    display: grid;
+    gap: .4rem;
+    margin-top: .85rem;
+}
+
+.customer-checkout-field label {
+    color: var(--color-soot);
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-medium);
+}
+
+.customer-checkout-field input,
+.customer-checkout-field textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: .68rem .9rem;
+    color: var(--color-soot);
+    background: var(--color-workspace-surface);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-control);
+    font: inherit;
+    font-size: var(--text-body-sm);
+}
+
+.customer-checkout-field textarea {
+    min-height: 105px;
+    resize: vertical;
+}
+
+.customer-checkout-field small {
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+}
+
+.customer-checkout-optional {
+    margin-left: .35rem;
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-regular);
+}
+
+.customer-checkout-error {
+    display: flex;
+    align-items: baseline;
+    gap: .45rem;
+    margin: 0;
+    color: var(--color-accent-clay);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-medium);
+}
+
+.customer-checkout-error:not(:has(> i))::before {
+    display: inline-grid;
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: 0 0 1.05rem;
+    place-items: center;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    content: '!';
+    font-size: var(--text-micro);
+}
+
+.customer-checkout-summary {
+    display: grid;
+    gap: .7rem;
+    padding: 1.15rem 1.35rem;
+}
+
+.customer-checkout-summary > div {
+    display: flex;
+    justify-content: space-between;
+    gap: .8rem;
+    color: var(--color-muted);
+    font-size: var(--text-caption);
+}
+
+.customer-checkout-summary > div strong {
+    color: var(--color-soot);
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+}
+
+.customer-checkout-summary > p {
+    margin: .2rem 0 0;
+    padding-top: .7rem;
+    color: var(--color-muted);
+    border-top: 1px solid var(--color-line);
+    font-size: var(--text-meta);
+}
+
+.customer-checkout-submit {
+    display: flex;
+    width: 100%;
+    min-height: 50px;
+    align-items: center;
+    justify-content: space-between;
+    padding: .8rem 1.25rem;
+    border-radius: var(--radius-button);
+    color: var(--color-surface);
+    background: var(--color-graphite);
+    border: 1px solid var(--color-graphite);
+    font: inherit;
+    font-size: var(--text-body-sm);
+    font-weight: var(--font-weight-medium);
+    transition: background-color var(--duration-state) ease;
+}
+
+.customer-checkout-submit:not(:disabled):hover {
+    background: var(--color-soot);
+}
+
+.customer-checkout-submit-note {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+    text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   Customer Order Detail, Timeline, Admin Contact Box & Notes (Wave 1A preserved)
+   -------------------------------------------------------------------------- */
+.customer-order-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .65rem;
+}
+
+.customer-order-progress {
+    margin-bottom: 1.25rem;
+    padding: 1.35rem;
+}
+
+.customer-order-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, .8fr);
+    align-items: start;
+    gap: 1.25rem;
+}
+
+.customer-order-detail-main,
+.customer-order-detail-aside {
+    display: grid;
+    min-width: 0;
+    gap: 1.25rem;
+}
+
+.customer-order-panel-header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.customer-order-panel-header h2,
+.customer-payment-panel header h2,
+.customer-order-progress h2 {
+    margin: 0;
+    color: var(--color-soot);
+    font-size: var(--text-subsection);
+    font-weight: var(--font-weight-semibold);
+}
+
+.customer-order-items-table {
+    min-width: 640px;
+}
+
+.customer-order-items-table td:last-child,
+.customer-order-items-table th:last-child {
+    text-align: right;
+}
+
+.customer-order-product-name {
+    display: block;
+    color: var(--color-soot);
+    font-size: var(--text-body-sm);
+    font-weight: var(--font-weight-semibold);
+}
+
+.customer-order-product-name + small {
+    display: block;
+    margin-top: .2rem;
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+}
+
+.customer-order-items-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 1.05rem 1.25rem;
+    background: var(--color-surface-subtle);
+    font-size: var(--text-body-sm);
+}
+
+.customer-order-items-total strong {
+    color: var(--color-soot);
+    font-size: 1.25rem;
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.customer-order-shipping-details,
+.customer-order-payment-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1.1rem;
+    margin: 0;
+    padding: .4rem 1.25rem 1.15rem;
+}
+
+.customer-order-shipping-details > div,
+.customer-order-payment-details > div {
+    min-width: 0;
+    padding: .75rem 0;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.customer-order-shipping-details dt,
+.customer-order-payment-details dt {
+    margin-bottom: .3rem;
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+}
+
+.customer-order-shipping-details dd,
+.customer-order-payment-details dd {
+    margin: 0;
+    color: var(--color-soot);
+    font-size: var(--text-body-sm);
+    font-weight: var(--font-weight-medium);
+    overflow-wrap: anywhere;
+}
+
+.customer-order-shipping-details .customer-order-address {
+    grid-column: 1 / -1;
+}
+
+.customer-order-shipping-details .customer-order-address dd {
+    padding: .85rem;
+    background: var(--color-surface-subtle);
+    border-radius: var(--radius-badge);
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+.customer-order-history {
+    margin: 0;
+    padding: .75rem 1.25rem 1.25rem;
+    list-style: none;
+}
+
+.customer-order-history li {
+    position: relative;
+    display: grid;
+    gap: .28rem;
+    margin-left: .35rem;
+    padding: .25rem 0 1rem 1.1rem;
+    border-left: 1px solid var(--color-line-strong);
+}
+
+.customer-order-history li::before {
+    position: absolute;
+    top: .3rem;
+    left: -.32rem;
+    width: .6rem;
+    height: .6rem;
+    background: var(--color-graphite);
+    border-radius: 50%;
+    content: '';
+}
+
+.customer-order-history li:last-child {
+    padding-bottom: .25rem;
+    border-left-color: transparent;
+}
+
+.customer-order-payment-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-bottom: .55rem;
+}
+
+.customer-order-admin-note,
+.customer-order-note,
+.customer-cancellation-status {
+    margin: 0 1.1rem .95rem;
+    padding: .9rem;
+    color: var(--color-muted);
+    background: var(--color-surface-subtle);
+    border-radius: var(--radius-badge);
+    font-size: var(--text-caption);
+    line-height: 1.58;
+    overflow-wrap: anywhere;
+}
+
+.customer-note-label,
+.customer-cancellation-status-title {
+    display: block;
+    margin-bottom: .35rem;
+    color: var(--color-soot);
+    font-weight: var(--font-weight-semibold);
+}
+
+.customer-note-body {
+    margin: 0;
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+}
+
+.customer-cancellation-meta {
+    display: grid;
+    gap: .6rem;
+    margin: .6rem 0 0;
+}
+
+.customer-cancellation-meta > div {
+    display: grid;
+    gap: .15rem;
+}
+
+.customer-cancellation-meta dt {
+    color: var(--color-soot);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-semibold);
+}
+
+.customer-cancellation-meta dd {
+    margin: 0;
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+}
+
+.customer-cancellation-proof-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    margin-top: .7rem;
+    color: var(--color-soot);
+    font-weight: var(--font-weight-medium);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.customer-order-contact-box {
+    margin-top: 1.15rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-line);
+}
+
+.customer-order-panel-link,
+.customer-order-primary-action {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    gap: 1rem;
+    margin: .8rem 1.1rem;
+    padding: .68rem .95rem;
+    border-radius: var(--radius-button);
+    color: var(--color-soot);
+    border: 1px solid var(--color-line-strong);
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    transition: background-color var(--duration-state) ease, border-color var(--duration-state) ease;
+}
+
+.customer-order-primary-action {
+    color: var(--color-surface);
+    background: var(--color-graphite);
+    border-color: var(--color-graphite);
+}
+
+.customer-order-primary-action:hover {
+    color: var(--color-surface);
+    background: var(--color-soot);
+    border-color: var(--color-soot);
+}
+
+/* --------------------------------------------------------------------------
+   Customer Payment Upload, Deadline Highlight, Amount Focus & Dropzone
+   -------------------------------------------------------------------------- */
+.customer-payment-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(390px, .95fr);
+    align-items: start;
+    gap: 1.25rem;
+}
+
+.customer-payment-instructions {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.customer-payment-panel {
+    padding: 1.35rem;
+}
+
+.customer-payment-panel > header {
+    padding-bottom: .85rem;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.customer-payment-account {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .85rem;
+    padding: 1.05rem;
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-button);
+}
+
+.customer-payment-account > div {
+    display: grid;
+    align-content: start;
+    gap: .25rem;
+}
+
+.customer-payment-account > div:nth-child(2) {
+    grid-column: 1 / -1;
+}
+
+.customer-payment-account span,
+.customer-payment-amount span {
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+}
+
+.customer-payment-account strong {
+    color: var(--color-soot);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-semibold);
+}
+
+.customer-payment-account-number {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem;
+}
+
+.customer-payment-account-number strong {
+    font-size: 1.3rem;
+    letter-spacing: .035em;
+    font-variant-numeric: tabular-nums;
+}
+
+.customer-payment-account-number button {
+    min-height: 36px;
+    padding: .4rem .85rem;
+    border-radius: var(--radius-button);
+    color: var(--color-soot);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line-strong);
+    font: inherit;
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: background-color var(--duration-state) ease, border-color var(--duration-state) ease, color var(--duration-state) ease;
+}
+
+.customer-payment-account-number button:hover {
+    background: var(--color-surface-subtle);
+}
+
+.customer-payment-account-number button.copied {
+    background: var(--color-accent-sage-bg);
+    border-color: var(--color-accent-sage-border);
+    color: var(--color-accent-sage-ink);
+    font-weight: var(--font-weight-semibold);
+}
+
+.customer-payment-copy-status {
+    min-height: 1.1rem;
+    margin: .4rem 0;
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+}
+
+.customer-payment-amount {
+    display: grid;
+    gap: .7rem;
+    margin-top: .8rem;
+    padding: .85rem 0;
+    border-block: 1px solid var(--color-line);
+}
+
+.customer-payment-amount > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.customer-payment-amount strong {
+    color: var(--color-soot);
+    font-weight: var(--font-weight-semibold);
+    text-align: right;
+}
+
+.customer-payment-amount > div:last-child strong {
+    font-size: 1.25rem;
+    white-space: nowrap;
+}
+
+.customer-payment-deadline-badge {
+    display: flex;
+    align-items: flex-start;
+    gap: .85rem;
+    margin-top: .95rem;
+    padding: .95rem 1.1rem;
+    background: var(--color-accent-warm-bg);
+    border: 1px solid var(--color-accent-warm-border);
+    border-left: 4px solid var(--color-accent-warm);
+    border-radius: var(--radius-card);
+}
+
+.customer-payment-deadline-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--color-accent-warm-border);
+    color: var(--color-accent-warm-ink);
+    font-size: 1.15rem;
+}
+
+.customer-payment-deadline-content {
+    display: grid;
+    gap: .2rem;
+    min-width: 0;
+}
+
+.customer-payment-deadline-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    margin-bottom: .2rem;
+}
+
+.customer-payment-deadline-label {
+    color: var(--color-accent-warm-ink);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+.customer-payment-deadline-time {
+    color: var(--color-soot);
+    font-size: 1.05rem;
+    font-weight: var(--font-weight-semibold);
+}
+
+.customer-payment-deadline-desc {
+    margin: .2rem 0 0;
+    color: var(--color-muted);
+    font-size: var(--text-caption);
+    line-height: 1.5;
+}
+
+/* Wave 1A preserved: Payment Amount Box keyboard focus & Mineral Clay error ring */
+.customer-payment-amount-box {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-button);
+    background: var(--color-workspace-surface);
+    overflow: hidden;
+    transition: border-color var(--duration-state) ease, box-shadow var(--duration-state) ease;
+}
+
+.customer-payment-amount-box:focus-within {
+    border-color: var(--color-soot);
+    box-shadow: 0 0 0 3px rgba(30, 30, 26, .14);
+    outline: 2px solid var(--color-soot);
+    outline-offset: 1px;
+}
+
+.customer-payment-amount-box.is-invalid-box {
+    border-color: var(--color-accent-clay);
+    box-shadow: 0 0 0 2px rgba(140, 45, 25, .14);
+}
+
+.customer-payment-currency-tag {
+    padding: .6rem .85rem;
+    background: var(--color-surface-subtle);
+    border-right: 1px solid var(--color-line);
+    color: var(--color-muted);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: .04em;
+}
+
+.customer-payment-amount-box .customer-payment-amount-input {
+    flex: 1;
+    min-width: 0;
+    padding: .6rem .95rem;
+    border: 0;
+    background: transparent;
+    color: var(--color-soot);
+    font-size: 1.15rem;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: .02em;
+    outline: none;
+    box-shadow: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.customer-payment-amount-box .customer-payment-amount-input:focus,
+.customer-payment-amount-box .customer-payment-amount-input:focus-visible {
+    border: 0;
+    outline: none;
+    box-shadow: none;
+}
+
+.customer-payment-amount-hint {
+    display: block;
+    margin-top: .35rem;
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+}
+
+/* Drag & Drop Proof Dropzone & Preview Card */
+.customer-payment-dropzone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem 1.25rem;
+    border: 2px dashed var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-subtle);
+    cursor: pointer;
+    transition: border-color var(--duration-state) ease, background-color var(--duration-state) ease, transform var(--duration-state) ease;
+    outline: none;
+}
+
+.customer-payment-dropzone:hover,
+.customer-payment-dropzone:focus-visible,
+.customer-payment-dropzone:focus-within {
+    border-color: var(--color-graphite);
+    background: var(--color-surface);
+    box-shadow: 0 0 0 3px rgba(30, 30, 26, .12);
+}
+
+.customer-payment-dropzone.dragover {
+    border-color: var(--color-graphite);
+    background: var(--color-line);
+    transform: scale(1.008);
+}
+
+.customer-payment-dropzone-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    color: var(--color-graphite);
+    font-size: 1.45rem;
+    margin-bottom: .6rem;
+}
+
+.customer-payment-dropzone-text {
+    display: grid;
+    gap: .2rem;
+    color: var(--color-soot);
+    font-size: var(--text-body-sm);
+}
+
+.customer-payment-dropzone-browse {
+    color: var(--color-graphite);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.customer-payment-dropzone-meta {
+    display: block;
+    margin-top: .45rem;
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+}
+
+.customer-payment-file-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.customer-payment-preview-card {
+    margin-top: .85rem;
+    padding: .95rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.customer-payment-preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: .55rem;
+    margin-bottom: .7rem;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.customer-payment-preview-title {
+    display: flex;
+    align-items: center;
+    color: var(--color-soot);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-semibold);
+}
+
+.customer-payment-preview-remove {
+    padding: .25rem .6rem;
+    border-radius: var(--radius-button);
+    border: 1px solid var(--color-line);
+    background: var(--color-surface-subtle);
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+    cursor: pointer;
+    transition: color var(--duration-state) ease, border-color var(--duration-state) ease, background-color var(--duration-state) ease;
+}
+
+.customer-payment-preview-remove:hover {
+    color: var(--color-accent-clay);
+    border-color: var(--color-accent-clay-border);
+    background: var(--color-accent-clay-bg);
+}
+
+.customer-payment-preview-body {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+}
+
+.customer-payment-preview-thumb-box {
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-button);
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-line);
+    overflow: hidden;
+}
+
+.customer-payment-preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.customer-payment-preview-pdf {
+    font-size: 1.75rem;
+    color: var(--color-accent-clay);
+}
+
+.customer-payment-preview-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.customer-payment-preview-filename {
+    margin: 0;
+    color: var(--color-soot);
+    font-size: var(--text-body-sm);
+    font-weight: var(--font-weight-medium);
+    word-break: break-all;
+}
+
+.customer-payment-preview-filesize {
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+}
+
+.customer-payment-upload-help ol {
+    display: grid;
+    gap: .6rem;
+    margin: .9rem 0 0;
+    padding-left: 1.3rem;
+    color: var(--color-muted);
+    font-size: var(--text-body-sm);
+    line-height: 1.55;
+}
+
+.customer-payment-notice {
+    padding: .85rem;
+    color: var(--color-soot);
+    background: var(--color-surface-subtle);
+    border-left: 3px solid var(--color-graphite);
+    border-radius: var(--radius-badge);
+    font-size: var(--text-caption);
+}
+
+.customer-payment-form {
+    display: grid;
+    gap: .9rem;
+    margin-top: 1.05rem;
+}
+
+.customer-payment-retention {
+    margin: 0;
+    padding: .85rem;
+    color: var(--color-muted);
+    background: var(--color-surface-subtle);
+    border-radius: var(--radius-badge);
+    font-size: var(--text-meta);
+}
+
+.customer-payment-form-actions,
+.customer-cancellation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.customer-payment-form-actions button,
+.customer-cancellation-actions button {
+    min-height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .85rem;
+    padding: .7rem 1.15rem;
+    border-radius: var(--radius-button);
+    color: var(--color-surface);
+    background: var(--color-graphite);
+    border: 1px solid var(--color-graphite);
+    font: inherit;
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-medium);
+}
+
+/* --------------------------------------------------------------------------
+   Customer Cancellation Request & Profile Card
+   -------------------------------------------------------------------------- */
+.customer-cancellation-header {
+    max-width: var(--container-focused);
+    margin: 0 auto 1.35rem;
+    padding-bottom: 1.05rem;
+    border-bottom: 1px solid var(--color-line-strong);
+}
+
+.customer-cancellation-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, .75fr) minmax(0, 1.25fr);
+    align-items: start;
+    gap: 1.25rem;
+    max-width: 1020px;
+    margin-inline: auto;
+}
+
+.customer-cancellation-summary dl {
+    display: grid;
+    gap: .6rem;
+    margin: 0;
+    padding: 1.05rem 1.25rem .35rem;
+}
+
+.customer-cancellation-summary dl > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .85rem;
+}
+
+.customer-cancellation-summary > p {
+    margin: .55rem 1.1rem .95rem;
+    padding: .85rem;
+    color: var(--color-muted);
+    background: var(--color-surface-subtle);
+    border-radius: var(--radius-badge);
+    font-size: var(--text-meta);
+}
+
+.customer-cancellation-form {
+    display: grid;
+    gap: .95rem;
+    padding: 1.25rem;
+}
+
+.customer-cancellation-actions {
+    padding-top: .9rem;
+    border-top: 1px solid var(--color-line);
+}
+
+.customer-profile-card {
+    max-width: 780px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: clamp(1.35rem, 2.5vw, 2rem);
+}

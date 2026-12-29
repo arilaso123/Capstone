@@ -28,9 +28,10 @@
     };
 @endphp
 <body class="role-owner" data-nav-root="{{ $isOwnerRoot ? 'true' : 'false' }}" data-nav-auth="{{ auth()->check() ? 'true' : 'false' }}">
+    <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
 
     <!-- Top Navigation Bar for Owner -->
-    <nav class="navbar navbar-expand-lg navbar-dark role-topbar sticky-top">
+    <nav class="navbar navbar-expand-lg navbar-dark role-topbar sticky-top" aria-label="Navigasi atas Owner">
         <div class="container-fluid px-3">
             <a class="navbar-brand d-flex align-items-center gap-2" href="{{ route('owner.dashboard') }}">
                 <img src="{{ asset('images/logo-emblem-light.png') }}" alt="" width="32" height="32" class="role-brand-mark">
@@ -38,7 +39,7 @@
                 <span class="role-topbar-badge ms-1">Owner Panel</span>
             </a>
 
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#ownerTopNav" aria-controls="ownerTopNav" aria-expanded="false" aria-label="Toggle navigation">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#ownerTopNav" aria-controls="ownerTopNav" aria-expanded="false" aria-label="Buka atau tutup menu atas Owner">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
@@ -71,7 +72,7 @@
             </div>
 
             <!-- Main Management Area -->
-            <main class="col-lg-9 col-xl-10 p-4 main-content role-main">
+            <main id="main-content" class="col-lg-9 col-xl-10 p-4 main-content role-main" tabindex="-1">
                 @unless($isOwnerRoot)
                     <div class="editorial-back-inline editorial-back-wrapper">
                         <x-back-button :fallback="$ownerBackFallback" />
@@ -84,6 +85,8 @@
             </main>
         </div>
     </div>
+
+    <x-confirm-modal />
 
     @stack('scripts')
 </body>

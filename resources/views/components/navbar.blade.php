@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-lg navbar-uyuy sticky-top">
+<nav class="navbar navbar-expand-lg navbar-uyuy sticky-top" aria-label="Navigasi utama">
     <div class="container navbar-inner">
         <!-- Brand / Logo -->
         <a class="navbar-brand d-flex align-items-center gap-2" href="{{ route('home') }}">
@@ -7,7 +7,7 @@
         </a>
 
         <!-- Mobile Toggle Button -->
-        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarUyuyNav" aria-controls="navbarUyuyNav" aria-expanded="false" aria-label="Toggle navigation">
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarUyuyNav" aria-controls="navbarUyuyNav" aria-expanded="false" aria-label="Buka atau tutup menu navigasi">
             <span class="navbar-toggler-icon"></span>
         </button>
 
@@ -37,9 +37,9 @@
                     @if(auth()->user()->role === 'customer')
                         @php($navCartBottles = is_array(session('cart')) ? array_sum(array_column(session('cart'), 'quantity')) : 0)
                         <li class="nav-item">
-                            <a class="nav-link position-relative" href="{{ route('customer.cart') }}" title="Keranjang Belanja" aria-label="Keranjang Belanja, {{ $navCartBottles }} botol">
+                            <a id="navbarCartLink" class="nav-link position-relative" href="{{ route('customer.cart') }}" title="Keranjang Belanja" aria-label="Keranjang Belanja, {{ $navCartBottles }} botol">
                                 <i class="bi bi-bag fs-5" aria-hidden="true"></i>
-                                <span id="navbarCartBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill cart-count-badge">
+                                <span id="navbarCartBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill cart-count-badge" aria-live="polite" aria-atomic="true">
                                     {{ $navCartBottles }}
                                 </span>
                             </a>
@@ -50,14 +50,14 @@
                                 <span>{{ auth()->user()->name }}</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
-                                <li><a class="dropdown-item" href="{{ route('customer.dashboard') }}"><i class="bi bi-speedometer2 me-2"></i> Dashboard Saya</a></li>
-                                <li><a class="dropdown-item" href="{{ route('customer.orders.index') }}"><i class="bi bi-receipt me-2"></i> Riwayat Pesanan</a></li>
-                                <li><a class="dropdown-item" href="{{ route('customer.profile.edit') }}"><i class="bi bi-person me-2"></i> Profil &amp; Alamat</a></li>
+                                <li><a class="dropdown-item" href="{{ route('customer.dashboard') }}"><i class="bi bi-speedometer2 me-2" aria-hidden="true"></i> Dashboard Saya</a></li>
+                                <li><a class="dropdown-item" href="{{ route('customer.orders.index') }}"><i class="bi bi-receipt me-2" aria-hidden="true"></i> Riwayat Pesanan</a></li>
+                                <li><a class="dropdown-item" href="{{ route('customer.profile.edit') }}"><i class="bi bi-person me-2" aria-hidden="true"></i> Profil &amp; Alamat</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <form action="{{ route('logout') }}" method="POST">
                                         @csrf
-                                        <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i> Keluar</button>
+                                        <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i> Keluar</button>
                                     </form>
                                 </li>
                             </ul>
@@ -69,15 +69,15 @@
                                 <span>{{ auth()->user()->name }}</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
-                                <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}"><i class="bi bi-speedometer2 me-2"></i> Dashboard Admin</a></li>
-                                <li><a class="dropdown-item" href="{{ route('admin.orders.index') }}"><i class="bi bi-box-seam me-2"></i> Kelola Pesanan</a></li>
-                                <li><a class="dropdown-item" href="{{ route('admin.payments.index') }}"><i class="bi bi-credit-card me-2"></i> Verifikasi Pembayaran</a></li>
-                                <li><a class="dropdown-item" href="{{ route('admin.cancellations.index') }}"><i class="bi bi-x-octagon me-2"></i> Permohonan Batal</a></li>
+                                <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}"><i class="bi bi-speedometer2 me-2" aria-hidden="true"></i> Dashboard Admin</a></li>
+                                <li><a class="dropdown-item" href="{{ route('admin.orders.index') }}"><i class="bi bi-box-seam me-2" aria-hidden="true"></i> Kelola Pesanan</a></li>
+                                <li><a class="dropdown-item" href="{{ route('admin.payments.index') }}"><i class="bi bi-credit-card me-2" aria-hidden="true"></i> Verifikasi Pembayaran</a></li>
+                                <li><a class="dropdown-item" href="{{ route('admin.cancellations.index') }}"><i class="bi bi-x-octagon me-2" aria-hidden="true"></i> Permohonan Batal</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <form action="{{ route('logout') }}" method="POST">
                                         @csrf
-                                        <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i> Keluar</button>
+                                        <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i> Keluar</button>
                                     </form>
                                 </li>
                             </ul>
@@ -100,7 +100,7 @@
                                 <li>
                                     <form action="{{ route('logout') }}" method="POST">
                                         @csrf
-                                        <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i> Keluar</button>
+                                        <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i> Keluar</button>
                                     </form>
                                 </li>
                             </ul>

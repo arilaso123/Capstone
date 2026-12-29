@@ -4,14 +4,12 @@
 
 @section('content')
 <div class="container py-5 customer-order-detail-page">
-    <nav aria-label="Breadcrumb" class="customer-checkout-breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('customer.dashboard') }}">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('customer.orders.index') }}">Pesanan Saya</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ $order->order_number }}</li>
-        </ol>
-    </nav>
+    <x-breadcrumb variant="customer" :items="[
+        ['label' => 'Beranda', 'url' => route('home')],
+        ['label' => 'Dashboard', 'url' => route('customer.dashboard')],
+        ['label' => 'Pesanan Saya', 'url' => route('customer.orders.index')],
+        ['label' => $order->order_number],
+    ]" />
 
     <x-customer-portal-nav />
 
@@ -39,7 +37,7 @@
 
     <section class="customer-order-progress" aria-labelledby="customer-order-progress-heading">
         <header><p class="home-eyebrow">Pembaruan</p><h2 id="customer-order-progress-heading">Perjalanan pesanan</h2></header>
-        <x-order-timeline :status="$order->status" />
+        <x-order-timeline :status="$order->status" :histories="$order->statusHistories" />
     </section>
 
     <div class="customer-order-detail-layout">
@@ -119,9 +117,14 @@
                 <dl class="customer-order-payment-details">
                     <div><dt>Metode</dt><dd>{{ $order->payment?->payment_method ?? 'Belum ditentukan' }}</dd></div>
                     <div><dt>Subtotal parfum</dt><dd>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</dd></div>
-                    <div><dt>Status bukti</dt><dd>{{ $order->payment?->verification_status ?? 'Belum diunggah' }}</dd></div>
+                    <div><dt>Status bukti</dt><dd><x-proof-status-badge :payment="$order->payment" /></dd></div>
                 </dl>
-                @if($order->payment?->admin_notes)<p class="customer-order-admin-note"><strong>Catatan Admin</strong>{{ $order->payment->admin_notes }}</p>@endif
+                @if($order->payment?->admin_notes)
+                    <div class="customer-order-admin-note">
+                        <strong class="customer-note-label">Catatan Admin</strong>
+                        <p class="customer-note-body">{{ $order->payment->admin_notes }}</p>
+                    </div>
+                @endif
 
                 @if($order->payment?->proof_file_path && !preg_match('/^https?:\/\//i', $order->payment->proof_file_path))
                     <a href="{{ route('payments.proof', $order->payment) }}" target="_blank" rel="noopener noreferrer" class="customer-order-panel-link">Buka bukti pembayaran <span aria-hidden="true">↗</span></a>
@@ -152,14 +155,27 @@
                 <header class="customer-order-panel-header"><div><p class="home-eyebrow">Bantuan pesanan</p><h2 id="customer-order-cancellation-heading">Pembatalan</h2></div></header>
                 @if($order->cancellationRequest && !$order->cancellationRequest->isRejected())
                     <div class="customer-cancellation-status">
-                        <strong>Status: {{ $order->cancellationRequest->status }}</strong>
-                        <p><b>Alasan</b>{{ $order->cancellationRequest->reason }}</p>
-                        @if($order->cancellationRequest->admin_notes)<p><b>Catatan Admin</b>{{ $order->cancellationRequest->admin_notes }}</p>@endif
-                        @if($order->cancellationRequest->refunded_at)
-                            <p><b>Refund tercatat</b>Rp {{ number_format((float) $order->cancellationRequest->refund_amount, 0, ',', '.') }} · Referensi {{ $order->cancellationRequest->refund_reference }} · {{ $order->cancellationRequest->refunded_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</p>
-                            @if($order->cancellationRequest->refund_proof_path)
-                                <a href="{{ route('cancellations.refund-proof', $order->cancellationRequest->id) }}" target="_blank" rel="noopener noreferrer">Lihat bukti refund</a>
+                        <strong class="customer-cancellation-status-title">Status: {{ $order->cancellationRequest->status }}</strong>
+                        <dl class="customer-cancellation-meta">
+                            <div>
+                                <dt>Alasan</dt>
+                                <dd>{{ $order->cancellationRequest->reason }}</dd>
+                            </div>
+                            @if($order->cancellationRequest->admin_notes)
+                                <div>
+                                    <dt>Catatan Admin</dt>
+                                    <dd>{{ $order->cancellationRequest->admin_notes }}</dd>
+                                </div>
                             @endif
+                            @if($order->cancellationRequest->refunded_at)
+                                <div>
+                                    <dt>Refund tercatat</dt>
+                                    <dd>Rp {{ number_format((float) $order->cancellationRequest->refund_amount, 0, ',', '.') }} · Referensi {{ $order->cancellationRequest->refund_reference }} · {{ $order->cancellationRequest->refunded_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</dd>
+                                </div>
+                            @endif
+                        </dl>
+                        @if($order->cancellationRequest->refunded_at && $order->cancellationRequest->refund_proof_path)
+                            <a href="{{ route('cancellations.refund-proof', $order->cancellationRequest->id) }}" target="_blank" rel="noopener noreferrer" class="customer-cancellation-proof-link">Lihat bukti refund <span aria-hidden="true">↗</span></a>
                         @endif
                     </div>
                 @elseif($order->canBeCancelled())

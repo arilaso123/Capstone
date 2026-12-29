@@ -1,32 +1,30 @@
 @props(['status'])
 
 @php
-    $class = match($status) {
-        'Dibuka' => 'badge-po-open',
-        'Ditutup' => 'badge-po-closed',
-        'Terjadwal' => 'badge-status-waiting',
-        'Menunggu Pembayaran' => 'badge-status-waiting',
+    $normalized = is_string($status) ? trim($status) : '';
+
+    $class = match($normalized) {
+        'Dibuka', 'Aktif' => 'badge-po-open',
+        'Selesai', 'Disetujui', 'Valid' => 'badge-status-completed',
         'Pembayaran Diverifikasi' => 'badge-status-verified',
         'Diproses' => 'badge-status-processing',
-        'Barang Dikirim' => 'badge-status-shipped',
-        'Selesai' => 'badge-status-completed',
-        'Dibatalkan' => 'badge-status-cancelled',
-        'Menunggu Persetujuan' => 'badge-status-waiting',
-        'Disetujui' => 'badge-status-completed',
-        'Ditolak' => 'badge-status-cancelled',
-        'Menunggu Verifikasi' => 'badge-status-waiting',
-        'Valid' => 'badge-status-completed',
-        default => 'badge-po-closed'
+        'Barang Dikirim', 'Dikirim' => 'badge-status-shipped',
+        'Terjadwal', 'Menunggu Pembayaran', 'Menunggu Persetujuan', 'Menunggu Verifikasi' => 'badge-status-waiting',
+        'Dibatalkan', 'Ditolak' => 'badge-status-cancelled',
+        'Ditutup', 'Nonaktif', 'Digantikan' => 'badge-po-closed',
+        default => 'badge-po-closed',
     };
 
-    $icon = match($status) {
+    $icon = match($normalized) {
         'Dibuka' => 'bi-unlock-fill',
         'Ditutup' => 'bi-lock-fill',
+        'Aktif' => 'bi-check-lg',
+        'Nonaktif' => 'bi-pause-circle',
         'Terjadwal' => 'bi-calendar-event',
         'Menunggu Pembayaran' => 'bi-clock-history',
         'Pembayaran Diverifikasi' => 'bi-check2-circle',
         'Diproses' => 'bi-box-seam',
-        'Barang Dikirim' => 'bi-truck',
+        'Barang Dikirim', 'Dikirim' => 'bi-truck',
         'Selesai' => 'bi-patch-check-fill',
         'Dibatalkan' => 'bi-x-circle-fill',
         'Menunggu Persetujuan' => 'bi-hourglass-split',
@@ -34,12 +32,12 @@
         'Ditolak' => 'bi-slash-circle',
         'Menunggu Verifikasi' => 'bi-search',
         'Valid' => 'bi-check2-all',
-        default => 'bi-info-circle'
+        'Digantikan' => 'bi-arrow-repeat',
+        default => 'bi-info-circle',
     };
 @endphp
 
-<span class="badge-uyuy {{ $class }}">
+<span {{ $attributes->merge(['class' => "badge-uyuy {$class}"]) }}>
     <i class="bi {{ $icon }}" aria-hidden="true"></i>
-    {{ $status }}
+    {{ $normalized !== '' ? $normalized : 'Tidak diketahui' }}
 </span>
-

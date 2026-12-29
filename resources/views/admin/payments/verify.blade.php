@@ -4,13 +4,11 @@
 
 @section('content')
 <section class="admin-payment-review" aria-labelledby="paymentReviewTitle">
-    <nav class="owner-form-breadcrumb" aria-label="Breadcrumb">
-        <a href="{{ route('admin.dashboard') }}">Dashboard</a>
-        <span aria-hidden="true">/</span>
-        <a href="{{ route('admin.payments.index') }}">Pembayaran</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{{ $payment->order?->order_number ?? 'Verifikasi' }}</span>
-    </nav>
+    <x-breadcrumb variant="form" :items="[
+        ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+        ['label' => 'Pembayaran', 'url' => route('admin.payments.index')],
+        ['label' => $payment->order?->order_number ?? 'Verifikasi'],
+    ]" />
 
     <header class="admin-review-header">
         <div>
@@ -34,7 +32,9 @@
 
                 <div class="admin-review-proof-frame">
                     @if($payment->proof_file_path && !str_starts_with($payment->proof_file_path, 'http'))
-                        @php($isPdfProof = str_ends_with(strtolower($payment->proof_file_path), '.pdf'))
+                        @php
+                            $isPdfProof = str_ends_with(strtolower($payment->proof_file_path), '.pdf');
+                        @endphp
                         @if($isPdfProof)
                             <div class="admin-proof-preview-wrap">
                                 <i class="bi bi-file-earmark-pdf fs-1 text-danger" aria-hidden="true"></i>
@@ -44,14 +44,21 @@
                             </div>
                         @else
                             <div class="admin-proof-preview-wrap">
-                                <img
-                                    src="{{ route('payments.proof', $payment) }}"
-                                    alt="Bukti pembayaran pesanan {{ $payment->order?->order_number ?? '' }}"
-                                    class="admin-proof-preview-img"
+                                <button
+                                    type="button"
+                                    class="admin-proof-preview-trigger"
                                     data-bs-toggle="modal"
                                     data-bs-target="#proofZoomModal"
-                                    title="Klik untuk memperbesar bukti transfer"
+                                    aria-label="Perbesar bukti pembayaran pesanan {{ $payment->order?->order_number ?? '' }}"
                                 >
+                                    <img
+                                        src="{{ route('payments.proof', $payment) }}"
+                                        alt="Bukti pembayaran pesanan {{ $payment->order?->order_number ?? '' }}"
+                                        width="640"
+                                        height="480"
+                                        class="admin-proof-preview-img"
+                                    >
+                                </button>
                                 <div class="admin-proof-actions">
                                     <button type="button" class="btn btn-sm btn-dark" data-bs-toggle="modal" data-bs-target="#proofZoomModal">
                                         <i class="bi bi-zoom-in" aria-hidden="true"></i> Perbesar gambar
@@ -67,13 +74,13 @@
                                 <div class="modal-dialog modal-dialog-centered modal-xl">
                                     <div class="modal-content border-0 shadow-lg overflow-hidden">
                                         <div class="modal-header" style="background: var(--color-soot); color: var(--color-surface);">
-                                            <h6 class="modal-title mb-0" id="proofZoomModalLabel" style="color: var(--color-surface);">
+                                            <h2 class="modal-title h6 mb-0" id="proofZoomModalLabel" style="color: var(--color-surface);">
                                                 Pratinjau Bukti Pembayaran — {{ $payment->order?->order_number ?? '' }}
-                                            </h6>
+                                            </h2>
                                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
                                         </div>
                                         <div class="modal-body text-center p-4" style="background: var(--color-surface-subtle);">
-                                            <img src="{{ route('payments.proof', $payment) }}" alt="Bukti pembayaran ukuran penuh" class="img-fluid" style="max-height: 78vh; object-fit: contain; background: #ffffff; border: 1px solid var(--color-line);">
+                                            <img src="{{ route('payments.proof', $payment) }}" alt="Bukti pembayaran ukuran penuh" width="960" height="720" class="img-fluid" style="max-height: 78vh; object-fit: contain; background: #ffffff; border: 1px solid var(--color-line);">
                                         </div>
                                         <div class="modal-footer justify-content-between" style="background: var(--color-surface);">
                                             <span class="small" style="color: var(--color-muted);">
@@ -118,7 +125,7 @@
                                 <article class="admin-review-attempt">
                                     <header>
                                         <strong>Unggahan #{{ $attempt->attempt_number }}</strong>
-                                        <span class="admin-payment-status">{{ $attempt->verification_status }}</span>
+                                        <x-proof-status-badge :status="$attempt->verification_status" variant="admin" />
                                     </header>
                                     <p>{{ $attempt->uploaded_at?->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i') ?? '—' }} WIB · Rp {{ number_format((float) $attempt->amount, 0, ',', '.') }}</p>
                                     @if($attempt->admin_notes)
@@ -138,19 +145,34 @@
         </div>
 
         <div class="admin-review-decision-column">
+            @php
+                $expectedTotal = (float) ($payment->order?->total_amount ?? 0);
+                $reportedAmount = (float) $payment->amount;
+                $amountDelta = $reportedAmount - $expectedTotal;
+                $isExactNominal = abs($amountDelta) < 0.01;
+            @endphp
             <section class="admin-review-panel" aria-labelledby="paymentMatchTitle">
                 <header class="admin-review-panel-header">
                     <div>
                         <p class="owner-recap-eyebrow">DATA PESANAN</p>
                         <h2 id="paymentMatchTitle">Cocokkan pembayaran</h2>
                     </div>
+                    <x-proof-status-badge :payment="$payment" variant="admin" />
                 </header>
                 <dl class="admin-review-data">
-                    <div><dt>Nomor pesanan</dt><dd>{{ $payment->order?->order_number ?? '—' }}</dd></div>
+                    <div><dt>Nomor pesanan</dt><dd translate="no">{{ $payment->order?->order_number ?? '—' }}</dd></div>
                     <div><dt>Nama pemesan</dt><dd>{{ $payment->order?->customer?->full_name ?? $payment->order?->recipient_name ?? '—' }}</dd></div>
-                    <div><dt>Total tagihan</dt><dd>Rp {{ number_format($payment->order?->total_amount ?? 0, 0, ',', '.') }}</dd></div>
-                    <div><dt>Nominal pembayaran</dt><dd>Rp {{ number_format($payment->amount, 0, ',', '.') }}</dd></div>
+                    <div><dt>Total tagihan</dt><dd class="admin-table-amount">Rp {{ number_format($expectedTotal, 0, ',', '.') }}</dd></div>
+                    <div><dt>Nominal pembayaran</dt><dd class="admin-table-amount">Rp {{ number_format($reportedAmount, 0, ',', '.') }}</dd></div>
                 </dl>
+                <div @class(['admin-nominal-match-bar', 'is-match' => $isExactNominal, 'is-mismatch' => !$isExactNominal]) role="status">
+                    <i class="bi {{ $isExactNominal ? 'bi-check2-circle' : 'bi-exclamation-triangle' }}" aria-hidden="true"></i>
+                    @if($isExactNominal)
+                        <span>Nominal laporan tepat sesuai tagihan pesanan.</span>
+                    @else
+                        <span>Selisih nominal {{ $amountDelta > 0 ? '+' : '−' }}Rp {{ number_format(abs($amountDelta), 0, ',', '.') }} dari total tagihan.</span>
+                    @endif
+                </div>
                 <p class="admin-review-instruction">Cocokkan nominal, waktu transaksi, dan informasi pengirim pada bukti dengan data pembayaran sebelum menetapkan hasil.</p>
             </section>
 
@@ -163,7 +185,7 @@
                 </header>
 
                 @if($payment->isPending() && $payment->order?->status === \App\Models\Order::STATUS_WAITING_PAYMENT && $payment->proof_file_path && !str_starts_with($payment->proof_file_path, 'http'))
-                    <form action="{{ route('admin.payments.verify.post', $payment->id) }}" method="POST" class="admin-review-form">
+                    <form action="{{ route('admin.payments.verify.post', $payment->id) }}" method="POST" class="admin-review-form" data-confirm="Simpan hasil verifikasi pembayaran ini? Keputusan yang disimpan bersifat final." data-confirm-title="Simpan hasil verifikasi pembayaran" data-confirm-label="Ya, simpan keputusan" data-confirm-variant="primary">
                         @csrf
                         <fieldset class="admin-review-status-fieldset" @if($errors->has('verification_status')) aria-describedby="verification-status-error" @endif>
                             <legend>Status verifikasi <span aria-hidden="true">*</span></legend>
@@ -177,14 +199,14 @@
                                     <span>Ditolak</span>
                                 </label>
                             </div>
-                            @error('verification_status')<p class="admin-review-error" id="verification-status-error" role="alert">{{ $message }}</p>@enderror
+                            @error('verification_status')<p class="admin-review-error" id="verification-status-error" role="alert"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $message }}</p>@enderror
                         </fieldset>
 
                         <div class="admin-review-notes-field">
                             <label for="admin_notes">Catatan Admin</label>
-                            <textarea class="form-control @error('admin_notes') is-invalid @enderror" id="admin_notes" name="admin_notes" rows="4" maxlength="500" placeholder="Catat hasil pencocokan atau alasan penolakan." aria-invalid="{{ $errors->has('admin_notes') ? 'true' : 'false' }}" @if($errors->has('admin_notes')) aria-describedby="admin-notes-error" @endif>{{ old('admin_notes', $payment->admin_notes) }}</textarea>
-                            <span>Alasan wajib dicatat jika bukti ditolak.</span>
-                            @error('admin_notes')<p class="admin-review-error" id="admin-notes-error" role="alert">{{ $message }}</p>@enderror
+                            <textarea class="form-control @error('admin_notes') is-invalid @enderror" id="admin_notes" name="admin_notes" rows="4" maxlength="500" placeholder="Catat hasil pencocokan atau alasan penolakan." aria-invalid="{{ $errors->has('admin_notes') ? 'true' : 'false' }}" aria-describedby="{{ $errors->has('admin_notes') ? 'admin-notes-help admin-notes-error' : 'admin-notes-help' }}">{{ old('admin_notes', $payment->admin_notes) }}</textarea>
+                            <span id="admin-notes-help">Alasan wajib dicatat jika bukti ditolak.</span>
+                            @error('admin_notes')<p class="admin-review-error" id="admin-notes-error" role="alert"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $message }}</p>@enderror
                         </div>
 
                         <button type="submit" class="btn btn-dark admin-review-submit">Simpan hasil verifikasi</button>

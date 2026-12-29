@@ -7,7 +7,7 @@
     <div class="auth-card-column">
         <section class="auth-card" aria-labelledby="reset-password-heading">
             <header class="auth-card-header">
-                <img src="{{ asset('images/logo-emblem.png') }}" alt="Uyuy Jastip" class="auth-brand-mark">
+                <img src="{{ asset('images/logo-emblem.png') }}" alt="Uyuy Jastip" width="56" height="56" class="auth-brand-mark">
                 <p class="home-eyebrow">Pemulihan akun</p>
                 <h1 id="reset-password-heading">Buat kata sandi baru</h1>
                 <p>Gunakan kata sandi yang kuat dan konfirmasikan sebelum menyimpan.</p>
@@ -16,20 +16,34 @@
             <form method="POST" action="{{ route('password.update') }}" class="auth-form">
                 @csrf
                 <input type="hidden" name="token" value="{{ $token }}">
-                <div class="customer-checkout-field">
-                    <label for="email">Alamat email</label>
-                    <input id="email" name="email" type="email" value="{{ old('email', $email) }}" autocomplete="email" required aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" @if($errors->has('email')) aria-describedby="reset-email-error" @endif>
-                    @error('email')<p class="customer-checkout-error" id="reset-email-error">{{ $message }}</p>@enderror
-                </div>
-                <div class="customer-checkout-field">
-                    <label for="password">Kata sandi baru</label>
-                    <input id="password" name="password" type="password" autocomplete="new-password" required aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}" @if($errors->has('password')) aria-describedby="reset-password-error" @endif>
-                    @error('password')<p class="customer-checkout-error" id="reset-password-error">{{ $message }}</p>@enderror
-                </div>
-                <div class="customer-checkout-field">
-                    <label for="password_confirmation">Konfirmasi kata sandi</label>
-                    <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
-                </div>
+                <x-input
+                    variant="editorial"
+                    name="email"
+                    label="Alamat email"
+                    type="email"
+                    :value="$email"
+                    autocomplete="email"
+                    spellcheck="false"
+                    required
+                />
+                <x-input
+                    variant="editorial"
+                    name="password"
+                    label="Kata sandi baru"
+                    type="password"
+                    autocomplete="new-password"
+                    placeholder="Minimal 8 karakter"
+                    required
+                />
+                <x-input
+                    variant="editorial"
+                    name="password_confirmation"
+                    label="Konfirmasi kata sandi"
+                    type="password"
+                    autocomplete="new-password"
+                    placeholder="Ulangi kata sandi"
+                    required
+                />
                 <button class="auth-submit" type="submit">Simpan kata sandi <span aria-hidden="true">→</span></button>
             </form>
         </section>

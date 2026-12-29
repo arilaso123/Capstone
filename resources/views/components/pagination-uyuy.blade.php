@@ -1,5 +1,5 @@
 @if ($paginator->hasPages())
-    <nav class="editorial-pagination-wrapper" role="navigation" aria-label="Navigasi Halaman">
+    <nav class="editorial-pagination-wrapper" aria-label="Navigasi halaman">
         <div class="editorial-pagination-info">
             Menampilkan
             <strong>{{ number_format($paginator->firstItem(), 0, ',', '.') }}</strong>
@@ -16,17 +16,17 @@
                     <i class="bi bi-chevron-left" aria-hidden="true"></i> Sebelumnya
                 </span>
             @else
-                <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="editorial-page-btn">
+                <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="editorial-page-btn" aria-label="Halaman sebelumnya">
                     <i class="bi bi-chevron-left" aria-hidden="true"></i> Sebelumnya
                 </a>
             @endif
 
-            <span class="editorial-pagination-info px-1">
-                <strong>{{ $paginator->currentPage() }}</strong> / {{ $paginator->lastPage() }}
+            <span class="editorial-pagination-info px-1" aria-current="page">
+                <span class="visually-hidden">Halaman </span><strong>{{ $paginator->currentPage() }}</strong> / {{ $paginator->lastPage() }}
             </span>
 
             @if ($paginator->hasMorePages())
-                <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="editorial-page-btn">
+                <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="editorial-page-btn" aria-label="Halaman berikutnya">
                     Berikutnya <i class="bi bi-chevron-right" aria-hidden="true"></i>
                 </a>
             @else
@@ -39,13 +39,13 @@
         <ul class="editorial-pagination-list d-none d-sm-flex">
             @if ($paginator->onFirstPage())
                 <li>
-                    <span class="editorial-page-btn editorial-page-icon disabled" aria-disabled="true" aria-label="Halaman Sebelumnya">
+                    <span class="editorial-page-btn editorial-page-icon disabled" aria-disabled="true" aria-label="Halaman sebelumnya">
                         <i class="bi bi-chevron-left" aria-hidden="true"></i>
                     </span>
                 </li>
             @else
                 <li>
-                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="editorial-page-btn editorial-page-icon" aria-label="Halaman Sebelumnya" title="Halaman Sebelumnya">
+                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="editorial-page-btn editorial-page-icon" aria-label="Halaman sebelumnya" title="Halaman sebelumnya">
                         <i class="bi bi-chevron-left" aria-hidden="true"></i>
                     </a>
                 </li>
@@ -69,13 +69,13 @@
 
             @if ($paginator->hasMorePages())
                 <li>
-                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="editorial-page-btn editorial-page-icon" aria-label="Halaman Berikutnya" title="Halaman Berikutnya">
+                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="editorial-page-btn editorial-page-icon" aria-label="Halaman berikutnya" title="Halaman berikutnya">
                         <i class="bi bi-chevron-right" aria-hidden="true"></i>
                     </a>
                 </li>
             @else
                 <li>
-                    <span class="editorial-page-btn editorial-page-icon disabled" aria-disabled="true" aria-label="Halaman Berikutnya">
+                    <span class="editorial-page-btn editorial-page-icon disabled" aria-disabled="true" aria-label="Halaman berikutnya">
                         <i class="bi bi-chevron-right" aria-hidden="true"></i>
                     </span>
                 </li>

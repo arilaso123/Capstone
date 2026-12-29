@@ -4,11 +4,10 @@
 
 @section('content')
 <section class="owner-dashboard-page owner-audit-page" aria-labelledby="ownerAuditTitle">
-    <nav class="workspace-breadcrumb" aria-label="Breadcrumb">
-        <a href="{{ route('owner.dashboard') }}">Owner</a>
-        <span aria-hidden="true">/</span>
-        <span>Riwayat Aktivitas</span>
-    </nav>
+    <x-breadcrumb variant="workspace" :items="[
+        ['label' => 'Owner', 'url' => route('owner.dashboard')],
+        ['label' => 'Riwayat Aktivitas'],
+    ]" />
 
     <header class="owner-dashboard-header">
         <div>
@@ -28,7 +27,7 @@
         <form action="{{ route('owner.audit-logs.index') }}" method="GET" class="owner-audit-filter-form">
             <div class="owner-audit-filter-search">
                 <label for="auditSearch">Cari aktivitas</label>
-                <input type="search" id="auditSearch" name="search" class="form-control" value="{{ request('search') }}" placeholder="Nama pengguna, event, entitas, atau IP..." maxlength="100">
+                <input type="search" id="auditSearch" name="search" class="form-control" value="{{ request('search') }}" placeholder="Nama pengguna, event, entitas, atau IP…" maxlength="100">
             </div>
             <div>
                 <label for="auditEvent">Jenis aksi</label>
@@ -89,7 +88,7 @@
                             </td>
                             <td>
                                 <span class="audit-event-badge">{{ $log->eventLabel() }}</span>
-                                <code class="d-block small text-muted mt-1">{{ $log->event }}</code>
+                                <code class="d-block small text-muted mt-1" translate="no">{{ $log->event }}</code>
                             </td>
                             <td class="text-nowrap">
                                 <span class="fw-semibold">{{ $log->subjectShortName() }}</span>
@@ -136,9 +135,9 @@
     </section>
 
     @if($logs->hasPages())
-        <nav aria-label="Navigasi halaman riwayat aktivitas">
+        <div class="owner-audit-pagination">
             {{ $logs->links() }}
-        </nav>
+        </div>
     @endif
 </section>
 @endsection

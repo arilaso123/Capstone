@@ -4,6 +4,11 @@
 
 @section('content')
 <div class="admin-orders-page">
+    <x-breadcrumb variant="workspace" :items="[
+        ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
+        ['label' => 'Pesanan'],
+    ]" />
+
     <header class="admin-orders-header">
         <div><p class="home-eyebrow">Tugas operasional</p><h1>Pesanan pre-order</h1><p>Cari pesanan pelanggan, pantau status, dan buka proses pemeriksaan yang diperlukan.</p></div>
     </header>
@@ -37,15 +42,6 @@
                     <thead><tr><th scope="col">Pesanan</th><th scope="col">Pelanggan</th><th scope="col">WhatsApp</th><th scope="col">Jumlah</th><th scope="col">Subtotal parfum</th><th scope="col">Status pesanan</th><th scope="col">Bukti pembayaran</th><th scope="col"><span class="visually-hidden">Tindakan</span></th></tr></thead>
                     <tbody>
                         @foreach($orders as $order)
-                            @php
-                                $proofStatus = $order->payment?->proof_file_path ? $order->payment->verification_status : null;
-                                $proofClass = match($proofStatus) {
-                                    \App\Models\Payment::STATUS_VALID => 'is-valid',
-                                    \App\Models\Payment::STATUS_PENDING => 'is-pending',
-                                    \App\Models\Payment::STATUS_REJECTED => 'is-rejected',
-                                    default => 'customer-proof-status-empty is-empty',
-                                };
-                            @endphp
                             <tr>
                                 <td><a href="{{ route('admin.orders.show', $order->id) }}" class="admin-dashboard-order-number" title="{{ $order->order_number }}"><strong>{{ $order->order_number }}</strong></a><small>{{ $order->created_at->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</small></td>
                                 <td>{{ $order->customer?->full_name ?? $order->recipient_name }}</td>
@@ -53,9 +49,7 @@
                                 <td>{{ $order->orderDetails->sum('quantity') }} botol</td>
                                 <td class="admin-order-list-amount">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</td>
                                 <td><x-status-badge :status="$order->status" /></td>
-                                <td>
-                                    <span class="customer-proof-status {{ $proofClass }}">{{ $proofStatus ?? 'Belum diunggah' }}</span>
-                                </td>
+                                <td><x-proof-status-badge :payment="$order->payment" /></td>
                                 <td class="text-end"><div class="admin-order-list-actions"><a href="{{ route('admin.orders.show', $order->id) }}" class="btn btn-sm btn-outline-secondary">Kelola</a>@if($order->payment?->proof_file_path && $order->payment->isPending())<a href="{{ route('admin.payments.verify', $order->payment->id) }}" class="btn btn-sm btn-dark">Verifikasi</a>@endif</div></td>
                             </tr>
                         @endforeach
@@ -68,7 +62,7 @@
     </section>
 
     @if($orders->hasPages())
-        <nav class="admin-cancellations-pagination" aria-label="Navigasi halaman pesanan">{{ $orders->withQueryString()->links() }}</nav>
+        <div class="admin-cancellations-pagination">{{ $orders->withQueryString()->links() }}</div>
     @endif
 </div>
 @endsection
